@@ -16,3 +16,24 @@
 ## 验收
 
 每阶段记录测试命令、真实结果、失败证据和人工操作说明。不得将计划功能写成已经实现。公开仓库不得保存密码、令牌或私人资料。
+
+## 当前进度（2026-11-29）
+
+核查基线：`78e3a4d82b996f9d5aa3954224ec502a5f4bbfde`。
+
+| 阶段 | 状态 |
+| --- | --- |
+| 独立代码基线与文档 | 完成 |
+| v1 索引、处理器、静态前端 | 已实现 |
+| 本地及 Release 接口 | 已实现，实际远程联调待验收 |
+| 手动单册云端工作流 | 已实现，尚无运行成功记录 |
+| Windows/Linux CI 与手动合成验收 | 通过 |
+| 空索引 Pages 部署 | 通过 |
+| 正式资源索引 | 0 册；远程 Release 0 个 |
+| 自动批量队列、暂存扫描及自动清理 | 未实现 |
+
+运行证据：[推送 CI](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46257129616)、[手动验收](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46257141086)、[Pages](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46257143602)。未独立执行浏览器验收或真实资源联调。
+
+下一阶段：使用合成或明确授权样本完成端到端验收，核对实际运行证据，完善操作手册。资源发布范围须由维护者核实权利及平台条件。
+
+[人工操作手册](docs/OPERATIONS.md) · [返回首页](README.md)

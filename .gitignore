@@ -4,6 +4,7 @@
 *.7z.*
 *.rar
 *.gz
+*.mp4
 .env
 .env.*
 !.env.example

@@ -19,11 +19,19 @@ on:
         description: Source label
         required: true
         type: choice
-        options: [authorized, third_party_leakage, synthetic]
+        options: [authorized, third_party_leakage]
       release_tag:
-        description: Existing public Release tag
-        required: true
+        description: Existing public Release tag for upload or public source
+        required: false
         type: string
+      source_asset:
+        description: Optional public archive asset in that Release
+        required: false
+        type: string
+      publish_assets:
+        description: Upload public attachments and produce a candidate index
+        default: false
+        type: boolean
       max_write_gib:
         description: Maximum GiB written by each stage
         required: true
@@ -60,24 +68,48 @@ jobs:
         env:
           GALLERY_SOURCE_URL: ${{ secrets.GALLERY_SOURCE_URL }}
           SOURCE_SHA256: ${{ inputs.source_sha256 }}
+          SOURCE_ASSET: ${{ inputs.source_asset }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PUBLISH_ASSETS: ${{ inputs.publish_assets }}
         run: |
+          if [[ "$PUBLISH_ASSETS" == true || -n "$SOURCE_ASSET" ]]; then
+            if [[ ! "$RELEASE_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+              echo 'An existing public Release tag is required.'
+              exit 1
+            fi
+          fi
+          if [[ -n "$SOURCE_ASSET" ]]; then
+            if [[ ! "$SOURCE_ASSET" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+              echo 'Invalid public source asset filename.'
+              exit 1
+            fi
+            export GALLERY_SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$SOURCE_ASSET"
+          fi
           python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" fetch --sha256 "$SOURCE_SHA256" --output work/cloud/input.7z
       - name: Prepare assets and receipt
+        id: prepare
         env:
           GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
           ALBUM_TITLE: ${{ inputs.title }}
           SOURCE_LABEL: ${{ inputs.source_label }}
         run: |
           python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" prepare work/cloud/input.7z --batch "$BATCH_ID" --title "$ALBUM_TITLE" --source-label "$SOURCE_LABEL"
+      - name: Verify the prepared files
+        run: python -m gallery_hd verify --batch "$BATCH_ID"
       - name: Publish verified attachments and update index
+        if: inputs.publish_assets
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          python -m gallery_hd --max-seconds 1200 publish --batch "$BATCH_ID" --release "$RELEASE_TAG"
+          python -m gallery_hd --max-seconds 1200 publish --batch "$BATCH_ID" --release "$RELEASE_TAG" --index work/cloud/verified-catalog/index.json
+      - name: Report batch state
+        if: always() && steps.prepare.outcome != 'skipped'
+        run: python -m gallery_hd status --batch "$BATCH_ID"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.publish_assets
         with:
           name: verified-catalog
-          path: catalog/index.json
+          path: work/cloud/verified-catalog/index.json
           if-no-files-found: error
           retention-days: 7

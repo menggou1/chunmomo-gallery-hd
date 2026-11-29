@@ -6,7 +6,7 @@ from pathlib import Path
 from .catalog import BATCH_ID, INDEX, LABELS, validate_index
 from .download import fetch_source
 from .processor import password_value, prepare, verify_prepared
-from .release import GitHubRelease, publish, verify_catalog
+from .release import GitHubRelease, apply_candidate, publish, verify_catalog
 from .site import build_site
 from .storage import GIB, Budget, GalleryError, exclusive, read_json
 
@@ -40,12 +40,22 @@ def parser():
     task.add_argument("--source-label", choices=LABELS, required=True)
     task.add_argument("--password-file", type=Path)
     task.add_argument("--max-depth", type=bounded(0, 6), default=3)
-    for name, help_text in (("status", "读取批次状态"), ("verify", "校验本地附件"), ("publish", "追加附件、远端核验并更新索引")):
+    batch_commands = {
+        "status": "读取批次状态",
+        "verify": "校验本地附件",
+        "publish": "追加附件、远端核验并更新索引",
+        "index-release": "根据本地回执与已存在的远端附件重建索引",
+    }
+    for name, help_text in batch_commands.items():
         task = commands.add_parser(name, help=help_text)
         task.add_argument("--batch", required=True, type=batch_id)
-        if name == "publish":
+        if name in ("publish", "index-release"):
             task.add_argument("--release", required=True)
             task.add_argument("--index", type=Path, default=INDEX)
+    task = commands.add_parser("apply-index", help="核验云端候选文件并合并指定相册")
+    task.add_argument("--candidate", required=True, type=Path)
+    task.add_argument("--album", required=True, type=batch_id)
+    task.add_argument("--index", type=Path, default=INDEX)
     task = commands.add_parser("check-index", help="检查索引契约，可选核验远端附件")
     task.add_argument("--index", type=Path, default=INDEX)
     task.add_argument("--remote", action="store_true")
@@ -80,12 +90,14 @@ def run(args):
         with exclusive(batch / ".lock"):
             index, assets = verify_prepared(batch, budget)
         return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
-    if args.command == "publish":
+    if args.command in ("publish", "index-release"):
         release = GitHubRelease(args.release, budget)
         if args.index.resolve().is_relative_to(batch):
             raise GalleryError("公开索引必须位于批次工作目录之外。")
-        index = publish(batch, args.index.resolve(), release, budget)
+        index = publish(batch, args.index.resolve(), release, budget, upload_missing=args.command == "publish")
         return {"batch": args.batch, "phase": "indexed", "albums": len(index["albums"])}
+    if args.command == "apply-index":
+        return apply_candidate(args.candidate, args.index, args.album, budget)
     if args.command == "fetch":
         fetch_source(args.output.resolve(), args.sha256, budget)
         return {"downloaded": True, "sha256": args.sha256.lower()}

@@ -165,7 +165,7 @@ def verify_remote(release, assets):
     return {name: verified_url(release.tag, name, remote.get(name), asset) for name, asset in assets.items()}
 
 
-def publish(batch, index_path, release, budget):
+def publish(batch, index_path, release, budget, *, upload_missing=True):
     with exclusive(batch / ".lock"):
         state = read_json(batch / "state.json")
         if state.get("release", release.tag) != release.tag:
@@ -174,26 +174,22 @@ def publish(batch, index_path, release, budget):
             prepared, assets = verify_prepared(batch, budget)
             if index_path.exists():
                 validate_index(read_json(index_path))
-            record_state(batch, release=release.tag)
-            existing = release.list_assets()
-            for name in assets.keys() & existing.keys():
-                verified_url(release.tag, name, existing[name], assets[name])
-            for name in sorted(assets.keys() - existing.keys()):
-                budget.check()
-                release.upload(batch / "prepared/assets" / name)
-            record_state(batch, "uploaded", release=release.tag)
+            if upload_missing:
+                record_state(batch, release=release.tag)
+                existing = release.list_assets()
+                for name in assets.keys() & existing.keys():
+                    verified_url(release.tag, name, existing[name], assets[name])
+                for name in sorted(assets.keys() - existing.keys()):
+                    budget.check()
+                    release.upload(batch / "prepared/assets" / name)
+                record_state(batch, "uploaded")
             urls = verify_remote(release, assets)
-            record_state(batch, "verified")
+            record_state(batch, "verified", release=release.tag)
             album = prepared["albums"][0]
             for photo in album["photos"]:
                 for asset in photo["variants"].values():
                     asset["url"] = urls[asset_name(asset)]
-            with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
-                index = read_json(index_path) if index_path.exists() else empty_index()
-                validate_index(index)
-                index = merge_album(index, album)
-                validate_index(index)
-                write_json(index_path, index)
+            index = update_index(index_path, album)
             record_state(batch, "indexed", assets=len(assets))
             return index
         except (GalleryError, OSError, ValueError) as error:
@@ -215,3 +211,27 @@ def verify_catalog(index, budget):
             raise GalleryError("索引地址与远端附件地址不一致。")
         count += len(assets)
     return count
+
+
+def update_index(index_path, album):
+    with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
+        index = read_json(index_path) if index_path.exists() else empty_index()
+        validate_index(index)
+        index = merge_album(index, album)
+        validate_index(index)
+        write_json(index_path, index)
+    return index
+
+
+def apply_candidate(candidate_path, index_path, album_id, budget):
+    if candidate_path.resolve() == index_path.resolve():
+        raise GalleryError("候选索引须与正式索引分开保存。")
+    candidate = read_json(candidate_path)
+    validate_index(candidate)
+    album = next((entry for entry in candidate["albums"] if entry["id"] == album_id), None)
+    if album is None:
+        raise GalleryError("候选索引中找不到指定相册。")
+    single = merge_album(empty_index(), album)
+    count = verify_catalog(single, budget)
+    index = update_index(index_path, album)
+    return {"applied": album_id, "albums": len(index["albums"]), "verifiedAssets": count}

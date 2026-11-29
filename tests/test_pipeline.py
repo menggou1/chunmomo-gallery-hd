@@ -1,6 +1,5 @@
-import hashlib
-import io
 import os
+import shutil
 import tempfile
 import unittest
 from email.message import Message
@@ -11,17 +10,17 @@ from urllib.error import HTTPError
 import py7zr
 
 from gallery_hd.archives import extract_archive, safe_parts
-from gallery_hd.catalog import REPOSITORY, empty_index, validate_index
+from gallery_hd.catalog import REPOSITORY, ROOT, empty_index, validate_index
 from gallery_hd.download import fetch_source
-from gallery_hd.processor import prepare, verify_prepared
-from gallery_hd.release import publish, retry_delay
+from gallery_hd.processor import password_value, prepare, verify_prepared
+from gallery_hd.release import apply_candidate, publish, retry_delay
 from gallery_hd.site import build_site
 from gallery_hd.storage import GIB, Budget, GalleryError, file_digest, read_json, write_json
-from tests.fixtures import SYNTHETIC_PASSWORD, make_fixture
+from tests.fixtures import approved_sample
 
 
 class ExampleRelease:
-    tag = "gallery-synthetic"
+    tag = "gallery-002-local-test"
 
     def __init__(self):
         self.assets = {}
@@ -37,7 +36,7 @@ class ExampleRelease:
     def upload(self, path):
         self.upload_count += 1
         if self.upload_count == self.fail_after:
-            raise GalleryError("Synthetic interruption")
+            raise GalleryError("Test interruption")
         size, sha256 = file_digest(path)
         self.assets[path.name] = {
             "state": "uploaded", "size": size, "digest": "sha256:" + sha256,
@@ -45,20 +44,45 @@ class ExampleRelease:
         }
 
 
-class PipelineTest(unittest.TestCase):
+class ContractTest(unittest.TestCase):
+    def test_paths(self):
+        for path in ("../escape.jpg", "x/../../escape.jpg", "C:/escape.jpg", "/bad.jpg", "a/NUL.png", "a/file:ads"):
+            with self.subTest(path=path), self.assertRaises(GalleryError):
+                safe_parts(path)
+
+    def test_rate_limit(self):
+        headers = Message()
+        headers["Retry-After"] = "4"
+        self.assertGreaterEqual(retry_delay(HTTPError("", 429, "", headers, None)), 4)
+        self.assertIsNone(retry_delay(HTTPError("", 404, "", Message(), None)))
+
+    def test_public_catalog_contract(self):
+        validate_index(read_json(ROOT / "catalog/index.json"))
+
+
+class ApprovedSampleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory()
+        cls.outer, cls.originals, password_path = approved_sample()
+        first_parts = list(cls.originals.rglob("*.7z.001"))
+        if not cls.outer.is_file() or len(first_parts) != 1:
+            raise ValueError("GALLERY_TEST_ROOT must contain 002.gz and one 002/*.7z.001")
+        cls.first = first_parts[0]
+        cls.images = {path.name: path for path in cls.originals.rglob("*.jpg")}
+        cls.password = password_value(password_path)
+        scratch = ROOT / "work"
+        scratch.mkdir(exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(dir=scratch)
         cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name).resolve()
-        cls.originals, cls.first, cls.outer = make_fixture(cls.root / "input")
 
     def budget(self, limit=GIB):
         return Budget(self.root, limit, 120, reserve=0)
 
-    def stage(self, source, name, password=SYNTHETIC_PASSWORD, depth=3, limit=GIB):
-        batch = self.root / name / "album"
-        index = prepare(source, batch, "album", "Synthetic", "synthetic", password, self.budget(limit), depth)
+    def stage(self, source, name, password=None, depth=3, limit=GIB):
+        batch = self.root / name / "002"
+        password = self.password if password is None else password
+        index = prepare(source, batch, "002", "002", "third_party_leakage", password, self.budget(limit), depth)
         return batch, index
 
     def test_source_outer_and_split_have_equivalent_resources(self):
@@ -68,10 +92,10 @@ class PipelineTest(unittest.TestCase):
             batch, index = self.stage(source, kind)
             self.assertEqual(index["albums"][0]["source"]["kind"], kind)
             photos = index["albums"][0]["photos"]
-            self.assertEqual([photo["name"] for photo in photos], ["frame1.jpg", "frame2.jpg", "frame10.jpg"])
+            self.assertEqual(len(photos), 12)
             for photo in photos:
                 original = photo["variants"]["original"]
-                self.assertEqual(file_digest(self.originals / photo["name"]), (original["bytes"], original["sha256"]))
+                self.assertEqual(file_digest(self.images[Path(photo["name"]).name]), (original["bytes"], original["sha256"]))
             self.assertEqual(verify_prepared(batch, self.budget())[0], index)
             manifests.append(photos)
         self.assertEqual(manifests[0], manifests[1])
@@ -79,12 +103,12 @@ class PipelineTest(unittest.TestCase):
 
     def test_wrong_password_depth_and_disk_budget_leave_no_prepared_output(self):
         for name, password, depth, limit in (
-            ("password", "incorrect", 3, GIB), ("depth", SYNTHETIC_PASSWORD, 1, GIB),
-            ("budget", SYNTHETIC_PASSWORD, 3, 32),
+            ("password", "incorrect", 3, GIB), ("depth", None, 1, GIB),
+            ("budget", None, 3, 32),
         ):
             with self.subTest(name=name), self.assertRaises(GalleryError):
                 self.stage(self.outer, name, password, depth, limit)
-            batch = self.root / name / "album"
+            batch = self.root / name / "002"
             self.assertFalse((batch / "prepared").exists())
             self.assertIsNotNone(read_json(batch / "state.json")["failure"])
 
@@ -95,18 +119,16 @@ class PipelineTest(unittest.TestCase):
         first.write_bytes(self.first.read_bytes())
         with self.assertRaisesRegex(GalleryError, "截断或分卷缺失"):
             self.stage(first, "missing")
-        (incomplete / "source.7z.003").write_bytes(b"x")
+        shutil.copyfile(self.first, incomplete / self.first.with_suffix(".003").name)
         with self.assertRaisesRegex(GalleryError, "分卷缺失或编号重复"):
             self.stage(first, "gapped")
-        for path in ("../escape.jpg", "x/../../escape.jpg", "C:/escape.jpg", "/bad.jpg", "a/NUL.png", "a/file:ads"):
-            with self.subTest(path=path), self.assertRaises(GalleryError):
-                safe_parts(path)
 
     def test_case_collisions_rejected_before_extraction(self):
         source = self.root / "collision.7z"
         with py7zr.SevenZipFile(source, "x") as archive:
-            archive.write(self.originals / "frame1.jpg", "Photo/one.jpg")
-            archive.write(self.originals / "frame2.jpg", "photo/two.jpg")
+            images = iter(self.images.values())
+            archive.write(next(images), "Photo/one.jpg")
+            archive.write(next(images), "photo/two.jpg")
         target = self.root / "collision-output"
         target.mkdir()
         with self.assertRaisesRegex(GalleryError, "父目录路径冲突"):
@@ -116,7 +138,7 @@ class PipelineTest(unittest.TestCase):
     def test_archive_link_rejected(self):
         link = self.root / "link"
         try:
-            link.symlink_to(self.originals / "frame1.jpg")
+            link.symlink_to(next(iter(self.images.values())))
         except OSError as error:
             if os.name == "nt" and getattr(error, "winerror", None) in (5, 1314):
                 self.skipTest("Windows did not grant symlink creation privilege")
@@ -146,6 +168,13 @@ class PipelineTest(unittest.TestCase):
         count = release.upload_count
         self.assertEqual(publish(batch, index_file, release, self.budget()), index)
         self.assertEqual(release.upload_count, count)
+        rebuilt = self.root / "index-rebuilt.json"
+        self.assertEqual(publish(batch, rebuilt, release, self.budget(), upload_missing=False), index)
+        with patch("gallery_hd.release.GitHubRelease", return_value=release):
+            adopted = self.root / "index-adopted.json"
+            self.assertEqual(apply_candidate(rebuilt, adopted, "002", self.budget())["applied"], "002")
+            self.assertEqual(read_json(adopted), index)
+            self.assertEqual(apply_candidate(rebuilt, adopted, "002", self.budget())["albums"], 1)
 
     def test_remote_hash_mismatch_keeps_index_unchanged(self):
         batch, _ = self.stage(self.originals, "mismatch")
@@ -165,27 +194,21 @@ class PipelineTest(unittest.TestCase):
         build_site(index, output, batch / "prepared/assets", assets, self.budget())
         self.assertEqual(read_json(output / "index.json"), index)
         self.assertEqual({path.name for path in (output / "assets").iterdir()}, assets.keys())
-        next((batch / "prepared/assets").iterdir()).write_bytes(b"changed")
+        with next((batch / "prepared/assets").iterdir()).open("r+b") as asset:
+            asset.truncate(1)
         with self.assertRaisesRegex(GalleryError, "SHA-256"):
             verify_prepared(batch, self.budget())
         public = self.root / "public-site"
         build_site(empty_index(), public)
         self.assertFalse((public / "assets").exists())
 
-    def test_rate_limit_wait_and_permissions_error(self):
-        headers = Message()
-        headers["Retry-After"] = "4"
-        self.assertGreaterEqual(retry_delay(HTTPError("", 429, "", headers, None)), 4)
-        self.assertIsNone(retry_delay(HTTPError("", 404, "", Message(), None)))
-
     def test_fetch_is_hash_gated_and_keeps_existing_target(self):
-        data = b"synthetic download"
-        digest = hashlib.sha256(data).hexdigest()
+        size, digest = file_digest(self.first)
         output = self.root / "fetched.7z"
 
         def response(*_args, **_kwargs):
-            stream = io.BytesIO(data)
-            stream.headers = {"Content-Length": str(len(data))}
+            stream = self.first.open("rb")
+            stream.headers = {"Content-Length": str(size)}
             return stream
 
         with (
@@ -197,10 +220,10 @@ class PipelineTest(unittest.TestCase):
                 fetch_source(output, "0" * 64, self.budget())
             self.assertFalse(output.exists())
             fetch_source(output, digest, self.budget())
-            self.assertEqual(output.read_bytes(), data)
+            self.assertEqual(file_digest(output), (size, digest))
             with self.assertRaisesRegex(GalleryError, "目标已存在"):
                 fetch_source(output, digest, self.budget())
-            self.assertEqual(output.read_bytes(), data)
+            self.assertEqual(file_digest(output), (size, digest))
 
 
 if __name__ == "__main__":

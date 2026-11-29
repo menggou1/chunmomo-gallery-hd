@@ -33,7 +33,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 
 ## 权利与联系
 
-图片来源、版权、授权、对外发布和侵权反馈由仓库维护者负责。测试使用具有third_party_leakage标识的及维护者明确指定的样本。新版索引使用来源标识 `third_party_leakage`。 [联系仓库维护者](https://github.com/menggou1)
+图片来源及权利说明见 [资源说明](docs/RESOURCES.md)。有关授权、版权及侵权反馈，请通过 [提交 Issue](https://github.com/menggou1/chunmomo-gallery-hd/issues/new) 联系仓库维护者。
+
+### 资源标识制度
+
+| 来源标识 | 发布权限 |
+| --- | --- |
+| `third_party_leakage` | 禁止发布 |
+| `authorized` | 具备相应许可且经维护者批准后发布 |
+| `synthetic` | 经维护者批准后发布 |
+| `public` | 已核实公开再分发许可后，无需逐次批准 |
+| 缺失或未知标识 | 禁止发布 |
+
+### 编号制度
+
+| 编号范围 | 分类与权限 |
+| --- | --- |
+| 001–500 | 授权登记区，按标识及许可记录判断 |
+| 501–900 | 保留编号区，禁止自动分配及发布 |
+| 901 及以上 | 未授权隔离区，禁止修改及发布 |
+
+编号否决权优先于来源标识。来源标识不等于授权证明。上述分级制度为后续实现规范，现有运行时门禁尚未完整实现，详见 [AI 协作规范](AGENTS.md)。
 
 ## 相册与附件命名
 

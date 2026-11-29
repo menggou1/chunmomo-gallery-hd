@@ -34,3 +34,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ## 权利与联系
 
 图片来源、版权、授权、对外发布和侵权反馈由仓库维护者负责。测试使用具有third_party_leakage标识的及维护者明确指定的样本。新版索引使用来源标识 `third_party_leakage`。 [联系仓库维护者](https://github.com/menggou1)
+
+## 相册与附件命名
+
+相册显示名自动取图包内实际图片所在的最内层公共文件夹名称，管理菜单不再要求手填。附件按广告过滤后的旧版顺序编号，同源三版本分别为 `001-original.jpg`（原图）、`001-preview.webp`（预览）、`001-thumbnail.webp`（缩略图）。SHA-256 继续保存在索引中用于完整性验证。
+
+相册 Release Tag 使用 `album-<相册ID>-hd-v<修订号>`，例如 `album-002-hd-v1`；内容变化递增修订号，不覆盖同名不同内容附件、不移动旧 Tag。迁移、恢复和验收见 [命名规范与已发布相册迁移](docs/OPERATIONS.md#15-release-命名规范与迁移)。

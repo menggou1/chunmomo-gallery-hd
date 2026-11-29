@@ -20,7 +20,7 @@ from tests.fixtures import approved_sample
 
 
 class ExampleRelease:
-    tag = "gallery-002-local-test"
+    tag = "album-002-hd-v1"
 
     def __init__(self):
         self.assets = {}
@@ -93,6 +93,11 @@ class ApprovedSampleTest(unittest.TestCase):
             self.assertEqual(index["albums"][0]["source"]["kind"], kind)
             photos = index["albums"][0]["photos"]
             self.assertEqual(len(photos), 11)
+            self.assertEqual(index["albums"][0]["title"], next(iter(self.images.values())).parent.name)
+            for ordinal, photo in enumerate(photos, 1):
+                for variant, asset in photo["variants"].items():
+                    ext = "jpg" if variant == "original" else "webp"
+                    self.assertEqual(asset["url"], f"assets/{ordinal:03d}-{variant}.{ext}")
             for photo in photos:
                 original = photo["variants"]["original"]
                 self.assertEqual(file_digest(self.images[Path(photo["name"]).name]), (original["bytes"], original["sha256"]))

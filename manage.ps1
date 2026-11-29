@@ -106,7 +106,7 @@ function Read-SourceLabel {
 function Import-Album {
     $source = (Read-Required '输入源目录、外层包或首卷的完整路径').Trim('"')
     $batch = Read-Required '输入批次 ID，例如 002'
-    $title = Read-ChoiceField '相册显示名称' $batch
+    Write-Host '相册名称将从图片最内层文件夹自动解析。'
     $label = Read-SourceLabel
     $limit = Read-ChoiceField '累计写入上限（GiB）' '4'
     $parent = Split-Path -Path $source -Parent
@@ -118,7 +118,7 @@ function Import-Album {
         $passwordPath = Read-Host $passwordPrompt
     }
     $passwordPath = $passwordPath.Trim().Trim('"')
-    $arguments = @('--max-write-gib', $limit, 'prepare', $source, '--batch', $batch, '--title', $title, '--source-label', $label)
+    $arguments = @('--max-write-gib', $limit, 'prepare', $source, '--batch', $batch, '--source-label', $label)
     if ($passwordPath) { $arguments += @('--password-file', $passwordPath) }
     Invoke-Gallery $arguments
     Invoke-Gallery @('verify', '--batch', $batch)
@@ -155,8 +155,8 @@ function Manage-Releases {
         Invoke-GitHub @('release', 'view', $tag, '--json', 'tagName,isDraft,isPrerelease,assets,url')
         return
     }
-    $tag = Read-Required '新测试 Tag，例如 gallery-002-check'
-    if ($tag -notmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,127}\z') { throw 'Tag 仅允许字母、数字、点、下划线和连字符。' }
+    $tag = Read-Required '新测试 Tag，例如 album-002-hd-v1'
+    if ($tag -notmatch '\Aalbum-[a-z0-9][a-z0-9_-]{0,63}-hd-v[1-9][0-9]*\z') { throw 'Tag 须为 album-相册ID-hd-v版本，例如 album-002-hd-v1。' }
     if ((Read-Host "将在公开仓库创建测试 Release 和 Tag。输入 PUBLIC $tag 确认") -cne "PUBLIC $tag") { return }
     Invoke-GitHub @('release', 'create', $tag, '--target', 'main', '--prerelease', '--latest=false', '--title', "图库联调 $tag", '--notes', '图库开发验收。发布范围由仓库维护者确认。')
 }
@@ -203,12 +203,12 @@ function Show-Runs {
 
 function Start-Cloud {
     $batch = Read-Required '批次 ID'
-    $title = Read-ChoiceField '相册显示名称' $batch
+    Write-Host '相册名称将从图片最内层文件夹自动解析。'
     $label = Read-SourceLabel
     $hash = (Read-Required '源文件 SHA-256').ToLowerInvariant()
     if ($hash -notmatch '\A[0-9a-f]{64}\z') { throw 'SHA-256 必须是 64 位十六进制。' }
     $limit = Read-ChoiceField '每阶段累计写入上限（GiB）' '4'
-    $fields = @('-f', "batch=$batch", '-f', "title=$title", '-f', "source_label=$label", '-f', "source_sha256=$hash", '-f', "max_write_gib=$limit")
+    $fields = @('-f', "batch=$batch", '-f', "source_label=$label", '-f', "source_sha256=$hash", '-f', "max_write_gib=$limit")
     $asset = (Read-Host '无私有下载 Secret 时，可输入同仓库公开 Release 的暂存包文件名').Trim()
     $tag = (Read-Host 'Release Tag（公开发布或从公开暂存包读取时必填）').Trim()
     if ($asset -and -not $tag) { throw '公开暂存包需要 Release Tag。' }

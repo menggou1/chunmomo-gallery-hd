@@ -15,8 +15,8 @@ export interface Album extends AlbumSummary { images: Picture[] }
 export interface Catalog { repository: string; albums: AlbumSummary[] }
 
 export function assetUrl(_repository: string, _tag: string, url: string): string {
-  if (/^assets\/[0-9a-f]{64}\.(jpg|png|webp)$/.test(url)
-    || /^https:\/\/github\.com\/menggou1\/chunmomo-gallery-hd\/releases\/download\/[A-Za-z0-9][A-Za-z0-9._-]*\/[0-9a-f]{64}\.(jpg|png|webp)$/.test(url)) return url;
+  if (/^assets\/(?:[0-9a-f]{64}|[0-9]{3,}-(?:original|preview|thumbnail))\.(jpg|png|webp)$/.test(url)
+    || /^https:\/\/github\.com\/menggou1\/chunmomo-gallery-hd\/releases\/download\/[A-Za-z0-9][A-Za-z0-9._-]*\/(?:[0-9a-f]{64}|[0-9]{3,}-(?:original|preview|thumbnail))\.(jpg|png|webp)$/.test(url)) return url;
   throw new Error('资源地址格式不正确');
 }
 export function parseCatalog(value: unknown): Catalog {

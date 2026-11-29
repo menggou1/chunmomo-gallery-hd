@@ -1,0 +1,116 @@
+{
+  "album": "002",
+  "matched": 11,
+  "records": [
+    {
+      "legacy": "001.webp",
+      "original": "DSC00082.jpg",
+      "newVariants": {
+        "original": "assets/001-original.jpg",
+        "preview": "assets/001-preview.webp",
+        "thumbnail": "assets/001-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "002.webp",
+      "original": "DSC00093.jpg",
+      "newVariants": {
+        "original": "assets/002-original.jpg",
+        "preview": "assets/002-preview.webp",
+        "thumbnail": "assets/002-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "003.webp",
+      "original": "DSC00127.jpg",
+      "newVariants": {
+        "original": "assets/003-original.jpg",
+        "preview": "assets/003-preview.webp",
+        "thumbnail": "assets/003-thumbnail.webp"
+      },
+      "dhashDistance": 2
+    },
+    {
+      "legacy": "004.webp",
+      "original": "DSC00158.jpg",
+      "newVariants": {
+        "original": "assets/004-original.jpg",
+        "preview": "assets/004-preview.webp",
+        "thumbnail": "assets/004-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "005.webp",
+      "original": "DSC00173.jpg",
+      "newVariants": {
+        "original": "assets/005-original.jpg",
+        "preview": "assets/005-preview.webp",
+        "thumbnail": "assets/005-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "006.webp",
+      "original": "DSC00195.jpg",
+      "newVariants": {
+        "original": "assets/006-original.jpg",
+        "preview": "assets/006-preview.webp",
+        "thumbnail": "assets/006-thumbnail.webp"
+      },
+      "dhashDistance": 1
+    },
+    {
+      "legacy": "007.webp",
+      "original": "DSC00201.jpg",
+      "newVariants": {
+        "original": "assets/007-original.jpg",
+        "preview": "assets/007-preview.webp",
+        "thumbnail": "assets/007-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "008.webp",
+      "original": "DSC00214.jpg",
+      "newVariants": {
+        "original": "assets/008-original.jpg",
+        "preview": "assets/008-preview.webp",
+        "thumbnail": "assets/008-thumbnail.webp"
+      },
+      "dhashDistance": 1
+    },
+    {
+      "legacy": "009.webp",
+      "original": "DSC00216.jpg",
+      "newVariants": {
+        "original": "assets/009-original.jpg",
+        "preview": "assets/009-preview.webp",
+        "thumbnail": "assets/009-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "010.webp",
+      "original": "DSC00234.jpg",
+      "newVariants": {
+        "original": "assets/010-original.jpg",
+        "preview": "assets/010-preview.webp",
+        "thumbnail": "assets/010-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    },
+    {
+      "legacy": "011.webp",
+      "original": "DSC00242.jpg",
+      "newVariants": {
+        "original": "assets/011-original.jpg",
+        "preview": "assets/011-preview.webp",
+        "thumbnail": "assets/011-thumbnail.webp"
+      },
+      "dhashDistance": 0
+    }
+  ]
+}

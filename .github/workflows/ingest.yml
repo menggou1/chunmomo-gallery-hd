@@ -8,8 +8,8 @@ on:
         required: true
         type: string
       title:
-        description: Public album title
-        required: true
+        description: Deprecated; title is parsed from the innermost image folder
+        required: false
         type: string
       source_sha256:
         description: SHA-256 of the source archive
@@ -90,10 +90,9 @@ jobs:
         id: prepare
         env:
           GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
-          ALBUM_TITLE: ${{ inputs.title }}
           SOURCE_LABEL: ${{ inputs.source_label }}
         run: |
-          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" prepare work/cloud/input.7z --batch "$BATCH_ID" --title "$ALBUM_TITLE" --source-label "$SOURCE_LABEL"
+          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" prepare work/cloud/input.7z --batch "$BATCH_ID" --source-label "$SOURCE_LABEL"
       - name: Verify the prepared files
         run: python -m gallery_hd verify --batch "$BATCH_ID"
       - name: Publish verified attachments and update index

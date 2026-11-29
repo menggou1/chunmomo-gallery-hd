@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -166,12 +167,19 @@ def verify_remote(release, assets):
 
 
 def publish(batch, index_path, release, budget, *, upload_missing=True):
+    if not re.fullmatch(r"album-" + re.escape(batch.name) + r"-hd-v[1-9][0-9]*", release.tag):
+        raise GalleryError("发布标签须为 album-<相册ID>-hd-v<版本>，例如 album-002-hd-v1。")
     with exclusive(batch / ".lock"):
         state = read_json(batch / "state.json")
         if state.get("release", release.tag) != release.tag:
             raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
         try:
             prepared, assets = verify_prepared(batch, budget)
+            for photo in prepared["albums"][0]["photos"]:
+                for variant, asset in photo["variants"].items():
+                    expected = f'{photo["position"]:03d}-{variant}.' + asset_name(asset).rsplit(".", 1)[-1]
+                    if asset_name(asset) != expected:
+                        raise GalleryError("旧摘要命名回执仅供读取；请在新工作目录重新 prepare 后发布。")
             if index_path.exists():
                 validate_index(read_json(index_path))
             if upload_missing:

@@ -12,7 +12,7 @@ REPOSITORY = "menggou1/chunmomo-gallery-hd"
 INDEX = ROOT / "catalog/index.json"
 BATCH_ID = re.compile("[a-z0-9][a-z0-9_-]{0,63}")
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
-FILE_NAME = re.compile(r"[0-9a-f]{64}\.(?:jpg|png|webp)")
+FILE_NAME = re.compile(r"(?:[0-9a-f]{64}|[0-9]{3,}-(?:original|preview|thumbnail))\.(?:jpg|png|webp)")
 LABELS = ("synthetic", "third_party_leakage", "authorized")
 VALIDATOR = Draft202012Validator(read_json(ROOT / "catalog/index.schema.json"))
 
@@ -81,11 +81,15 @@ def validate_index(index, *, local=False):
             for variant, asset in photo["variants"].items():
                 url = asset["url"]
                 name = asset_name(asset)
-                if not FILE_NAME.fullmatch(name) or not name.startswith(asset["sha256"] + "."):
-                    raise GalleryError("索引附件名与 SHA-256 不一致。")
+                legacy = name == asset["sha256"] + "." + name.rsplit(".", 1)[-1]
+                expected = f"{photo_position:03d}-{variant}." + name.rsplit(".", 1)[-1]
+                if not FILE_NAME.fullmatch(name) or (not legacy and name != expected):
+                    raise GalleryError("索引附件名与图片序号、类型或旧版摘要不一致。")
                 valid_url = url == f"assets/{name}" if local else valid_release_url(url, name)
                 if not valid_url:
                     raise GalleryError("索引包含无效的资源 URL。")
+                if not local and not legacy and not re.fullmatch(r"album-" + re.escape(album["id"]) + r"-hd-v[1-9][0-9]*", urlsplit(url).path.split("/")[-2]):
+                    raise GalleryError("新附件须使用 album-<相册ID>-hd-v<版本> 标签。")
                 limit = {"thumbnail": 360, "preview": 1800}.get(variant)
                 if limit and (not name.endswith(".webp") or max(asset["width"], asset["height"]) > limit):
                     raise GalleryError("索引派生物尺寸或格式超限。")

@@ -38,7 +38,7 @@ def parser():
     task = commands.add_parser("prepare", help="解包、生成派生物及本地回执")
     task.add_argument("input", type=Path)
     task.add_argument("--batch", required=True, type=batch_id)
-    task.add_argument("--title", required=True)
+    task.add_argument("--title", help="兼容旧脚本；名称始终从实际图片最内层公共文件夹解析")
     task.add_argument("--source-label", choices=LABELS, required=True)
     task.add_argument("--password-file", type=Path)
     task.add_argument("--max-depth", type=bounded(0, 6), default=3)
@@ -106,8 +106,6 @@ def run(args):
     if args.command == "filter-check-index":
         return check_index(read_json(args.index), read_json(args.report))
     if args.command == "prepare":
-        if not args.title.strip() or len(args.title) > 1024:
-            raise GalleryError("相册标题须包含 1 至 1024 个字符。")
         index = prepare(
             args.input, batch, args.batch, args.title, args.source_label, password_value(args.password_file),
             budget, args.max_depth,

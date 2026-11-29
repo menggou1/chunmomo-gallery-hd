@@ -90,7 +90,7 @@ def find_images(root, stage, password, budget, max_depth, depth=0):
     return find_images(target, stage, password, budget, max_depth, depth + 1)
 
 
-def save_bytes(stream, size, ext, destination, budget):
+def save_bytes(stream, size, ext, destination, budget, name):
     if not 0 < size < ASSET_LIMIT:
         raise GalleryError("附件为空或达到平台单附件大小上限。")
     budget.check(size)
@@ -110,9 +110,10 @@ def save_bytes(stream, size, ext, destination, budget):
         if written != size:
             raise GalleryError("复制时源文件长度发生变化。")
         sha256 = digest.hexdigest()
-        name = f"{sha256}.{ext}"
         if not (destination / name).exists():
             temporary.replace(destination / name)
+        elif file_digest(destination / name) != (written, sha256):
+            raise GalleryError("同名附件内容不同，请使用新的工作目录。")
         return {"url": f"assets/{name}", "bytes": written, "sha256": sha256}
     finally:
         temporary.unlink(missing_ok=True)
@@ -121,7 +122,7 @@ def save_bytes(stream, size, ext, destination, budget):
 def make_photo(entry, output, position, budget):
     parts, source, extension = entry
     with source.open("rb") as stream:
-        original_asset = save_bytes(stream, os.fstat(stream.fileno()).st_size, extension, output, budget)
+        original_asset = save_bytes(stream, os.fstat(stream.fileno()).st_size, extension, output, budget, f"{position:03d}-original.{extension}")
     variants = {"original": original_asset}
     # Decode the exact bytes that will be published as the original.
     try:
@@ -139,7 +140,7 @@ def make_photo(entry, output, position, budget):
                             resized.save(encoded, format="WEBP", quality=82)
                             size = encoded.tell()
                             encoded.seek(0)
-                            asset = save_bytes(encoded, size, "webp", output, budget)
+                            asset = save_bytes(encoded, size, "webp", output, budget, f"{position:03d}-{variant}.webp")
                             variants[variant] = {**asset, "width": resized.width, "height": resized.height}
     except (OSError, Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise GalleryError(f"第 {position} 张图片无法解码或超出像素上限。") from None
@@ -198,6 +199,13 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                     raise GalleryError("存在疑似广告图；请检查 filter-report.json 并按 SHA-256 确认后重跑。")
                 if not images:
                     raise GalleryError("过滤后无可发布图片；原始文件未改变，结果见 filter-report.json。")
+                parents = [str(path.parent) for _, path, _ in images]
+                image_directory = Path(os.path.commonpath(parents))
+                if image_directory == stage or (image_directory.parent == stage and image_directory.name.startswith("layer-")):
+                    raise GalleryError("图包内缺少具名图片文件夹，无法解析相册名；请提供实际图片目录。")
+                title = image_directory.name
+                if not title.strip() or len(title) > 1024:
+                    raise GalleryError("图片文件夹名称须包含 1 至 1024 个字符。")
                 photos = [make_photo(entry, output, position, budget) for position, entry in enumerate(images, 1)]
                 album = {
                     "id": batch_id, "title": title, "position": 1,

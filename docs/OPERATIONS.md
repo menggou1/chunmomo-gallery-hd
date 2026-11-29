@@ -1,34 +1,133 @@
-# 人工操作手册（初始化版）
+# 人工操作手册
 
-当前尚无导入命令和自动处理工作流。以下是开发环境初始化及合成样本验收的操作说明，不代表正式资源流水线已上线。
+以下程序和工作流已实现。实际 Release 发布、Pages 上线和资源清理由仓库维护者操作。图片来源、授权及对外发布由维护者负责。
 
-## 一、准备工具
+## 准备 Windows 工具
 
-安装 Git、GitHub CLI、Python 和 Node.js（具体版本待程序基线确定）。打开 PowerShell，执行 git --version、gh --version、python --version、node --version 确认工具存在。
-
-## 二、克隆仓库
+在本仓库根目录打开 PowerShell。需要 Python 3.11、Git、GitHub CLI。Node.js 用于检查前端语法。
 
 ```powershell
-git clone https://github.com/menggou1/chunmomo-gallery-hd.git
-cd chunmomo-gallery-hd
 git status
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+    $env:Path = "${env:ProgramFiles}\GitHub CLI;$env:Path"
+}
 gh auth status
+py -3.11 -m venv .gallery/venv
+$python = '.gallery/venv/Scripts/python.exe'
+$env:PYTHONUTF8 = '1'
+& $python -m pip install -r requirements.txt
+& $python -m pip check
+& $python -m gallery_hd --help
 ```
 
-如未登录，执行 gh auth login，按提示选择 GitHub.com 和浏览器登录。不要分享认证令牌。
+预期依赖检查显示 `No broken requirements found.`，帮助列出 `prepare`、`status`、`verify`、`publish`、`check-index`、`build`、`fetch`。如果找不到 `gh`，用 `& 'C:\Program Files\GitHub CLI\gh.exe' auth status` 检查默认安装位置。需要登录时执行 `gh auth login`。检查失败时先确认 Python 版本及解释器路径，再重新安装依赖。
 
-## 三、日常状态检查
+## 导入单册并校验本地附件
 
-- 打开仓库 Code 页面确认当前分支和最新提交。
-- 打开 Actions 查看测试结果；绿色代表通过，红色代表失败，黄色代表运行中。当前未配置工作流时显示空列表是正常的。
-- 在 PowerShell 执行 Get-PSDrive -PSProvider FileSystem 查看磁盘剩余空间。
-- 合成测试文件可用 Get-FileHash -Algorithm SHA256 -LiteralPath '测试文件路径' 计算哈希。
-- 不要将压缩包、个人文件、密码或令牌加入 Git。
+```powershell
+$sample = 'D:\gallery-input\sample'
+$work = 'work/local'
+& $python -m gallery_hd --work $work prepare "$sample\002.gz" --batch 002 --title '样本 002' --source-label third_party_leakage --password-file "$sample\解压码.txt"
+& $python -m gallery_hd --work $work status --batch 002
+& $python -m gallery_hd --work $work verify --batch 002
+```
 
-## 四、故障与恢复
+首次成功时 `prepare` 返回 `"phase": "processing"`、`"prepared": true` 和图片数。`status` 显示阶段、时间和最近失败。`verify` 重新读取每个文件，返回 `"verified": "local"`、图片数及去重后的附件数。回执和附件保存在 `work/local/002/prepared/`。
 
-命令失败时先保留完整错误输出，不重复启动相同任务。网络故障按平台提示等待，不更换账户规避限制。磁盘不足时停止处理，不删除未经验证的源文件。任何真实资源发布前先确认相应授权及可恢复的独立备份。
+同一册可使用已解包的源目录，或者直接指定 `.7z.001`。为分别核验三条路径，选用不同工作目录。
 
-## 五、后续必须补齐的人工手册
+```powershell
+& $python -m gallery_hd --work work/from-parts prepare "$sample\002\002.7z.001" --batch 002 --title '样本 002' --source-label third_party_leakage --password-file "$sample\解压码.txt"
+& $python -m gallery_hd --work work/from-files prepare "$sample\002" --batch 002 --title '样本 002' --source-label third_party_leakage
+```
 
-处理器开发完成后，补充针对授权样本的完整单批操作、磁盘预算、状态查询、远端完整性核验、失败恢复与安全清理命令。每条命令应提供实际示例、预期输出和错误处理。不得要求维护者每次常规操作都求助 AI。
+- 密码文件为单行 UTF-8 或带 BOM 的 UTF-16。省略 `--password-file` 时，程序读取进程的 `GALLERY_PASSWORD`。请由安全环境提供真实密码。
+- 默认最多解三层，累计写入 4 GiB，保留磁盘余量 512 MiB。用 `Get-PSDrive -PSProvider FileSystem` 查看空间。确认空间后可在子命令前添加 `--max-write-gib 8 --max-seconds 1800`。解包、下载和构建各自计算预算。
+- 密码错误或分卷缺失时，核对原密码文件和同目录内连续编号后原样重试。输入存在图片及同册压缩包时，目录导入使用图片树。目录仅含压缩包时，需有一个可识别的入口。
+- 如果系统中断留下 `.lock`，先从状态和锁文件核对机器名、PID，并确认对应进程已退出。可在同一仓库内把该锁重命名归档，例如 `Rename-Item -LiteralPath 'work/local/002/.lock' -NewName '.lock.interrupted'`。预期原锁位置解除占用。进程仍在时继续等待。已存在 `prepared` 时先执行 `verify`，需要重做时使用新工作目录。
+
+## 构建和预览
+
+```powershell
+& $python -m gallery_hd --work $work build --batch 002 --output dist/local-002
+& $python -m gallery_hd check-index
+& $python -m gallery_hd build --output dist/public
+& $python -m http.server 8000 --bind 127.0.0.1 --directory dist/local-002
+```
+
+本地构建输出 `"mode": "local"` 且复制所选批次附件。公开构建输出 `"mode": "public"`，使用公开索引。打开 [本机预览](http://127.0.0.1:8000/) 后可点击图片，再点击「加载原图」。结束预览按 Ctrl+C。输出目录已存在时换一个路径。浏览器读失败时检查索引验证结果及预览服务的目录和端口。
+
+## 合成验收
+
+```powershell
+& $python -m unittest discover -v
+node --check site/gallery.js
+& $python -m tests.fixtures --output work/synthetic-input
+$env:GALLERY_PASSWORD = 'synthetic-fixture-only'
+try {
+    & $python -m gallery_hd --work work/browser prepare work/synthetic-input/outer.gz --batch synthetic --title 'Synthetic' --source-label synthetic
+} finally {
+    Remove-Item Env:GALLERY_PASSWORD
+}
+& $python -m gallery_hd --work work/browser build --batch synthetic --output dist/browser/synthetic
+& $python -m gallery_hd build --output dist/browser/empty
+& $python -m pip install playwright==1.61.0
+& $python -m playwright install chromium
+& $python -m tests.browser_smoke --site-root dist/browser
+```
+
+单元测试成功显示 `OK`，Windows 可能跳过符号链接测试。合成夹具应生成 3 张图片，浏览器验收显示 `Browser checks passed`。重复执行时给夹具、工作目录和构建产物选用新路径。浏览器下载失败时可以用 `--browser-executable` 指定已安装的 Chromium 兼容程序。浏览器测试的空图库应使用仓库初始空索引或一个独立空索引。
+
+默认分支的 `verify.yml` 在推送及 PR 上执行合成验收。手动运行时会额外使用 `ARCHIVE_PASSWORD` 加密并解开合成样本，可在 Actions 页面查看 `secret-fixture`。也可执行以下命令。
+
+```powershell
+gh workflow run verify.yml --ref main
+gh run list --workflow verify.yml --limit 5
+$runId = Read-Host '输入上一步中本次手动运行的 ID'
+gh run watch $runId --exit-status
+```
+
+预期 Windows 和 Linux 测试成功，手动运行还应出现 `secret-fixture`。工作流找不到时确认代码已进入默认分支。合成密码测试失败时核对仓库 Secret 名和运行分支。历史运行失败时在 Actions 中查看失败步骤后重新运行。
+
+## 发布到本仓库 Release
+
+维护者先在本仓库选择已发布、允许追加附件的 Release。单个附件须小于 2 GiB。公开附件带有可直接访问的 URL。
+
+```powershell
+gh release list --repo menggou1/chunmomo-gallery-hd
+& $python -m gallery_hd --work $work --max-seconds 1800 publish --batch 002 --release gallery-002
+& $python -m gallery_hd check-index --remote
+git diff -- catalog/index.json
+```
+
+成功时 `publish` 返回 `"phase": "indexed"`，并列出索引相册数。`check-index --remote` 返回 `verifiedAssets`，对每个索引附件检查远端状态、字节数、SHA-256 和下载地址。维护者审阅索引差异后提交 `catalog/index.json`。 [GitHub Release 附件 API](https://docs.github.com/en/rest/releases/assets)
+
+上传中断时保留源及回执。按错误中的限流等待时间或网络恢复情况，用同一批次、工作目录和 Release 再执行 `publish`。符合回执的已有附件会被复用。若报告远端同名附件不符，联系维护者核对附件和回执，由维护者决定恢复方案。索引写入失败时检查输出路径权限和锁，再用同一参数重试。
+
+## 云端处理单册
+
+`ingest.yml` 从 `gallery-publish` 环境或仓库的 `GALLERY_SOURCE_URL` Secret 读取限时 HTTPS 下载地址，从仓库 Secret `ARCHIVE_PASSWORD` 读取解包密码。输入可为含内层分卷的单个外包。用本地 `Get-FileHash` 取得该包 SHA-256。维护者在 Actions 页面选择 **Process and publish one album**，填写批次、标题、来源标记、SHA-256 和已存在的 Release 标签。此运行会上传公开附件。
+
+独立下载入口也可在 PowerShell 使用。先由安全环境设置 `GALLERY_SOURCE_URL`。
+
+```powershell
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$sample\002.gz").Hash
+& $python -m gallery_hd fetch --sha256 $hash --output work/cloud-input/source.7z
+```
+
+下载成功返回 `"downloaded": true` 及 SHA-256。校验失败时确认地址对应的原始文件、限时签名和哈希。目标路径已存在时使用新路径。处理成功后下载 Actions 的 `verified-catalog` 产物，核对运行使用的提交和本地最新索引，审阅后由维护者提交。若该运行基于旧索引，可以在最新 `main` 上以同一 Release 重新运行，已匹配附件会被复用。
+
+## Pages 部署与恢复
+
+在本仓库的 **Settings → Pages** 将 Source 设为 **GitHub Actions**。维护者确认 `main` 的索引和代码后，手动运行 **Deploy HD gallery to Pages**。
+
+```powershell
+gh workflow run pages.yml --ref main
+gh run list --workflow pages.yml --limit 5
+$runId = Read-Host '输入上一步中本次手动运行的 ID'
+gh run watch $runId --exit-status
+```
+
+预期构建先远端核验索引，再部署静态站点。打开 Actions 报告中的 `page_url` 核对相册、缩略图和按需原图。Pages 未启用时检查仓库设置。索引或附件核验失败时恢复可用索引版本或重新核验对应 Release，提交修复后再运行。
+
+清理当前由维护者执行。先验证公开索引和远端附件，再在独立存储验证可恢复的源文件和对应 SHA-256。保持已发布的附件及历史版本可用。自动清理及 `cleaned` 状态转换尚未启用。

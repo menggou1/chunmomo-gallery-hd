@@ -1,0 +1,217 @@
+import json
+import os
+import shutil
+import subprocess
+import time
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from .catalog import REPOSITORY, TAG, asset_name, empty_index, merge_album, valid_release_url, validate_index
+from .processor import record_state, verify_prepared
+from .storage import GalleryError, exclusive, read_json, write_json
+
+API = f"https://api.github.com/repos/{REPOSITORY}"
+MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+class UploadStream:
+    def __init__(self, stream, budget):
+        self.stream = stream
+        self.budget = budget
+
+    def read(self, size):
+        self.budget.check_time()
+        return self.stream.read(size)
+
+
+def gh_token():
+    token = os.environ.get("GH_TOKEN")
+    if token:
+        return token
+    gh = shutil.which("gh")
+    if not gh and os.name == "nt":
+        candidate = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "GitHub CLI/gh.exe"
+        if candidate.is_file():
+            gh = str(candidate)
+    if gh:
+        try:
+            output = subprocess.run(
+                [gh, "auth", "token", "--hostname", "github.com"], capture_output=True, text=True,
+                timeout=15, check=True,
+            )
+            if output.stdout.strip():
+                return output.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
+    raise GalleryError("GitHub CLI 未登录，且未设置 GH_TOKEN。")
+
+
+def retry_delay(error):
+    if error.code not in (403, 429):
+        return None
+    retry = error.headers.get("Retry-After")
+    reset = error.headers.get("X-RateLimit-Reset")
+    try:
+        if retry:
+            seconds = float(retry) if retry.isdigit() else parsedate_to_datetime(retry).timestamp() - time.time()
+            return max(1, round(seconds) + 1)
+        if reset and error.headers.get("X-RateLimit-Remaining") == "0":
+            return max(1, int(reset) - int(time.time()) + 1)
+    except (TypeError, ValueError, OverflowError):
+        pass
+    if error.code == 429 or b"secondary rate limit" in error.read(8192).lower():
+        return 60
+    return None
+
+
+class GitHubRelease:
+    def __init__(self, tag, budget):
+        if not TAG.fullmatch(tag):
+            raise GalleryError("Release tag 仅支持字母、数字、点、下划线和连字符。")
+        self.tag = tag
+        self.budget = budget
+        self.token = gh_token()
+        self.opener = build_opener(NoRedirect())
+        self.last_upload = None
+        if self.request(API)["private"]:
+            raise GalleryError("目标仓库必须公开，Pages 才能直接使用 Release 资源。")
+        release = self.request(f"{API}/releases/tags/{quote(tag)}")
+        if release["draft"] or release["tag_name"] != tag:
+            raise GalleryError("请选择已发布、可追加附件的 Release。")
+        release_id = int(release["id"])
+        self.assets_url = f"{API}/releases/{release_id}/assets"
+        self.upload_url = f"https://uploads.github.com/repos/{REPOSITORY}/releases/{release_id}/assets"
+
+    def request(self, url, path=None):
+        attempts = 2 if path is None else 1
+        for attempt in range(attempts):
+            self.budget.check()
+            try:
+                if path is None:
+                    return self.open_json(url)
+                with path.open("rb") as source:
+                    stream = UploadStream(source, self.budget)
+                    return self.open_json(url, stream, os.fstat(source.fileno()).st_size, MIME[path.suffix])
+            except HTTPError as error:
+                with error:
+                    delay = retry_delay(error)
+                    if delay is not None:
+                        remaining = self.budget.deadline - time.monotonic()
+                        if attempt + 1 < attempts and delay < remaining and delay <= 60:
+                            time.sleep(delay)
+                            continue
+                        raise GalleryError(f"GitHub 限流，请至少等待 {delay} 秒后重试。") from None
+                    raise GalleryError(f"GitHub 返回 HTTP {error.code}，请检查权限、Release 和同名附件。") from None
+            except (OSError, URLError, ValueError):
+                raise GalleryError("GitHub 请求中断或返回无效数据；请检查网络后重试核对。") from None
+
+    def open_json(self, url, source=None, length=None, mime=None):
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {self.token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "chunmomo-gallery-hd",
+        }
+        if source is not None:
+            headers.update({"Content-Length": str(length), "Content-Type": mime})
+        request = Request(url, data=source, headers=headers)
+        timeout = max(1, min(30, self.budget.deadline - time.monotonic()))
+        with self.opener.open(request, timeout=timeout) as response:
+            return json.loads(response.read(8 * 1024 ** 2))
+
+    def list_assets(self):
+        found = {}
+        page = 1
+        while True:
+            assets = self.request(f"{self.assets_url}?per_page=100&page={page}")
+            for entry in assets:
+                if entry["name"] in found:
+                    raise GalleryError("GitHub 附件分页存在重复名称，请稍后重试。")
+                found[entry["name"]] = entry
+            if len(assets) < 100:
+                return found
+            page += 1
+
+    def upload(self, path):
+        if self.last_upload is not None:
+            time.sleep(max(0, 1 - (time.monotonic() - self.last_upload)))
+        self.request(f"{self.upload_url}?{urlencode({'name': path.name})}", path)
+        self.last_upload = time.monotonic()
+
+
+def verified_url(tag, name, actual, expected):
+    if (
+        not actual
+        or actual.get("state") != "uploaded"
+        or actual.get("size") != expected["bytes"]
+        or actual.get("digest") != "sha256:" + expected["sha256"]
+        or not valid_release_url(actual.get("browser_download_url", ""), name)
+        or actual["browser_download_url"].split("/")[-2] != tag
+    ):
+        raise GalleryError(f"远端附件 {name} 的状态、大小、SHA-256 或 URL 不符合回执。")
+    return actual["browser_download_url"]
+
+
+def verify_remote(release, assets):
+    remote = release.list_assets()
+    return {name: verified_url(release.tag, name, remote.get(name), asset) for name, asset in assets.items()}
+
+
+def publish(batch, index_path, release, budget):
+    with exclusive(batch / ".lock"):
+        state = read_json(batch / "state.json")
+        if state.get("release", release.tag) != release.tag:
+            raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
+        try:
+            prepared, assets = verify_prepared(batch, budget)
+            if index_path.exists():
+                validate_index(read_json(index_path))
+            record_state(batch, release=release.tag)
+            existing = release.list_assets()
+            for name in assets.keys() & existing.keys():
+                verified_url(release.tag, name, existing[name], assets[name])
+            for name in sorted(assets.keys() - existing.keys()):
+                budget.check()
+                release.upload(batch / "prepared/assets" / name)
+            record_state(batch, "uploaded", release=release.tag)
+            urls = verify_remote(release, assets)
+            record_state(batch, "verified")
+            album = prepared["albums"][0]
+            for photo in album["photos"]:
+                for asset in photo["variants"].values():
+                    asset["url"] = urls[asset_name(asset)]
+            with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
+                index = read_json(index_path) if index_path.exists() else empty_index()
+                validate_index(index)
+                index = merge_album(index, album)
+                validate_index(index)
+                write_json(index_path, index)
+            record_state(batch, "indexed", assets=len(assets))
+            return index
+        except (GalleryError, OSError, ValueError) as error:
+            record_state(batch, failure=str(error) if isinstance(error, GalleryError) else type(error).__name__)
+            raise
+
+
+def verify_catalog(index, budget):
+    releases = {}
+    for album in index["albums"]:
+        for photo in album["photos"]:
+            for asset in photo["variants"].values():
+                tag, name = asset["url"].rsplit("/", 2)[1:]
+                releases.setdefault(tag, {})[name] = asset
+    count = 0
+    for tag, assets in releases.items():
+        urls = verify_remote(GitHubRelease(tag, budget), assets)
+        if any(urls[name] != asset["url"] for name, asset in assets.items()):
+            raise GalleryError("索引地址与远端附件地址不一致。")
+        count += len(assets)
+    return count

@@ -1,0 +1,122 @@
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .catalog import BATCH_ID, INDEX, LABELS, validate_index
+from .download import fetch_source
+from .processor import password_value, prepare, verify_prepared
+from .release import GitHubRelease, publish, verify_catalog
+from .site import build_site
+from .storage import GIB, Budget, GalleryError, exclusive, read_json
+
+
+def batch_id(value):
+    if not BATCH_ID.fullmatch(value):
+        raise argparse.ArgumentTypeError("批次 ID 须由小写字母、数字、下划线或连字符组成，且以字母或数字开头。")
+    return value
+
+
+def bounded(low, high):
+    def value(raw):
+        number = int(raw)
+        if not low <= number <= high:
+            raise argparse.ArgumentTypeError(f"须为 {low} 到 {high} 之间的整数。")
+        return number
+
+    return value
+
+
+def parser():
+    cli = argparse.ArgumentParser(prog="python -m gallery_hd", description="独立高清图库导入与发布")
+    cli.add_argument("--work", type=Path, default=Path("work"), help="本地工作目录，默认 work")
+    cli.add_argument("--max-write-gib", type=bounded(1, 64), default=4, help="每次命令的写入上限，默认 4 GiB")
+    cli.add_argument("--max-seconds", type=bounded(1, 3600), default=900, help="处理时间预算，默认 900 秒")
+    commands = cli.add_subparsers(dest="command", required=True)
+    task = commands.add_parser("prepare", help="解包、生成派生物及本地回执")
+    task.add_argument("input", type=Path)
+    task.add_argument("--batch", required=True, type=batch_id)
+    task.add_argument("--title", required=True)
+    task.add_argument("--source-label", choices=LABELS, required=True)
+    task.add_argument("--password-file", type=Path)
+    task.add_argument("--max-depth", type=bounded(0, 6), default=3)
+    for name, help_text in (("status", "读取批次状态"), ("verify", "校验本地附件"), ("publish", "追加附件、远端核验并更新索引")):
+        task = commands.add_parser(name, help=help_text)
+        task.add_argument("--batch", required=True, type=batch_id)
+        if name == "publish":
+            task.add_argument("--release", required=True)
+            task.add_argument("--index", type=Path, default=INDEX)
+    task = commands.add_parser("check-index", help="检查索引契约，可选核验远端附件")
+    task.add_argument("--index", type=Path, default=INDEX)
+    task.add_argument("--remote", action="store_true")
+    task = commands.add_parser("build", help="构建静态站点或本地预览")
+    task.add_argument("--index", type=Path, default=INDEX)
+    task.add_argument("--batch", type=batch_id, help="使用本地批次生成预览")
+    task.add_argument("--output", type=Path, default=Path("dist"))
+    task = commands.add_parser("fetch", help="从环境变量中的 HTTPS 地址流式下载并校验 SHA-256")
+    task.add_argument("--sha256", required=True)
+    task.add_argument("--output", type=Path, required=True)
+    return cli
+
+
+def run(args):
+    work = args.work.resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    batch = work / args.batch if getattr(args, "batch", None) else None
+    if args.command == "status":
+        return read_json(batch / "state.json")
+    budget_root = args.output.resolve().parent if args.command in ("build", "fetch") else work
+    budget_root.mkdir(parents=True, exist_ok=True)
+    budget = Budget(budget_root, args.max_write_gib * GIB, args.max_seconds)
+    if args.command == "prepare":
+        if not args.title.strip() or len(args.title) > 1024:
+            raise GalleryError("相册标题须包含 1 至 1024 个字符。")
+        index = prepare(
+            args.input, batch, args.batch, args.title, args.source_label, password_value(args.password_file),
+            budget, args.max_depth,
+        )
+        return {"batch": args.batch, "phase": "processing", "prepared": True, "photos": len(index["albums"][0]["photos"])}
+    if args.command == "verify":
+        with exclusive(batch / ".lock"):
+            index, assets = verify_prepared(batch, budget)
+        return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
+    if args.command == "publish":
+        release = GitHubRelease(args.release, budget)
+        if args.index.resolve().is_relative_to(batch):
+            raise GalleryError("公开索引必须位于批次工作目录之外。")
+        index = publish(batch, args.index.resolve(), release, budget)
+        return {"batch": args.batch, "phase": "indexed", "albums": len(index["albums"])}
+    if args.command == "fetch":
+        fetch_source(args.output.resolve(), args.sha256, budget)
+        return {"downloaded": True, "sha256": args.sha256.lower()}
+    if args.command == "build" and batch:
+        with exclusive(batch / ".lock"):
+            index, assets = verify_prepared(batch, budget)
+            build_site(index, args.output.resolve(), batch / "prepared/assets", assets, budget)
+        return {"built": True, "mode": "local", "albums": len(index["albums"])}
+    index = read_json(args.index)
+    validate_index(index)
+    if args.command == "check-index":
+        status = {"valid": True, "albums": len(index["albums"])}
+        if args.remote:
+            status["verifiedAssets"] = verify_catalog(index, budget)
+        return status
+    build_site(index, args.output.resolve())
+    return {"built": True, "mode": "public", "albums": len(index["albums"])}
+
+
+def main():
+    try:
+        result = run(parser().parse_args())
+    except GalleryError as error:
+        print(f"错误：{error}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, KeyError) as error:
+        print(f"错误：文件、路径或数据无法读取（{type(error).__name__}）。", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

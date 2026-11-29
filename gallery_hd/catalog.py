@@ -1,0 +1,95 @@
+import re
+import unicodedata
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from jsonschema import Draft202012Validator
+
+from .storage import GalleryError, read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY = "menggou1/chunmomo-gallery-hd"
+INDEX = ROOT / "catalog/index.json"
+BATCH_ID = re.compile("[a-z0-9][a-z0-9_-]{0,63}")
+TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+FILE_NAME = re.compile(r"[0-9a-f]{64}\.(?:jpg|png|webp)")
+LABELS = ("synthetic", "third_party_leakage", "authorized")
+VALIDATOR = Draft202012Validator(read_json(ROOT / "catalog/index.schema.json"))
+
+
+def natural_key(value):
+    normalized = unicodedata.normalize("NFC", value).casefold()
+    tokens = re.split(r"([0-9]+)", normalized)
+    key = tuple((1, int(part), len(part)) if part.isascii() and part.isdigit() else (0, part) for part in tokens)
+    return key, normalized, value
+
+
+def empty_index():
+    return {"schemaVersion": 1, "albums": []}
+
+
+def asset_name(asset):
+    return asset["url"].rsplit("/", 1)[-1]
+
+
+def valid_release_url(url, name):
+    parsed = urlsplit(url)
+    parts = parsed.path.split("/")
+    return (
+        parsed.scheme == "https"
+        and parsed.netloc == "github.com"
+        and not parsed.query and not parsed.fragment
+        and len(parts) == 7
+        and "/".join(parts[1:3]) == REPOSITORY
+        and parts[3:5] == ["releases", "download"]
+        and TAG.fullmatch(parts[5])
+        and url == f"https://github.com/{REPOSITORY}/releases/download/{parts[5]}/{name}"
+    )
+
+
+def validate_index(index, *, local=False):
+    error = next(VALIDATOR.iter_errors(index), None)
+    if error:
+        location = ".".join(str(part) for part in error.absolute_path) or "root"
+        raise GalleryError(f"索引与 v1 schema 不一致（{location}）。")
+    album_ids = set()
+    urls = {}
+    album_order = [album["id"] for album in index["albums"]]
+    if album_order != sorted(album_order, key=natural_key):
+        raise GalleryError("索引相册未按 ID 自然排序。")
+    for position, album in enumerate(index["albums"], 1):
+        if not BATCH_ID.fullmatch(album["id"]) or album["id"] in album_ids or album["position"] != position:
+            raise GalleryError("索引中相册 ID 或排序位置无效。")
+        album_ids.add(album["id"])
+        photo_ids = set()
+        photo_order = [photo["name"] for photo in album["photos"]]
+        if photo_order != sorted(photo_order, key=natural_key):
+            raise GalleryError("索引图片未按名称自然排序。")
+        for photo_position, photo in enumerate(album["photos"], 1):
+            if photo["id"] in photo_ids or photo["position"] != photo_position:
+                raise GalleryError("索引中图片 ID 或排序位置无效。")
+            photo_ids.add(photo["id"])
+            for variant, asset in photo["variants"].items():
+                url = asset["url"]
+                name = asset_name(asset)
+                if not FILE_NAME.fullmatch(name) or not name.startswith(asset["sha256"] + "."):
+                    raise GalleryError("索引附件名与 SHA-256 不一致。")
+                valid_url = url == f"assets/{name}" if local else valid_release_url(url, name)
+                if not valid_url:
+                    raise GalleryError("索引包含无效的资源 URL。")
+                limit = {"thumbnail": 360, "preview": 1800}.get(variant)
+                if limit and (not name.endswith(".webp") or max(asset["width"], asset["height"]) > limit):
+                    raise GalleryError("索引派生物尺寸或格式超限。")
+                properties = {key: value for key, value in asset.items() if key != "url"}
+                if urls.setdefault(url, properties) != properties:
+                    raise GalleryError("同一资源 URL 对应了不同元数据。")
+
+
+def merge_album(index, album):
+    albums = [item for item in index["albums"] if item["id"] != album["id"]]
+    albums.append(album)
+    albums.sort(key=lambda item: natural_key(item["id"]))
+    return {
+        "schemaVersion": 1,
+        "albums": [{**entry, "position": position} for position, entry in enumerate(albums, 1)],
+    }

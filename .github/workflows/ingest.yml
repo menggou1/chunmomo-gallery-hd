@@ -1,0 +1,83 @@
+name: Process and publish one album
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Stable album ID
+        required: true
+        type: string
+      title:
+        description: Public album title
+        required: true
+        type: string
+      source_sha256:
+        description: SHA-256 of the source archive
+        required: true
+        type: string
+      source_label:
+        description: Source label
+        required: true
+        type: choice
+        options: [authorized, third_party_leakage, synthetic]
+      release_tag:
+        description: Existing public Release tag
+        required: true
+        type: string
+      max_write_gib:
+        description: Maximum GiB written by each stage
+        required: true
+        default: '4'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-public-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      BATCH_ID: ${{ inputs.batch }}
+      MAX_WRITE_GIB: ${{ inputs.max_write_gib }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Download and verify the private input
+        env:
+          GALLERY_SOURCE_URL: ${{ secrets.GALLERY_SOURCE_URL }}
+          SOURCE_SHA256: ${{ inputs.source_sha256 }}
+        run: |
+          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" fetch --sha256 "$SOURCE_SHA256" --output work/cloud/input.7z
+      - name: Prepare assets and receipt
+        env:
+          GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+          ALBUM_TITLE: ${{ inputs.title }}
+          SOURCE_LABEL: ${{ inputs.source_label }}
+        run: |
+          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" prepare work/cloud/input.7z --batch "$BATCH_ID" --title "$ALBUM_TITLE" --source-label "$SOURCE_LABEL"
+      - name: Publish verified attachments and update index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          python -m gallery_hd --max-seconds 1200 publish --batch "$BATCH_ID" --release "$RELEASE_TAG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: verified-catalog
+          path: catalog/index.json
+          if-no-files-found: error
+          retention-days: 7

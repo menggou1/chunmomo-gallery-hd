@@ -1,0 +1,14 @@
+# Local resources and credentials
+*.zip
+*.7z
+*.7z.*
+*.rar
+*.gz
+.env
+.env.*
+!.env.example
+.gallery/
+work/
+node_modules/
+dist/
+__pycache__/

@@ -1,46 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://github.com https://release-assets.githubusercontent.com https://objects.githubusercontent.com; base-uri 'none'; form-action 'none'">
-  <title>Chunmomo Gallery HD</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./gallery.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f5f5" />
+  <meta name="description" content="Chunmomo Gallery 图片资源索引与浏览工具" />
+  <title>Chunmomo Gallery</title>
+  <link rel="stylesheet" href="./style.css" /><script type="module" src="./gallery.js"></script>
 </head>
-<body>
-  <header class="masthead">
-    <div class="shell"><h1>Chunmomo Gallery HD</h1></div>
-  </header>
-  <main class="shell">
-    <p id="status" role="status">正在读取图库</p>
-    <section id="album" aria-labelledby="album-title" hidden>
-      <div class="album-header">
-        <div><h2 id="album-title"></h2><p id="album-count" class="muted"></p></div>
-        <div class="picker">
-          <label for="album-select">相册</label>
-          <select id="album-select"></select>
-        </div>
-      </div>
-      <ul id="photos" class="photos"></ul>
-    </section>
-  </main>
-  <dialog id="viewer" aria-labelledby="photo-name">
-    <div class="viewer-header">
-      <div><h2 id="photo-name"></h2><p id="photo-position" class="muted"></p></div>
-      <button id="close" type="button" autofocus>关闭</button>
-    </div>
-    <div class="image-stage">
-      <img id="photo-image" alt="">
-      <p id="image-status" role="status" hidden></p>
-    </div>
-    <div class="viewer-controls">
-      <div class="pager">
-        <button id="previous" type="button">上一张</button>
-        <button id="next" type="button">下一张</button>
-      </div>
-      <button id="original" type="button">加载原图</button>
-    </div>
-  </dialog>
-</body>
+<body><div id="app"></div><noscript>此图库需要 JavaScript 加载静态相册索引。</noscript></body>
 </html>

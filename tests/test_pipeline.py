@@ -92,7 +92,7 @@ class ApprovedSampleTest(unittest.TestCase):
             batch, index = self.stage(source, kind)
             self.assertEqual(index["albums"][0]["source"]["kind"], kind)
             photos = index["albums"][0]["photos"]
-            self.assertEqual(len(photos), 12)
+            self.assertEqual(len(photos), 11)
             for photo in photos:
                 original = photo["variants"]["original"]
                 self.assertEqual(file_digest(self.images[Path(photo["name"]).name]), (original["bytes"], original["sha256"]))

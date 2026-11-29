@@ -52,6 +52,15 @@ def validate_index(index, *, local=False):
     if error:
         location = ".".join(str(part) for part in error.absolute_path) or "root"
         raise GalleryError(f"索引与 v1 schema 不一致（{location}）。")
+    # Public/local entry points must also reject legacy exact matches.
+    from .exclusions import Exclusions
+    exclusions = Exclusions()
+    forbidden = {rule["sha256"] for rule in exclusions.rules
+                 if exclusions.decisions.get(rule["sha256"]) != "include"}
+    forbidden.update(sha for sha, decision in exclusions.decisions.items() if decision == "exclude")
+    if any(photo["variants"]["original"]["sha256"] in forbidden
+           for album in index["albums"] for photo in album["photos"]):
+        raise GalleryError("索引包含当前规则排除的图片；请从原始资料重新处理。")
     album_ids = set()
     urls = {}
     album_order = [album["id"] for album in index["albums"]]

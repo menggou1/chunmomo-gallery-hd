@@ -17,6 +17,8 @@
 - [10 中断、失败与恢复](#10-中断失败与恢复)
 - [11 安全清理与磁盘管理](#11-安全清理与磁盘管理)
 - [12 常见问题](#12-常见问题)
+- [13 广告图片内容过滤](#13-广告图片内容过滤)
+- [14 前端逐像素验收](#14-前端逐像素验收)
 - [附录 完整 CLI 命令参考](#附录-完整-cli-命令参考)
 
 ## 00 五分钟快速入门
@@ -101,7 +103,7 @@ $sample = 'D:\Downloads\baidunetdisk\chunmomo'
 & $py -m gallery_hd verify --batch 002
 ```
 
-**成功与恢复**　`prepare` 返回 `"prepared": true, "photos": 12`，`verify` 返回 `"verified": "local", "assets": 36`。这 36 个附件是 12 张图片的原图、预览和缩略图。密码、分卷或容量错误读 [10](#10-中断失败与恢复)。已有完整回执时选 `6` 即可复核。
+**成功与恢复**　`prepare` 返回 `"prepared": true, "photos": 11`，`verify` 返回 `"verified": "local", "assets": 33`。这 33 个附件是 11 张图片的原图、预览和缩略图。密码、分卷或容量错误读 [10](#10-中断失败与恢复)。已有完整回执时选 `6` 即可复核。
 
 **下一步**　只想查看读 [07](#07-本地网页预览)。准备公开读 [04](#04-release-管理功能及接口说明)。
 
@@ -189,7 +191,7 @@ gh run download $runId --name verified-catalog --dir work/cloud-002 --repo mengg
 
 下载前请使用一个空的输出目录。找不到产物时核对 Run ID、是否勾选公开发布、运行结果及产物有效期。
 
-**成功与恢复**　上传或重建得到 `"phase": "indexed"`。导入云端候选得到 `"applied": "002"`。校验单册应显示 `"valid": true, "albums": 1, "verifiedAssets": 36`。其他册数按实际输出判断。核验失败会保留原索引，遇到锁或中断见 [10](#10-中断失败与恢复)。候选合并不会用云端旧索引替换全部相册。
+**成功与恢复**　上传或重建得到 `"phase": "indexed"`。导入云端候选得到 `"applied": "002"`。校验单册应显示 `"valid": true, "albums": 1, "verifiedAssets": 33`。其他册数按实际输出判断。核验失败会保留原索引，遇到锁或中断见 [10](#10-中断失败与恢复)。候选合并不会用云端旧索引替换全部相册。
 
 **下一步**　[07 本地网页预览](#07-本地网页预览)。
 
@@ -204,9 +206,9 @@ $out = 'dist/preview-002-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
 & $py -m http.server 8000 --bind 127.0.0.1 --directory $out
 ```
 
-**按钮和参数**　菜单 `9` 输入 `002` 可预览本地图片，直接回车则用公开索引。CLI 中省略 `--batch 002` 也会读取公开索引。浏览器打开 [本机预览](http://127.0.0.1:8000/)，点一张缩略图，再点「加载原图」。
+**按钮和参数**　菜单 `9` 输入 `002` 可预览本地图片，直接回车则用公开索引。CLI 中省略 `--batch 002` 也会读取公开索引。浏览器打开 [本机预览](http://127.0.0.1:8000/)，点开相册，再点一张缩略图；在查看器顶部的版本框选择「原图」。
 
-**成功与恢复**　列表有 12 张图，查看器能切换图片并加载原图。出现端口占用时改成 `8001`，浏览器地址也改为 `http://127.0.0.1:8001/`。输出路径已存在时用新目录。结束服务按 Ctrl+C。
+**成功与恢复**　002 列表有 11 张图，查看器能切换图片并加载原图。出现端口占用时改成 `8001`，浏览器地址也改为 `http://127.0.0.1:8001/`。输出路径已存在时用新目录。结束服务按 Ctrl+C。
 
 **下一步**　准备上线读 [08](#08-github-pages-部署)，否则可保留在本机继续管理。
 
@@ -356,6 +358,7 @@ $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath "$sample\002.gz").Hash
 | 命令 | 关键参数及正常输出 | 失败恢复 |
 | --- | --- | --- |
 | `prepare` | 本地输入、批次、标题、来源；`prepared: true`。密码可用单行 UTF-8 或带 BOM 的 UTF-16 文件，或 `GALLERY_PASSWORD`。 | [03](#03-单册-002-的完整导入演示)、[10](#10-中断失败与恢复) |
+| `filter-add` / `filter-scan` / `filter-check-index` | 多规则维护、只读扫描报告及索引残留检查；完整示例见专题。 | [13](#13-广告图片内容过滤) |
 | `status` / `verify` | `--batch` 指向回执；阶段或本地核验计数。 | [09](#09-查看当前进度) |
 | `publish` | 复用并上传 Release 附件，再写 `--index`；`indexed`。 | [04](#04-release-管理功能及接口说明)、[10](#10-中断失败与恢复) |
 | `index-release` | 同样的参数，仅用现有远端附件生成索引；`indexed`。 | [06](#06-索引如何生成更新与校验) |
@@ -379,3 +382,101 @@ $env:GALLERY_TEST_ROOT = 'D:\Downloads\baidunetdisk\chunmomo'
 `GALLERY_TEST_ROOT` 指向含 `002.gz`、`002/`、`解压码.txt` 的只读测试目录。未设时 CI 跳过样本测试，仍执行与图片无关的校验。浏览器脚本预期输出 `Browser checks passed`，依赖下载失败可用 `--browser-executable` 指定已安装 Chromium。实际联调记录见 [开发计划](../PLAN.md)。
 
 [返回目录](#目录)
+
+## 13 广告图片内容过滤
+
+[目录](#目录) · [索引管理](#06-索引如何生成更新与校验) · [失败恢复](#10-中断失败与恢复) · [像素验收](#14-前端逐像素验收)
+
+**已实现**　所有 `prepare` 入口（包括管理菜单和云端）默认在复制原件、生成缩略图/预览和索引之前执行内容过滤。配置中已有维护者提供的真实 `297.jpg` 指纹，图片本身不提交、不公开。文件可以改名或不存在；不根据文件名、尺寸或大小排除。SHA-256 精确匹配优先；感知识别同时核验两个 256 位哈希和颜色指纹。高置信度自动排除，疑似匹配进入报告并阻止本批次生成，等待人工决定。无广告目录正常完成；全广告目录明确返回无可发布图片，不产生正式索引。源文件始终只读。
+
+**添加多个排除样本**　在本仓库 PowerShell 中执行。先由维护者指定真实样本，使用唯一规则 ID；重复 ID 会报错。只保存指纹，不复制样本。配置文件应保留在版本管理中；不要把样本路径或图片加入 Git。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+$ad = 'D:\Downloads\baidunetdisk\chunmomo\002\002\蠢沫沫 - NO.002 95式旗袍[11P-157.3M]\297.jpg'
+# 查看现有规则；297 已内置，不要重复添加
+Get-Content -LiteralPath '.\filters\exclusions.json' -Raw
+# 仅在添加新的、已由维护者指定的真实样本时运行
+$newSample = Read-Host '新排除样本的实际完整路径'
+$newRule = Read-Host '唯一规则 ID，例如 other-ad'
+& $py -m gallery_hd filter-add $newSample --id $newRule
+```
+
+成功输出 `{"added":"other-ad","sha256":"..."}`。多个样本逐条追加到 `rules` 数组。`--exclusions <JSON路径>` 仅给 `filter-add`、`filter-scan` 离线维护候选配置；实际 `prepare`、发布及复核统一按仓库当前 `filters/exclusions.json` 检查。候选配置经维护者确认后再合入默认文件，人工恢复也修改默认文件。配置损坏会报错并停止，不会跳过过滤；从 Git 恢复正确配置或修正 JSON 后重试。
+
+**只读扫描和查看报告**　报告必须放在原始目录之外，已有报告不覆盖。以下路径中的 `run1` 每次换新名称。
+
+```powershell
+& $py -m gallery_hd filter-scan ([IO.Path]::GetDirectoryName($ad)) --report work/filter-run1/002.json
+$r = Get-Content -LiteralPath 'work/filter-run1/002.json' -Raw | ConvertFrom-Json
+$r | Select-Object scanned,excluded,review,kept,rulesSHA256
+$r.records | Where-Object { $_.action -ne 'keep' } | Format-Table relativePath,action,method,confidence,sha256
+```
+
+002 预期 `scanned=12, excluded=1, review=0, kept=11`。实际处理还会把报告保存在 `work/<批次>/filter-report.json`，记录完整路径、相对路径、SHA-256、匹配方式、规则、分数及感知距离。该报告保存在本机，不复制到静态站点。`confidence` 是相似证据分数，不代表统计概率。`filter-scan` 输出 `review>0` 时仍成功完成扫描，但 `prepare` 遇到疑似条目会以退出码 1 阻断。
+
+**疑似误判与恢复误排**　先用系统图片查看器核对报告中的实际文件。只对维护者确认的那个 SHA-256 决定：正常图片写 `include`，广告写 `exclude`；不会放宽整条感知规则。恢复不需要找回源图，因为程序未删除或修改它。下例交互输入报告中的完整摘要，不要直接照抄广告样本摘要作为正常图。
+
+```powershell
+$rulePath = (Resolve-Path '.\filters\exclusions.json').Path
+$config = Get-Content -LiteralPath $rulePath -Raw | ConvertFrom-Json
+$sha = Read-Host '输入已人工核对图片的完整 SHA-256'
+if ($sha -notmatch '^[0-9a-f]{64}$') { throw 'SHA-256 格式错误' }
+$decision = Read-Host '正常图输入 include，广告输入 exclude'
+if ($decision -notin @('include','exclude')) { throw '决定无效' }
+$config.decisions | Add-Member -NotePropertyName $sha -NotePropertyValue $decision -Force
+[IO.File]::WriteAllText($rulePath, ($config | ConvertTo-Json -Depth 20) + "`n", [Text.UTF8Encoding]::new($false))
+# 重新扫描，使用新的报告路径
+& $py -m gallery_hd filter-scan ([IO.Path]::GetDirectoryName($ad)) --report work/filter-run2/002.json
+# 使用新的工作根目录，批次仍为 002，避免覆盖旧回执
+& $py -m gallery_hd --work work/filter-run2 prepare ([IO.Path]::GetDirectoryName($ad)) --batch 002 --title '蠢沫沫 - NO.002 95式旗袍[11P-157.3M]' --source-label third_party_leakage
+& $py -m gallery_hd --work work/filter-run2 verify --batch 002
+```
+
+预期 `prepared:true`，随后 `verified:local`。若只是恢复一张正常图片，图片数应增加 1，其他正常图片摘要应一致。若决定有误，删除对应 `decisions` 属性或改为相反决定，再在新工作目录重跑。准备失败的原工作目录可保留报告重试，但已有 `prepared` 的目录不覆盖。旧版含广告的回执会被当前规则阻止发布，应从原始资料重建，不能手改回执隐藏广告。
+
+**检查索引**　先对涵盖实际来源的目录扫描，再检查本地或正式索引。
+
+```powershell
+& $py -m gallery_hd filter-check-index --report work/filter-run1/002.json --index catalog/index.json
+& $py -m gallery_hd filter-check-index --report work/filter-run2/002/filter-report.json --index work/filter-run2/002/prepared/index.json
+& $py -m gallery_hd check-index
+```
+
+通过输出 `filterIndexClean:true` 和 `checkedFingerprints`；含广告或待确认摘要时退出码 1，列出残留名称。此检查只覆盖该报告的原图摘要，不能推断未扫描来源或未知重编码版本；完整保证来自重新 `prepare` + `verify`。`check-index` 同时拒绝当前默认配置已知的精确广告摘要。恢复后的正式发布仍走 [04](#04-release-管理功能及接口说明) 和 [08](#08-github-pages-部署)，本专题不替维护者上传、删除历史附件或部署。
+
+## 14 前端逐像素验收
+
+[目录](#目录) · [过滤专题](#13-广告图片内容过滤) · [验收记录](acceptance/ui-parity-resource-filter.md) · [前端来源](../frontend/UPSTREAM.md)
+
+**已实现**　源文件位于 `frontend/`；编译结果提交到 `site/`，日常 Python 构建无须安装 Node。修改前端时需要 Node.js/npm。测试依赖只用于开发；下面固定的浏览器版本与本次验收不同也允许复跑，但同一次比较两端必须使用同一浏览器。不可用合成图片、拦截请求或模拟索引替代验收。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+$ad = 'D:\Downloads\baidunetdisk\chunmomo\002\002\蠢沫沫 - NO.002 95式旗袍[11P-157.3M]\297.jpg'
+npm ci --ignore-scripts
+npm run check:frontend
+npm run build:frontend
+& $py -m pip install -r requirements-test.txt
+& $py -m playwright install chromium
+# 旧仓库只读，固定提交 fae388c；输出路径每次换新名称
+node tests/prepare_reference.mjs 'D:\document\projects\chunmomo-gallery' work/parity-run1/reference
+# 真实广告及 002 全流程验收，自动构造的仅是同一真实图片的改名、缩放、重编码和亮度变体
+& $py -m tests.resource_filter_acceptance --sample $ad --output work/parity-run1/resources
+# 本次维护者额外授权 001；此处只做本地处理，不发布它
+& $py -m gallery_hd --work work/parity-run1/resources/processed prepare 'D:\Downloads\baidunetdisk\chunmomo\001\001' --batch 001 --title '蠢沫沫 - NO.001 8.6死库水[47P-482.9M]' --source-label third_party_leakage
+& $py -m gallery_hd filter-scan 'D:\Downloads\baidunetdisk\chunmomo\001\001' --report work/parity-run1/scan-001.json
+& $py -m tests.prepare_parity_target --work work/parity-run1/resources/processed --reference work/parity-run1/reference --output work/parity-run1/target
+& $py -m tests.ui_parity --reference work/parity-run1/reference --target work/parity-run1/target --output work/parity-run1/pixels
+# 实际 HTTP 404、真实文件恢复重试及原生触摸滑动
+& $py -m tests.ui_interactions --reference work/parity-run1/reference --target work/parity-run1/target --output work/parity-run1/interactions
+# 含真实外层/分卷样本的回归；密码只在本地读取，不输出
+$env:GALLERY_TEST_ROOT = 'D:\Downloads\baidunetdisk\chunmomo'
+& $py -m unittest discover -v
+```
+
+预期资源验收 `positiveMatches=4, falsePositives=0, negativeTotal=11, preparedPhotos=11, preparedAssets=33`；001 扫描 `scanned=48, excluded=1, kept=47, review=0`。交互补充验收预期 `pairs=3, totalDifferentPixels=0`。像素验收输出每组 `maxDifferentPixels=0` 和最终 `totalDifferentPixels=0`，否则非零退出。`result.json` 记录全部矩形、未遮罩差异、实际图片/控件边界面积、完整 UI 比较面积和浏览器版本。`*-raw.png` 为原始截图，`*-legacy.png`/`*-hd.png` 为仅隐藏图片绘制和必要版本控件后的完整 UI 对照（封面编号、张数、加载文字、边框仍参与比较），`*-diff.png` 为逐像素差异图。不能把总差异非零改成宽松阈值；先看差异图，修复源码，再在新输出目录重跑，保留失败证据。
+
+参考站点使用旧仓库真实 001/002 索引的子集，保持原始元数据和 Release 地址；目标使用真实原件产生的 HD 回执，相册显示名称与参考一致。视图图片名保留旧版序号，匹配数量时沿用旧索引的帧几何；原始文件名、尺寸及实际变体 URL 保留在 HD 索引中。相册内容只在本机处理，正式索引仍只有 002。加载状态通过延后真实文件 HTTP 读取产生，不使用伪造响应。旧版图片需要联网读取真实 Release 附件；网络失败应保留阻断和失败截图，恢复网络后重跑，不能用占位图片代替。
+
+若没有 Playwright 浏览器，按上面的 install 命令安装；也可为 `tests.ui_parity` 或 `tests.browser_smoke` 指定 `--browser-executable 'C:\完整路径\chrome.exe'`。输出已存在时换新目录，不删除旧证据。缺少真实 001/002、297.jpg、外层或分卷时，先报告缺项，不生成替代资源。`prepare_reference` 若旧仓库版本改变会停止；应先明确审查新旧版本，不自动改基准。

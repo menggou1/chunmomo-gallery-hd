@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageOps
 
+from .exclusions import Exclusions, check_index
 from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_parts
 from .catalog import asset_name, natural_key, validate_index
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, exclusive, file_digest, is_reparse, read_json, regular_file, walk_files, write_json
@@ -191,6 +192,12 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                 output.mkdir(parents=True)
                 record_state(batch, "processing")
                 images = find_images(source, stage, password, budget, max_depth)
+                images, report = Exclusions().scan(images, budget)
+                write_json(batch / "filter-report.json", report)
+                if report["review"]:
+                    raise GalleryError("存在疑似广告图；请检查 filter-report.json 并按 SHA-256 确认后重跑。")
+                if not images:
+                    raise GalleryError("过滤后无可发布图片；原始文件未改变，结果见 filter-report.json。")
                 photos = [make_photo(entry, output, position, budget) for position, entry in enumerate(images, 1)]
                 album = {
                     "id": batch_id, "title": title, "position": 1,
@@ -211,6 +218,8 @@ def verify_prepared(batch, budget):
     prepared = batch / "prepared"
     index = read_json(prepared / "index.json")
     validate_index(index, local=True)
+    if (batch / "filter-report.json").exists():
+        check_index(index, read_json(batch / "filter-report.json"))
     if len(index["albums"]) != 1 or index["albums"][0]["id"] != batch.name:
         raise GalleryError("工作目录与相册回执不一致。")
     assets = {}
@@ -226,4 +235,9 @@ def verify_prepared(batch, budget):
             raise GalleryError("本地附件包含非常规文件。")
         if file_digest(path, budget) != (asset["bytes"], asset["sha256"]):
             raise GalleryError(f"本地附件 {name} 的大小或 SHA-256 不一致。")
+    entries = [((photo["name"],), prepared / "assets" / asset_name(photo["variants"]["original"]), "")
+               for photo in index["albums"][0]["photos"]]
+    _, report = Exclusions().scan(entries, budget)
+    if report["excluded"] or report["review"]:
+        raise GalleryError("本地回执包含当前规则排除或待确认的图片；请从原始资料在新工作目录重新 prepare。")
     return index, assets

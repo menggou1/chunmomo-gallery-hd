@@ -1,0 +1,31 @@
+{
+  "targetBaseline": "2b1b1c783afd27ef960d22a100d3c80a54d3862f",
+  "legacyReference": "fae388cf00548cdc9e091e943cb34f2a6bda25a0",
+  "browser": "159.0.8154.6",
+  "python": "3.11.8",
+  "totalPairs": 159,
+  "totalDifferentPixels": 0,
+  "comparedUIPixels": 172791120,
+  "positiveVariants": 4,
+  "negativeImages": 58,
+  "falsePositives": 0,
+  "sourceImagesUnchanged": true,
+  "remoteCatalogCheck": {
+    "valid": true,
+    "albums": 1,
+    "verifiedAssets": 33
+  },
+  "siteSHA256": {
+    "data.js": "cf9b7486d916776ed8783b90f722d80ef8f768825e344cbdb31f8c5ff829a124",
+    "gallery.js": "36fadfaaeddf338738b2bc0f4bc5cd6d4bc4173f4f4b2096d70dfbfeb71d511f",
+    "index.html": "62c5a93da9ed4d8e76c881f291e368fdd442033ae3cf871bab825484d2343eaf",
+    "legacy-layout.js": "2355f46109207a6a0032d15e14e2bc1c68619ce1c8e8337a56398ff84000d969",
+    "main.js": "fb1ddfcd03dfafe2f349a78344e3c11b1bd467c6ca223ebdf0b0f9aa12be75e4",
+    "storage.js": "16a996cba1eb35fc94c38aed37d9d6b4e4bf1673687ee79a23ecc81c0737d59e",
+    "style.css": "250093601befca25ab32af1d7580cb437160a78874dbf0554a4f49e04779332a",
+    "ui.js": "8542cee7b0d8a18cfd9fe1fa4f75d65b728b73ca39c02bdc6198568991b6977f"
+  },
+  "rulesSHA256": "2590d1ffbe3e835ed05000af3aa6ca3fa47a3f91fc2f253eb5c6a58c93a6a1db",
+  "rawEvidence": "work/ui-filter/pixels-layout-final; work/ui-filter/interactions-layout-final",
+  "comparison": "Real images decoded first. Only image paint and necessary HD version control are hidden for full-UI screenshots; overlaid badges, statuses, text and frame edges remain compared."
+}

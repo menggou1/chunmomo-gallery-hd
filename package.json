@@ -1,0 +1,14 @@
+{
+  "name": "chunmomo-gallery-hd-parity",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:frontend": "tsc",
+    "check:frontend": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "esbuild": "^0.28.2",
+    "typescript": "5.9.3"
+  }
+}

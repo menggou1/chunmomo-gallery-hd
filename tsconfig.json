@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "strict": true,
+    "rootDir": "frontend",
+    "outDir": "site",
+    "removeComments": false
+  },
+  "include": [
+    "frontend/*.ts"
+  ]
+}

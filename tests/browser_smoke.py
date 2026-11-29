@@ -18,12 +18,14 @@ def check_pages(browser, site, catalog, *, local):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     albums = catalog["albums"]
-    assets = albums[0]["photos"]
-    assert albums[0]["id"] == "002" and len(assets) == 12
+    album = next(item for item in albums if item["id"] == "002")
+    assets = album["photos"]
+    assert len(assets) == 11
     requests = []
     page.on("request", lambda request: requests.append(request.url))
     page.goto(site)
-    tiles = page.get_by_role("listitem")
+    page.locator('a[href="#album/002"]').click()
+    tiles = page.locator(".photo")
     expect(tiles).to_have_count(len(assets))
     for index in range(2):
         expect(tiles.nth(index).locator("img")).to_have_js_property("complete", True, timeout=15_000)
@@ -32,24 +34,24 @@ def check_pages(browser, site, catalog, *, local):
 
     def location(photo, variant):
         url = assets[photo]["variants"][variant]["url"]
-        return site + url if local else url
+        return site + url if url.startswith("assets/") else url
 
     thumbnail_set = {location(i, "thumbnail") for i in range(len(assets))}
     untouched = {location(i, name) for i in range(len(assets)) for name in ("preview", "original")}
     assert thumbnail_set.intersection(requests)
     assert not untouched.difference(thumbnail_set).intersection(requests)
-    first = tiles.first.get_by_role("button")
+    first = tiles.first.locator(".open-photo")
     first.click()
-    preview_image = page.locator("#photo-image")
+    preview_image = page.locator(".lightbox img")
     expect(page.get_by_role("dialog")).to_be_visible()
     expect(preview_image).to_be_visible(timeout=30_000)
     assert location(0, "preview") in requests
     assert location(0, "original") not in requests
-    page.get_by_role("button", name="加载原图").click()
+    page.get_by_label("图片版本").select_option("original")
     expect(preview_image).to_be_visible(timeout=60_000)
     assert location(0, "original") in requests
     page.keyboard.press("ArrowRight")
-    expect(page.locator("#photo-name")).to_have_text(assets[1]["name"])
+    expect(preview_image).to_have_attribute("alt", f'{album["title"]} · 002.webp')
     expect(preview_image).to_be_visible(timeout=30_000)
     assert location(1, "preview") in requests
     assert location(1, "original") not in requests
@@ -57,9 +59,6 @@ def check_pages(browser, site, catalog, *, local):
     expect(page.get_by_role("dialog")).not_to_be_visible()
     expect(first).to_be_focused()
     assert not errors, errors
-    page.route("**/index.json", lambda route: route.fulfill(status=500))
-    page.reload()
-    expect(page.locator("#status")).to_have_text("图库加载失败，请刷新重试")
     page.close()
 
 

@@ -21,4 +21,6 @@ def build_site(index, output, source=None, assets=None, budget=None):
                 budget.consume(asset["bytes"])
                 shutil.copyfile(source / name, target / name)
         write_json(staged / "index.json", index)
+        for album in index["albums"]:
+            write_json(staged / "albums" / f'{album["id"]}.json', album)
         staged.rename(output)

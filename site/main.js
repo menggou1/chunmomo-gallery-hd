@@ -1,0 +1,294 @@
+import { assetUrl, loadJson, parseAlbum, parseCatalog, selectAlbums } from './data.js';
+import { favorites, history, saveTheme, theme, toggleFavorite, visit } from './storage.js';
+import { button, element, imageFrame, pruneImages } from './ui.js';
+const app = document.querySelector('#app');
+document.documentElement.dataset.theme = theme();
+const header = element('header', 'header');
+const brand = element('a', 'brand', 'Chunmomo Gallery');
+brand.href = '#';
+const nav = element('nav', 'nav');
+nav.setAttribute('aria-label', '主导航');
+const all = element('a', 'nav-link', '全部相册');
+all.href = '#';
+const saved = element('a', 'nav-link', '我的收藏');
+saved.href = '#favorites';
+const recent = element('a', 'nav-link', '最近浏览');
+recent.href = '#history';
+const themeButton = button('切换主题', () => {
+    const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = value;
+    saveTheme(value);
+}, 'theme-button');
+themeButton.setAttribute('aria-label', '切换深浅色主题');
+nav.append(all, saved, recent, themeButton);
+header.append(brand, nav);
+const main = element('main');
+main.id = 'main';
+const footer = element('footer', 'footer');
+const source = element('a', '', '源码仓库');
+source.href = 'https://github.com/menggou1/chunmomo-gallery-hd';
+const copyright = element('a', '', '版权声明');
+copyright.href = 'https://github.com/menggou1/chunmomo-gallery-hd#权利与联系';
+footer.append(source, copyright);
+const skip = element('a', 'skip-link', '跳到内容');
+skip.href = '#main';
+app.append(skip, header, main, footer);
+let catalog;
+let generation = 0;
+let closePreview;
+let query = '', tag = '', sort = 'oldest';
+function failure(error, retry) {
+    const box = element('div', 'message');
+    box.setAttribute('role', 'alert');
+    box.append(element('h2', '', '暂时无法展示'), element('p', '', error instanceof Error ? error.message : '网络连接出现问题'), button('重新加载', retry, 'primary'));
+    main.replaceChildren(box);
+}
+function favoriteButton(album, onChange) {
+    const control = button('', () => {
+        toggleFavorite(album.id);
+        update();
+        onChange?.();
+    }, 'favorite');
+    function update() {
+        const active = favorites().includes(album.id);
+        control.textContent = active ? '♥' : '♡';
+        control.setAttribute('aria-label', `${active ? '取消收藏' : '收藏'} ${album.name}`);
+        control.setAttribute('aria-pressed', String(active));
+    }
+    update();
+    return control;
+}
+function renderCatalog(mode) {
+    const section = element('section', 'collection');
+    section.setAttribute('aria-label', '相册列表');
+    const total = element('span', 'muted');
+    total.setAttribute('role', 'status');
+    const toolbar = element('div', 'toolbar');
+    const searchLabel = element('label', 'search');
+    searchLabel.append(element('span', '', '搜索'));
+    const search = element('input');
+    search.type = 'search';
+    search.placeholder = '相册名称或编号';
+    search.setAttribute('aria-label', '搜索相册名称或编号');
+    search.value = query;
+    searchLabel.append(search);
+    const sortLabel = element('label', 'select-label', '排序');
+    const order = element('select');
+    order.setAttribute('aria-label', '相册排序');
+    for (const [value, label] of [['oldest', '编号升序'], ['newest', '编号降序'], ['name', '名称排序'], ['count', '图片数量']]) {
+        const option = element('option', '', label);
+        option.value = value;
+        order.append(option);
+    }
+    order.value = sort;
+    sortLabel.append(order);
+    const tools = element('div', 'toolbar-right');
+    tools.append(total, sortLabel);
+    toolbar.append(searchLabel, tools);
+    const filters = element('div', 'filters');
+    filters.setAttribute('aria-label', '分类筛选');
+    const grid = element('div', 'album-grid');
+    const sentinel = element('div', 'sentinel');
+    let limit = 24;
+    const tags = [...new Set(catalog.albums.flatMap(a => a.tags))];
+    const filterButtons = tags.map(value => {
+        const control = button(value, () => {
+            tag = tag === value ? '' : value;
+            limit = 24;
+            update();
+            filterButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(tags[i] === tag)));
+        }, 'filter');
+        control.setAttribute('aria-pressed', String(value === tag));
+        filters.append(control);
+        return control;
+    });
+    function update() {
+        const eligible = catalog.albums.filter(a => mode === 'favorites' ? favorites().includes(a.id)
+            : mode === 'history' ? history().some(h => h.id === a.id) : true);
+        let selected = selectAlbums(eligible, query, tag, sort);
+        if (mode === 'history' && sort === 'oldest') {
+            const ids = history().map(h => h.id);
+            selected = selected.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+        }
+        total.textContent = `${selected.length} 本相册 · ${selected.reduce((n, a) => n + a.imageCount, 0)} 张图片`;
+        grid.replaceChildren();
+        pruneImages();
+        for (const album of selected.slice(0, limit)) {
+            const card = element('article', 'album-card');
+            const link = element('a', 'cover-link');
+            link.href = `#album/${album.id}`;
+            link.setAttribute('aria-label', `打开相册 ${album.name}`);
+            link.append(imageFrame(assetUrl(catalog.repository, album.releaseTag, album.cover), album.name));
+            const overlay = element('div', 'cover-overlay');
+            overlay.append(element('span', 'album-number', album.id), element('span', 'picture-count', `${album.imageCount} 张`));
+            const info = element('div', 'card-info');
+            const text = element('div');
+            text.append(element('h3', '', album.name));
+            info.append(text, favoriteButton(album, mode === 'favorites' ? update : undefined));
+            card.append(link, overlay, info);
+            grid.append(card);
+        }
+        if (!selected.length)
+            grid.append(element('p', 'empty', '暂无相册'));
+        sentinel.hidden = selected.length <= limit;
+    }
+    const pagination = new IntersectionObserver(entries => {
+        if (sentinel.isConnected && entries.some(e => e.isIntersecting) && !sentinel.hidden) {
+            limit += 24;
+            update();
+        }
+        if (!sentinel.isConnected)
+            pagination.disconnect();
+    });
+    pagination.observe(sentinel);
+    search.oninput = () => { query = search.value; limit = 24; update(); };
+    order.onchange = () => { sort = order.value; update(); };
+    section.append(toolbar, filters, grid, sentinel);
+    filters.hidden = tags.length === 0;
+    main.replaceChildren(section);
+    update();
+}
+async function renderAlbum(id, current) {
+    const summary = catalog.albums.find(a => a.id === id);
+    if (!summary) {
+        failure(new Error('找不到这个相册'), () => { location.hash = ''; });
+        return;
+    }
+    main.replaceChildren(element('p', 'message', '正在打开相册…'));
+    try {
+        const album = parseAlbum(await loadJson(`albums/${id}.json`), summary);
+        if (current !== generation)
+            return;
+        visit(id);
+        const heading = element('section', 'album-heading');
+        const back = element('a', 'back-link', '返回全部相册');
+        back.href = '#';
+        heading.append(back, element('span', 'album-number', album.id), element('h1', '', album.name), element('span', 'muted', `${album.imageCount} 张图片`));
+        const grid = element('div', 'photo-grid');
+        grid.setAttribute('aria-label', '相册图片');
+        let shown = 0;
+        function append() {
+            const end = album.images.length;
+            for (; shown < end; shown++) {
+                const index = shown, picture = album.images[index];
+                const figure = element('figure', 'photo');
+                const frame = imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.thumbnail), `${album.name} · ${picture.filename}`, picture.width, picture.height);
+                const open = button(`预览 ${picture.filename}`, () => preview(album, index, open), 'open-photo');
+                figure.append(frame, open);
+                grid.append(figure);
+            }
+        }
+        append();
+        main.replaceChildren(heading, grid);
+    }
+    catch (error) {
+        if (current === generation)
+            failure(error, () => { void route(); });
+    }
+}
+function preview(album, start, opener) {
+    closePreview?.();
+    let index = start;
+    const dialog = element('dialog', 'lightbox');
+    dialog.setAttribute('aria-label', '大图预览');
+    const top = element('div', 'lightbox-top');
+    const counter = element('span', 'visually-hidden');
+    counter.setAttribute('aria-live', 'polite');
+    const close = button('关闭', () => dialog.close());
+    const quality = element('select');
+    quality.style.padding = '6px 10px';
+    quality.style.height = '35px';
+    quality.setAttribute('aria-label', '图片版本');
+    for (const [value, label] of [['preview', '预览图'], ['thumbnail', '缩略图'], ['original', '原图']]) {
+        const option = element('option', '', label);
+        option.value = value;
+        quality.append(option);
+    }
+    quality.onchange = () => update();
+    top.append(counter, quality, close);
+    const stage = element('div', 'lightbox-stage');
+    const controls = element('div', 'lightbox-controls');
+    const previous = button('上一张', () => move(-1));
+    const next = button('下一张', () => move(1));
+    controls.append(previous, next);
+    dialog.append(top, stage, controls);
+    function update() {
+        const picture = album.images[index];
+        counter.textContent = `${album.name} · ${index + 1} / ${album.images.length}`;
+        previous.disabled = index === 0;
+        next.disabled = index === album.images.length - 1;
+        stage.replaceChildren(imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.variants[quality.value].url), `${album.name} · ${picture.filename}`, picture.width, picture.height, true));
+    }
+    function move(step) { index = Math.max(0, Math.min(album.images.length - 1, index + step)); quality.value = 'preview'; update(); }
+    dialog.onkeydown = event => {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            move(-1);
+        }
+        if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            move(1);
+        }
+        if (event.key === 'Home') {
+            event.preventDefault();
+            index = 0;
+            quality.value = 'preview';
+            update();
+        }
+        if (event.key === 'End') {
+            event.preventDefault();
+            index = album.images.length - 1;
+            quality.value = 'preview';
+            update();
+        }
+    };
+    let touchStart = 0;
+    stage.ontouchstart = event => { touchStart = event.changedTouches[0].clientX; };
+    stage.ontouchend = event => {
+        const distance = event.changedTouches[0].clientX - touchStart;
+        if (Math.abs(distance) > 50)
+            move(distance > 0 ? -1 : 1);
+    };
+    dialog.onclick = event => { if (event.target === dialog)
+        dialog.close(); };
+    dialog.onclose = () => { dialog.remove(); document.body.classList.remove('preview-open'); closePreview = undefined; opener?.focus(); };
+    closePreview = () => dialog.close();
+    document.body.append(dialog);
+    document.body.classList.add('preview-open');
+    update();
+    dialog.showModal();
+    close.focus();
+}
+async function route() {
+    closePreview?.();
+    const current = ++generation;
+    main.replaceChildren();
+    pruneImages();
+    const path = location.hash.slice(1);
+    header.hidden = path.startsWith('album/');
+    footer.hidden = path.startsWith('album/');
+    for (const link of [all, saved, recent]) {
+        if (link.hash.slice(1) === path || (link === all && !path))
+            link.setAttribute('aria-current', 'page');
+        else
+            link.removeAttribute('aria-current');
+    }
+    if (path.startsWith('album/'))
+        await renderAlbum(path.slice(6), current);
+    else
+        renderCatalog(path);
+    window.scrollTo(0, 0);
+}
+async function boot() {
+    main.replaceChildren(element('p', 'message', '正在加载相册…'));
+    try {
+        catalog = parseCatalog(await loadJson('albums.json'));
+        await route();
+    }
+    catch (error) {
+        failure(error, () => { void boot(); });
+    }
+}
+window.addEventListener('hashchange', () => { if (catalog)
+    void route(); });
+void boot();

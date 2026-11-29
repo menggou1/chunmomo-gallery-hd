@@ -1,14 +1,16 @@
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from .catalog import BATCH_ID, INDEX, LABELS, validate_index
 from .download import fetch_source
-from .processor import password_value, prepare, verify_prepared
+from .exclusions import DEFAULT_RULES, Exclusions, add_rule, check_index
+from .processor import find_images, password_value, prepare, verify_prepared
 from .release import GitHubRelease, apply_candidate, publish, verify_catalog
 from .site import build_site
-from .storage import GIB, Budget, GalleryError, exclusive, read_json
+from .storage import GIB, Budget, GalleryError, exclusive, read_json, write_json
 
 
 def batch_id(value):
@@ -66,6 +68,17 @@ def parser():
     task = commands.add_parser("fetch", help="从环境变量中的 HTTPS 地址流式下载并校验 SHA-256")
     task.add_argument("--sha256", required=True)
     task.add_argument("--output", type=Path, required=True)
+    task = commands.add_parser("filter-add", help="添加真实排除样本的内容指纹，不复制样本")
+    task.add_argument("sample", type=Path)
+    task.add_argument("--id", required=True)
+    task.add_argument("--exclusions", type=Path, default=DEFAULT_RULES)
+    task = commands.add_parser("filter-scan", help="只读扫描图片目录，生成排除及人工确认报告")
+    task.add_argument("input", type=Path)
+    task.add_argument("--report", type=Path, required=True)
+    task.add_argument("--exclusions", type=Path, default=DEFAULT_RULES)
+    task = commands.add_parser("filter-check-index", help="依据过滤报告检查索引是否残留广告")
+    task.add_argument("--report", type=Path, required=True)
+    task.add_argument("--index", type=Path, default=INDEX)
     return cli
 
 
@@ -78,6 +91,20 @@ def run(args):
     budget_root = args.output.resolve().parent if args.command in ("build", "fetch") else work
     budget_root.mkdir(parents=True, exist_ok=True)
     budget = Budget(budget_root, args.max_write_gib * GIB, args.max_seconds)
+    if args.command == "filter-add":
+        return add_rule(args.sample, args.id, args.exclusions)
+    if args.command == "filter-scan":
+        if args.report.exists():
+            raise GalleryError("报告已存在；请选择新报告路径。")
+        if args.report.resolve().is_relative_to(args.input.resolve()):
+            raise GalleryError("报告须位于原始图片目录之外。")
+        with tempfile.TemporaryDirectory(dir=work) as stage:
+            images = find_images(args.input, Path(stage), None, budget, 0)
+            _, report = Exclusions(args.exclusions).scan(images, budget)
+        write_json(args.report, report)
+        return {key: value for key, value in report.items() if key != "records"}
+    if args.command == "filter-check-index":
+        return check_index(read_json(args.index), read_json(args.report))
     if args.command == "prepare":
         if not args.title.strip() or len(args.title) > 1024:
             raise GalleryError("相册标题须包含 1 至 1024 个字符。")

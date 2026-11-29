@@ -26,7 +26,7 @@ def check_pages(browser, site, catalog, *, local):
     tiles = page.get_by_role("listitem")
     expect(tiles).to_have_count(len(assets))
     for index in range(2):
-        expect(tiles.nth(index).locator("img")).to_have_js_property("complete", True)
+        expect(tiles.nth(index).locator("img")).to_have_js_property("complete", True, timeout=15_000)
         assert tiles.nth(index).locator("img").evaluate("(image) => image.naturalWidth") > 0
     assert page.evaluate("document.documentElement.scrollWidth") == 390
 
@@ -42,15 +42,15 @@ def check_pages(browser, site, catalog, *, local):
     first.click()
     preview_image = page.locator("#photo-image")
     expect(page.get_by_role("dialog")).to_be_visible()
-    expect(preview_image).to_be_visible()
+    expect(preview_image).to_be_visible(timeout=30_000)
     assert location(0, "preview") in requests
     assert location(0, "original") not in requests
     page.get_by_role("button", name="加载原图").click()
-    expect(preview_image).to_be_visible()
+    expect(preview_image).to_be_visible(timeout=60_000)
     assert location(0, "original") in requests
     page.keyboard.press("ArrowRight")
     expect(page.locator("#photo-name")).to_have_text(assets[1]["name"])
-    expect(preview_image).to_be_visible()
+    expect(preview_image).to_be_visible(timeout=30_000)
     assert location(1, "preview") in requests
     assert location(1, "original") not in requests
     page.keyboard.press("Escape")

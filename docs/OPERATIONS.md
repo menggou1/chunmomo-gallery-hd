@@ -59,6 +59,8 @@ if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
     $env:Path = "${env:ProgramFiles}\GitHub CLI;$env:Path"
 }
 gh --version
+gh auth status --hostname github.com
+# 如果尚未登录再运行以下命令
 gh auth login --hostname github.com --web
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ```
@@ -105,7 +107,7 @@ $sample = 'D:\Downloads\baidunetdisk\chunmomo'
 
 ## 04 Release 管理功能及接口说明
 
-**何时与位置**　准备给本册的图片提供公开下载地址时，从仓库打开 PowerShell。Release 是 GitHub 的一页发布记录，能挂多个文件。Tag 是 Git 承诺保留的版本标记，例如 `gallery-002-acceptance-20261129`。Git 提交记录某刻的代码和索引，Tag 可以指向该提交。GitHub 的 **Releases** 页面列出已有发布记录。
+**何时与位置**　准备给本册的图片提供公开下载地址时，从仓库打开 PowerShell。Release 是 GitHub 的一页发布记录，能挂多个文件。Tag 是 Git 中为某个提交保存的名字，例如 `gallery-002-acceptance-20261129`。Git 提交记录某刻的代码和索引。GitHub 的 **Releases** 页面列出已有发布记录。
 
 **按钮和参数**　菜单 `5` 会先列出 Release。输入已有 Tag 看附件。若确需新建测试预发行版，输入 `+`、新 Tag，再输入屏幕上的 `PUBLIC <Tag>`。下面命令可查询同一记录。GitHub CLI 退出后需重新登录。
 
@@ -215,7 +217,7 @@ git push origin main
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ```
 
-**按钮和参数**　管理菜单 `12` 会确认本地提交和远程 `main` 对齐，再核验索引。输入 `DEPLOY` 才提交部署任务。也可以在 **Actions → Deploy HD gallery to Pages → Run workflow** 选择 `main`。Git 提交通知远程仓库索引版本；Pages 部署将该版本实际复制到网站。
+**按钮和参数**　管理菜单 `12` 会确认本地提交和远程 `main` 对齐，再核验索引。输入 `DEPLOY` 才提交部署任务。也可以在 **Actions → Deploy HD gallery to Pages → Run workflow** 选择 `main`。Git 提交记录本地索引版本，推送把提交复制到远程。Pages 部署把远程已提交版本复制到网站。
 
 **成功与恢复**　构建与部署两个任务都显示绿色，打开部署报告链接应看见相册。Git 提示远程有新提交时，先保存本地工作并审阅远端差异，合并之后再推送；Pages 构建失败先查索引或附件，部署失败先查 Pages 设置和环境审批。可查看 [公开页面](https://menggou1.github.io/chunmomo-gallery-hd/)。
 
@@ -283,6 +285,17 @@ Get-ChildItem -LiteralPath work,dist -Directory -ErrorAction SilentlyContinue |
 **按钮和范围**　云端运行临时目录随任务结束回收。应用尚未实现自动批量队列、暂存资源管理和自动清理。菜单可查单册和 Release 清单；应用没有删除资源的命令。先检查没有运行中的批次，再核验远端索引及独立介质保存的源。预览目录可从已核验回执重建；源包、历史版本和远端附件由维护者另行决定是否保留。
 
 **确认与恢复**　任何人工清理前先核对确切路径和恢复来源的哈希。由维护者在资源管理器选中对应生成产物，复查名称与位置后确认移入回收站。如果无法独立恢复、校验不通过或系统提示永久删除，取消并保留现场。应用不把人工清理自动记作 `cleaned`。
+
+核对外层包备份的示例。实际路径按备份介质修改，并单独确认密码与所需分卷可用。
+
+```powershell
+$source = 'D:\Downloads\baidunetdisk\chunmomo\002.gz'
+$backup = 'E:\gallery-recovery\002.gz'
+$sourceHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $source -ErrorAction Stop).Hash
+$backupHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $backup -ErrorAction Stop).Hash
+if ($sourceHash -cne $backupHash) { throw '备份校验失败，停止清理。' }
+Write-Host '外层包备份哈希匹配。'
+```
 
 **下一步**　[12 常见问题](#12-常见问题)。
 

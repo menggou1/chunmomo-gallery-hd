@@ -27,6 +27,8 @@
 - Windows PowerShell 检测到 Python 3.11、安装依赖及 GitHub CLI 登录，打开菜单成功。
 - 002 外层、内层分卷、目录三个输入得到相同的 12 张图片及各变体摘要，累计 36 个附件。12 项本地回归通过。
 - 本地浏览器验证缩略图、按需预览、原件、键盘导航、错误提示正确。
-- GitHub Release、云端与 Pages 的现网结果在通过后记录。
+- 远端首次发布限时中断时已上传 3 个附件，未写入索引。用同一批次和 Tag 续传，索引返回 `"phase": "indexed"`。三种变体共 `"verifiedAssets": 36`，只读重建与初次生成的索引哈希相同。 [联调 Release](https://github.com/menggou1/chunmomo-gallery-hd/releases/tag/gallery-002-acceptance-20261129)
+- 常规 CI 的 Windows、Linux 检查通过。 [运行记录](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46260951632)
+- 云端候选索引与 Pages 的本轮验收结果在运行完成后记录。
 
 [人工操作手册](docs/OPERATIONS.md) · [返回首页](README.md)

@@ -92,7 +92,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Sta
 
 **何时与位置**　拿到维护者指定的 002 后，从本仓库打开 PowerShell。首选外层 `002.gz`，若已解包，也可用同册的图片目录或 `.7z.001` 首卷。
 
-**按钮和参数**　菜单选 `3`，依次输入外层文件的完整路径、批次 `002`、显示名 `002`、来源 `third_party_leakage`、写入上限 `4` GiB 和密码文件路径。密码文件保持在样本目录。退出菜单后也可执行以下命令。
+**按钮和参数**　菜单选 `3`，依次输入外层文件的完整路径、批次 `002`、显示名 `002`、来源 `third_party_leakage`、写入上限 `4` GiB 和密码文件路径。菜单在源文件旁找到 `解压码.txt` 时，可直接回车使用该文件。密码文件保持在样本目录。退出菜单后也可执行以下命令。
 
 ```powershell
 $py = '.gallery/venv/Scripts/python.exe'
@@ -179,6 +179,15 @@ $candidate = 'work/cloud-002/index.json'
 & $py -m gallery_hd check-index --remote
 git diff -- catalog/index.json
 ```
+
+如果通过 GitHub CLI 下载候选，先在菜单 `10` 记下成功发布运行的 Run ID。命令会生成上面示例使用的 `work/cloud-002/index.json`。
+
+```powershell
+$runId = Read-Host '请输入成功发布的 Run ID'
+gh run download $runId --name verified-catalog --dir work/cloud-002 --repo menggou1/chunmomo-gallery-hd
+```
+
+下载前请使用一个空的输出目录。找不到产物时核对 Run ID、是否勾选公开发布、运行结果及产物有效期。
 
 **成功与恢复**　上传或重建得到 `"phase": "indexed"`。导入云端候选得到 `"applied": "002"`。校验单册应显示 `"valid": true, "albums": 1, "verifiedAssets": 36`。其他册数按实际输出判断。核验失败会保留原索引，遇到锁或中断见 [10](#10-中断失败与恢复)。候选合并不会用云端旧索引替换全部相册。
 

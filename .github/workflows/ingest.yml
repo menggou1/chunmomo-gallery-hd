@@ -64,7 +64,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - name: Download and verify the private input
+      - name: Download input and verify SHA-256
         env:
           GALLERY_SOURCE_URL: ${{ secrets.GALLERY_SOURCE_URL }}
           SOURCE_SHA256: ${{ inputs.source_sha256 }}

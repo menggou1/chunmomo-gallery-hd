@@ -10,6 +10,9 @@ $Work = Join-Path $GalleryRoot 'work'
 $VenvPython = Join-Path $GalleryRoot '.gallery/venv/Scripts/python.exe'
 $Index = Join-Path $GalleryRoot 'catalog/index.json'
 $env:PYTHONUTF8 = '1'
+if ([Console]::IsInputRedirected) {
+    [Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
+}
 
 function Find-Executable([string] $Name, [string] $Fallback = '') {
     $command = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -106,7 +109,15 @@ function Import-Album {
     $title = Read-ChoiceField '相册显示名称' $batch
     $label = Read-SourceLabel
     $limit = Read-ChoiceField '累计写入上限（GiB）' '4'
-    $passwordPath = (Read-Host '加密资料的密码文件路径，无密码直接回车').Trim().Trim('"')
+    $parent = Split-Path -Path $source -Parent
+    $defaultPassword = if ($parent) { Join-Path $parent '解压码.txt' }
+    $passwordPrompt = '加密资料的密码文件路径，无密码直接回车'
+    if ($defaultPassword -and (Test-Path -LiteralPath $defaultPassword -PathType Leaf)) {
+        $passwordPath = Read-ChoiceField '密码文件路径，回车使用找到的文件' $defaultPassword
+    } else {
+        $passwordPath = Read-Host $passwordPrompt
+    }
+    $passwordPath = $passwordPath.Trim().Trim('"')
     $arguments = @('--max-write-gib', $limit, 'prepare', $source, '--batch', $batch, '--title', $title, '--source-label', $label)
     if ($passwordPath) { $arguments += @('--password-file', $passwordPath) }
     Invoke-Gallery $arguments

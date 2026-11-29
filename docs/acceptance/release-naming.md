@@ -13,8 +13,16 @@
 
 本次新文件名重新执行完整像素回归：[156 对主矩阵](release-naming/pixels.json) + [3 对错误/触摸交互](release-naming/interactions.json)，差异总数 **0**。广告过滤全流程重跑：[真实样本报告](release-naming/filter.json)，变体 4/4、002 正常图 11 张误判 0。
 
-## 迁移状态
+## 公开资源迁移
 
-此代码提交阶段：公开迁移尚未执行。后续只在本地验收全部通过后创建 `album-002-hd-v1`、上传并核验 33 个附件，再切换正式索引、推送 main、等待 CI、部署和真实公网页面验收。
+已创建 [album-002-hd-v1](https://github.com/menggou1/chunmomo-gallery-hd/releases/tag/album-002-hd-v1)，Tag 指向已推送的代码 `e2bdca320735cd525f95cda6db1f3e23c48bbc4f`。规范 Release 恰有 33 个正常图片附件，正式索引已切换为其数字/类型 URL。
+
+- [33 个实际下载校验](release-naming/download-check.json)：全部 HTTP 下载、字节数及 SHA-256 通过，无模拟响应。
+- [远端元数据与附件 ID](release-naming/remote-metadata.json)：33 个附件均 uploaded，文件名集合、大小和摘要全部与真实回执一致。
+- [首次上传中断记录](release-naming/upload-attempt-1.json)：成功 23 个后命令返回网络中断/无效返回错误。逐项核验 23 个后同批次续传剩余 10 个；原 23 个附件 ID 未变，没有覆盖或删除，不放宽断言。
+- 正式索引远端核验 33 个通过；只读 index-release 重建与首次发布索引逐字节一致；真实 Release 资源浏览器烟测通过。
+- [旧摘要回执发布阻断](release-naming/legacy-receipt-check.json)：仅允许读取和核验，旧回执用于新规范 Release 发布时在上传前拒绝，未生成候选。
+
+兼容性修复：云端新增可选 source_release_tag，旧暂存包来源与新发布目标分开，旧调用未填源 Tag 时仍沿用目标 Tag。管理菜单同步传递，PowerShell 和下载步骤 Bash 语法检查通过。实际 main CI、云端复用及 Pages 验收在后续记录，未运行前不宣称通过。
 
 旧联调 Release `gallery-002-acceptance-20261129` 保留为历史恢复来源；不删除附件、原始图包和旧 Tag。恢复正常图片旧地址可使用 `e980dfa` 中已经排除广告的索引，不能恢复 main 旧索引中的广告条目。

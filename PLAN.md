@@ -46,4 +46,6 @@
 
 ## Release 数字命名与自动相册名
 
-本轮按维护者新要求实现：附件采用旧版序号和 original/preview/thumbnail 类型，同源三版本共用序号；新 Tag 使用 `album-<id>-hd-v<修订>`；相册名从实际最内层公共图片文件夹解析，手填 title 不再覆盖。002 将迁移至 `album-002-hd-v1`，保留旧联调 Release 为恢复来源。操作见 [手册 15](docs/OPERATIONS.md#15-release-命名规范与迁移)，实际上线结果另记录于验收文档。
+本轮按维护者新要求实现：附件采用旧版序号和 original/preview/thumbnail 类型，同源三版本共用序号；新 Tag 使用 `album-<id>-hd-v<修订>`；相册名从实际最内层公共图片文件夹解析，手填 title 不再覆盖。002 资源已迁移至 `album-002-hd-v1`，33 个实际下载摘要均通过，站点待本轮 CI 和部署验收，保留旧联调 Release 为恢复来源。操作见 [手册 15](docs/OPERATIONS.md#15-release-命名规范与迁移)，实际上线结果另记录于验收文档。
+
+本轮保留了成功 23 个附件后的首次中断记录，核验后续传完成；复用附件 ID 不变。云端源 Tag 与新规范目标 Tag 已分离，保持历史暂存包入口兼容。详见 [命名迁移验收](docs/acceptance/release-naming.md)。

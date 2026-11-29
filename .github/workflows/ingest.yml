@@ -21,11 +21,15 @@ on:
         type: choice
         options: [authorized, third_party_leakage]
       release_tag:
-        description: Existing public Release tag for upload or public source
+        description: Target Release tag, e.g. album-002-hd-v1
+        required: false
+        type: string
+      source_release_tag:
+        description: Public archive source tag, defaults to release_tag
         required: false
         type: string
       source_asset:
-        description: Optional public archive asset in that Release
+        description: Optional public archive asset in source_release_tag
         required: false
         type: string
       publish_assets:
@@ -70,20 +74,30 @@ jobs:
           SOURCE_SHA256: ${{ inputs.source_sha256 }}
           SOURCE_ASSET: ${{ inputs.source_asset }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
           PUBLISH_ASSETS: ${{ inputs.publish_assets }}
         run: |
-          if [[ "$PUBLISH_ASSETS" == true || -n "$SOURCE_ASSET" ]]; then
-            if [[ ! "$RELEASE_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
-              echo 'An existing public Release tag is required.'
+          if [[ ! "$BATCH_ID" =~ ^[a-z0-9][a-z0-9_-]{0,63}$ ]]; then
+            echo 'Invalid album ID.'
+            exit 1
+          fi
+          if [[ "$PUBLISH_ASSETS" == true ]]; then
+            if [[ ! "$RELEASE_TAG" =~ ^album-${BATCH_ID}-hd-v[1-9][0-9]*$ ]]; then
+              echo 'Target tag must be album-<album ID>-hd-v<revision>.'
               exit 1
             fi
           fi
           if [[ -n "$SOURCE_ASSET" ]]; then
+            SOURCE_TAG="${SOURCE_RELEASE_TAG:-$RELEASE_TAG}"
+            if [[ ! "$SOURCE_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
+              echo 'An existing public source tag is required.'
+              exit 1
+            fi
             if [[ ! "$SOURCE_ASSET" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]]; then
               echo 'Invalid public source asset filename.'
               exit 1
             fi
-            export GALLERY_SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$SOURCE_ASSET"
+            export GALLERY_SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$SOURCE_TAG/$SOURCE_ASSET"
           fi
           python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" fetch --sha256 "$SOURCE_SHA256" --output work/cloud/input.7z
       - name: Prepare assets and receipt

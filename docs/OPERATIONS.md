@@ -409,7 +409,7 @@ $newRule = Read-Host '唯一规则 ID，例如 other-ad'
 
 ```powershell
 & $py -m gallery_hd filter-scan ([IO.Path]::GetDirectoryName($ad)) --report work/filter-run1/002.json
-$r = Get-Content -LiteralPath 'work/filter-run1/002.json' -Raw | ConvertFrom-Json
+$r = Get-Content -LiteralPath 'work/filter-run1/002.json' -Raw -Encoding UTF8 | ConvertFrom-Json
 $r | Select-Object scanned,excluded,review,kept,rulesSHA256
 $r.records | Where-Object { $_.action -ne 'keep' } | Format-Table relativePath,action,method,confidence,sha256
 ```
@@ -420,7 +420,7 @@ $r.records | Where-Object { $_.action -ne 'keep' } | Format-Table relativePath,a
 
 ```powershell
 $rulePath = (Resolve-Path '.\filters\exclusions.json').Path
-$config = Get-Content -LiteralPath $rulePath -Raw | ConvertFrom-Json
+$config = Get-Content -LiteralPath $rulePath -Raw -Encoding UTF8 | ConvertFrom-Json
 $sha = Read-Host '输入已人工核对图片的完整 SHA-256'
 if ($sha -notmatch '^[0-9a-f]{64}$') { throw 'SHA-256 格式错误' }
 $decision = Read-Host '正常图输入 include，广告输入 exclude'
@@ -496,7 +496,7 @@ $env:GALLERY_TEST_ROOT = 'D:\Downloads\baidunetdisk\chunmomo'
 | Tag | `album-002-hd-v1` | 002 相册，高清资源第 1 次修订 |
 | 相册名 | `蠢沫沫 - NO.002 95式旗袍[11P-157.3M]` | 直接取图包内图片最深公共文件夹名称 |
 
-广告在编号前排除，保留图片按原有自然顺序编号，与旧版同源序号对应。本轮对 002 会逐张读取旧 Release 的真实图片核对对应关系。三版本共用序号，摘要独立保留在索引中；文件名不能代替 SHA-256。内容变更使用 v2、v3，不覆盖同名不同内容文件、不重用旧 Tag。旧摘要命名的索引/回执仍可读取，后续新发布统一规范 Tag。图包根目录直接散放图片而没有具名文件夹时，解包导入明确报错，应改用实际图片目录，不能把临时 layer 目录显示成相册名称。
+广告在编号前排除，保留图片按原有自然顺序编号，与旧版同源序号对应。本轮对 002 会逐张读取旧 Release 的真实图片核对对应关系。三版本共用序号，摘要独立保留在索引中；文件名不能代替 SHA-256。内容变更使用 v2、v3，不覆盖同名不同内容文件、不重用旧 Tag。旧摘要命名的索引/回执仍可核验和预览，但不能直接用于新发布，应从真实源图在新 work 重跑；后续新发布统一规范 Tag。图包根目录直接散放图片而没有具名文件夹时，解包导入明确报错，应改用实际图片目录，不能把临时 layer 目录显示成相册名称。
 
 **重新处理，避免覆盖旧回执**　在仓库 PowerShell 使用新工作根目录，batch 仍为真实相册 ID。原图源目录、旧回执及历史附件全部保留。名称自动解析，旧 `--title` 参数仅兼容旧脚本、不会覆盖实际文件夹名。
 
@@ -509,7 +509,7 @@ $work = 'work/naming-v1'
 $source = 'D:\Downloads\baidunetdisk\chunmomo\002\002'
 & $py -m gallery_hd --work $work prepare $source --batch 002 --source-label third_party_leakage
 & $py -m gallery_hd --work $work verify --batch 002
-$index = Get-Content -LiteralPath "$work/002/prepared/index.json" -Raw | ConvertFrom-Json
+$index = Get-Content -LiteralPath "$work/002/prepared/index.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $index.albums[0].title
 $index.albums[0].photos | Select-Object position,name
 Get-ChildItem -LiteralPath "$work/002/prepared/assets" | Select-Object Name
@@ -526,11 +526,31 @@ $codeSha = Read-Host '已推送并验收的代码提交 SHA'
 & $gh release create $tag --repo $repo --target $codeSha --latest=false --title $index.albums[0].title --notes '002 高清相册，规范数字序号和类型；过滤广告，原图/预览/缩略图各 11 张。'
 & $py -m gallery_hd --work $work --max-seconds 1800 publish --batch 002 --release $tag --index catalog/index.json
 & $py -m gallery_hd check-index --remote
+# 实际下载指定相册的全部附件校验；报告路径每次换新，既有证据不覆盖
+& $py -m tests.release_naming_acceptance --album 002 --index catalog/index.json --report work/naming-v1/download-check.json
 & $gh release view $tag --repo $repo --json tagName,assets,url
 ```
 
-预期 `phase:indexed`，随后 `verifiedAssets:33`。核对 Release 只有正常图片的 33 个附件，每个序号恰有 original/preview/thumbnail 三类。上传中断时保留同一 work 和 Tag 重跑；相同附件校验后复用。若同名文件摘要不同，停止、保留记录并使用下一个修订号重新处理，不加 `--clobber`，不删除历史附件。
+预期 `phase:indexed`，随后 `verifiedAssets:33`；真实下载验收同样返回 `verifiedAssets:33, actualDownloads:true`。下载失败会保存已完成记录和失败的公开 URL（不记录重定向签名），停止并保留报告；按网络或限流状态恢复后换新报告路径重跑，不放宽摘要/字节断言。核对 Release 只有正常图片的 33 个附件，每个序号恰有 original/preview/thumbnail 三类。上传中断时保留同一 work 和 Tag 重跑；相同附件校验后复用。若同名文件摘要不同，停止、保留记录并使用下一个修订号重新处理，不加 `--clobber`，不删除历史附件。
 
-**提交、推送与上线**　按 [08](#08-github-pages-部署) 推送已核验的代码和正式索引，等待实际 CI 通过，再部署同一 main 提交。浏览器实测相册名、11 张图、缩略图/预览/原图实际请求，新地址均应含 `album-002-hd-v1` 和对应数字/类型文件名。云端输入的 title 已变为可选兼容字段；发布 Tag 使用新规范，公开暂存包读取可以继续使用其实际所在的旧 Tag，仅处理模式不改已有附件。
+**提交、推送与上线**　按 [08](#08-github-pages-部署) 推送已核验的代码和正式索引，等待实际 CI 通过，再部署同一 main 提交。浏览器实测相册名、11 张图、缩略图/预览/原图实际请求，新地址均应含 `album-002-hd-v1` 和对应数字/类型文件名。云端输入的 title 已变为可选兼容字段；发布 Tag 使用新规范，公开暂存包用可选的 `source_release_tag` 指定实际所在旧 Tag，与目标 `release_tag` 分离；未填源 Tag 时沿用目标 Tag，保留旧调用兼容。仅处理模式不改已有附件。
 
 **恢复**　切换前记录旧 catalog 的完整提交 SHA 和旧 Release URL。需要恢复站点时，从该提交读取原索引到独立文件，再由维护者审阅；旧索引若包含已排除广告，不得直接重新上线，应只恢复正常 11 张图片的旧地址。当前默认过滤和索引核验仍适用。旧联调 Tag `gallery-002-acceptance-20261129`、其附件及本地源图均不清理。正式迁移以站点、索引和 Release 附件的真实核验结果为准，不能以仅推送或构建成功代替上线验收。
+
+云端从历史暂存包读取、复用新规范 Release 的完整示例（只有维护者确定发布时才选 true）：
+
+```powershell
+$gh = 'C:\Program Files\GitHub CLI\gh.exe'
+& $gh workflow run ingest.yml --repo menggou1/chunmomo-gallery-hd --ref main -f batch=002 -f source_label=third_party_leakage -f source_sha256=ecfe0cb0acab5333fce806dbc7340c12b502e89c2a013b62a9fbffaef795b0a2 -f source_release_tag=gallery-002-acceptance-20261129 -f source_asset=002-cloud-source.7z -f release_tag=album-002-hd-v1 -f publish_assets=true -f max_write_gib=4
+& $gh run list --repo menggou1/chunmomo-gallery-hd --workflow ingest.yml --limit 5
+```
+
+预期下载从旧源 Tag 校验摘要，解析真实文件夹名、过滤后生成 11 张/33 附件，再核验并复用新目标 Tag 中已存在的附件，生成 verified-catalog 候选。首次发布会追加缺失附件，恢复仍须同名同摘要。若只想处理，将 `publish_assets` 改为 `false`；不会上传候选。环境审批、密码或下载失败时查看实际运行日志并保留失败记录，不能换源包冒充验收。源 Tag、目标 Tag 和文件名均不包含 Secrets，密码仍只由已有 Secret 注入。
+
+部署后实际站点烟测（使用已安装 Playwright 浏览器；可按第 14 节指定 --browser-executable）：
+
+```powershell
+& $py -m tests.browser_smoke --site-url https://menggou1.github.io/chunmomo-gallery-hd/ --index catalog/index.json
+```
+
+预期 `Browser checks passed`。请求必须为当前规范 Tag 的真实 URL，显示自动解析的相册名和 11 张正常图；缓存或网络问题应保存实际失败，待恢复后重试，不模拟响应。

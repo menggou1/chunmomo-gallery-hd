@@ -210,12 +210,16 @@ function Start-Cloud {
     $limit = Read-ChoiceField '每阶段累计写入上限（GiB）' '4'
     $fields = @('-f', "batch=$batch", '-f', "source_label=$label", '-f', "source_sha256=$hash", '-f', "max_write_gib=$limit")
     $asset = (Read-Host '无私有下载 Secret 时，可输入同仓库公开 Release 的暂存包文件名').Trim()
-    $tag = (Read-Host 'Release Tag（公开发布或从公开暂存包读取时必填）').Trim()
-    if ($asset -and -not $tag) { throw '公开暂存包需要 Release Tag。' }
+    $tag = (Read-Host '目标 Release Tag（公开发布必填，例如 album-002-hd-v1）').Trim()
+    $sourceTag = ''
+    if ($asset) {
+        $sourceTag = Read-ChoiceField '暂存包所在源 Tag，回车沿用目标 Tag' $tag
+        if (-not $sourceTag) { throw '公开暂存包需要源 Release Tag。' }
+    }
     $publish = (Read-Host "直接回车仅处理。若已确认对外发布范围，输入 PUBLIC $batch").Trim()
     if ($publish -and $publish -cne "PUBLIC $batch") { throw '确认文本不匹配，未提交任务。' }
     if ($publish -and -not $tag) { throw '公开发布需要已有 Release 的 Tag。' }
-    $fields += @('-f', "release_tag=$tag", '-f', "source_asset=$asset", '-f', "publish_assets=$([bool]$publish)".ToLowerInvariant())
+    $fields += @('-f', "release_tag=$tag", '-f', "source_release_tag=$sourceTag", '-f', "source_asset=$asset", '-f', "publish_assets=$([bool]$publish)".ToLowerInvariant())
     Invoke-GitHub (@('workflow', 'run', 'ingest.yml', '--ref', 'main') + $fields)
     Write-Host '选 10 查询运行。发布成功时可下载 verified-catalog，再选 7 导入。'
 }

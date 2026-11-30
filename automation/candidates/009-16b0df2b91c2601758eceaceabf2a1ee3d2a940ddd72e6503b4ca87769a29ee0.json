@@ -1,0 +1,1136 @@
+{
+  "schemaVersion": 1,
+  "albums": [
+    {
+      "id": "009",
+      "title": "蠢沫沫 - NO.009 白猫[40P-430.1M]",
+      "position": 1,
+      "source": {
+        "label": "public",
+        "kind": "7z"
+      },
+      "photos": [
+        {
+          "id": "5fcc492832bbbf9e197c7c3faf03d3bee82d98cbee7400ccdbb22cc3c11aafad",
+          "name": "白猫 (1).jpg",
+          "position": 1,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/001-original.jpg",
+              "bytes": 8085005,
+              "sha256": "e5f42d54110a17061597f4c519859397521c66451152a4a728f70027c6c212ac",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/001-preview.webp",
+              "bytes": 82584,
+              "sha256": "40c3e641b85597b13cbdc414a9cbbba6723954223ef8e9fb40bd80b440f2e3aa",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/001-thumbnail.webp",
+              "bytes": 8270,
+              "sha256": "146c66d4cdac7afdfeac7786b81ce60f910407429a2694a0e472a756d0fb7070",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "4d735d5bb25a2cefd4ddb84998df30a4f6aa71049f4b3732a4c96da91bd3beea",
+          "name": "白猫 (2).jpg",
+          "position": 2,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/002-original.jpg",
+              "bytes": 11376948,
+              "sha256": "f3f9d4d0396be79cc630e5a5d7c0b7de3654c1d0e24cb3451791745cf67622f4",
+              "width": 3970,
+              "height": 5952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/002-preview.webp",
+              "bytes": 122982,
+              "sha256": "7765a7d8c646c72728e0ef1436b8c3fc7c07ebc32b45edaa0930ac266720977e",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/002-thumbnail.webp",
+              "bytes": 9768,
+              "sha256": "6ebe48121659a564806d7196d445a71a01f118d07b41c7abc340e10455e1fdb7",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "f5f741cd4545c2324b128b11d34ed515a4e07c94d69a624c6f44273dcfec8f00",
+          "name": "白猫 (3).jpg",
+          "position": 3,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/003-original.jpg",
+              "bytes": 12972002,
+              "sha256": "e3e207c6d601abb4fd229c3d7ef47d178f1f146fae6083c75ba5c2cf7aac653a",
+              "width": 3970,
+              "height": 5952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/003-preview.webp",
+              "bytes": 168674,
+              "sha256": "0f7c8789f3c48066ec0e667665b89ba3f67a3a831794ebde6b0dbfb96a180329",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/003-thumbnail.webp",
+              "bytes": 12256,
+              "sha256": "ab67d4f9b77cdd6bc9c3d7d6350528d0dc856232d3435bf0b46064073cd864f1",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "ba089c36fdf8123e6034e85db507b88b9141b58be50d4733300643bc8cbfbc9b",
+          "name": "白猫 (4).jpg",
+          "position": 4,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/004-original.jpg",
+              "bytes": 12511272,
+              "sha256": "485dbce7d019d0265d1321319c52eaf3886524ec73b3dd643573582a34a01982",
+              "width": 4003,
+              "height": 6000
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/004-preview.webp",
+              "bytes": 146324,
+              "sha256": "3acd075e7b0ad5bacdbb3cd36d73e84214e77bf6cf33341f8303a5a2e3d80f8f",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/004-thumbnail.webp",
+              "bytes": 11690,
+              "sha256": "777835ee37b9de5511f07e457d44be52a61ab239a8a9df35e123f1bac000c053",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "1426f40b8d5cf20e7898c3d2bf771d77c7f35fdb38c3883ad7f111c6395d0b89",
+          "name": "白猫 (5).jpg",
+          "position": 5,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/005-original.jpg",
+              "bytes": 12257029,
+              "sha256": "0512f91a0536df30dd14735134ebea92dcabc296abfe52f361921e10c3e5ba62",
+              "width": 3970,
+              "height": 5952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/005-preview.webp",
+              "bytes": 143274,
+              "sha256": "241dd5f79878398b03433b8605de66cef69e16b262574d5e167ea429edf1bf3d",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/005-thumbnail.webp",
+              "bytes": 11938,
+              "sha256": "6b2efc27e79050e2007ff8b45deb815399aa896e32fd63a2e96632bc0d20cd36",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "7ea365971e62b22e3de7fcdafe40729babe134d81a22093e42be2d8beb5edd16",
+          "name": "白猫 (6).jpg",
+          "position": 6,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/006-original.jpg",
+              "bytes": 7165366,
+              "sha256": "0d945ca430994777b6295584861e2687e937bb07874d3109503554c45ab3f06e",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/006-preview.webp",
+              "bytes": 76382,
+              "sha256": "c652d8ce96c9c967fea2aee1fc109abbf8b465cd27d7e9f67089ce66726f1924",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/006-thumbnail.webp",
+              "bytes": 7598,
+              "sha256": "2c145e1b35c0f8c518206d028a36e24f484dfe23ca3d7d538d74669c74d6e675",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "f6cd9b0cc51096d2208a94c6946743af78060b091cdae4e0295f8f3a6152de1a",
+          "name": "白猫 (7).jpg",
+          "position": 7,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/007-original.jpg",
+              "bytes": 8371914,
+              "sha256": "2953a6a55acd468d22c7383f3676856529c14d2ac6eb89465a15989f118def67",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/007-preview.webp",
+              "bytes": 99410,
+              "sha256": "4c1169feeda1535afbfb5dd76fa87f6fc2f6fa3691cd8fae2384e4aa42597181",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/007-thumbnail.webp",
+              "bytes": 9386,
+              "sha256": "79f21e09e6e748b7a89af49632c11ad5011b4f886d16b06c93925c2892f7ea9d",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "b1f476b5636a980b9d510df6d2eea2415f3fc41691463e1499940616e2d62ff8",
+          "name": "白猫 (8).jpg",
+          "position": 8,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/008-original.jpg",
+              "bytes": 13730935,
+              "sha256": "56ccdbf2f80494a3ba4465866de0acf8483eebab463fca00e706acccac542dc5",
+              "width": 3970,
+              "height": 5952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/008-preview.webp",
+              "bytes": 169670,
+              "sha256": "bb7d52fd519c6d92ca0b9268b708a1fba5e0bb171d3d757cc07f6a143b89d88a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/008-thumbnail.webp",
+              "bytes": 12528,
+              "sha256": "35af52fb1d13e6a242690246b72860c1febf12e344639dfc9ba7711b52e4ade4",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "fb9e003d5e47f8c8e9bab4ee80636360ac1536d21db9710b466e2d27b121d2b3",
+          "name": "白猫 (9).jpg",
+          "position": 9,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/009-original.jpg",
+              "bytes": 12908116,
+              "sha256": "5227a492edd2faea51973bd2e39d669a09fa00293774bf57dfe32b279d77f1a0",
+              "width": 6000,
+              "height": 4003
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/009-preview.webp",
+              "bytes": 148818,
+              "sha256": "c56d4c298543a09db9ee1cc5f3c96446b7f0f65b5c93a25364350a3f5f12186b",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/009-thumbnail.webp",
+              "bytes": 11120,
+              "sha256": "03cc1b424ff8985c9987b7eb3cc36eb66d6e2d3dc1816c2d8c499412666c56a7",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "c4d2c714b340496e8ef44083dd0dbb54d1c2e4fb15e915cd28a83664468b6ed2",
+          "name": "白猫 (10).jpg",
+          "position": 10,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/010-original.jpg",
+              "bytes": 14963671,
+              "sha256": "2f614f5f587273ff76768d7e2e8cab3e664fdd79d71762f3479163e24a9f20f5",
+              "width": 3966,
+              "height": 5946
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/010-preview.webp",
+              "bytes": 159020,
+              "sha256": "29cac5c08ae17fbada8ff574f9278446ad0defe1b954b0bcfc86015c272e77ce",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/010-thumbnail.webp",
+              "bytes": 12110,
+              "sha256": "fb2770721f108f8710d75997c174bade2b7d758dfb927f4c33458d928f983bd8",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "8d631935f234a6622ac79d1dee201a02921fe99d362d0ce668751d5b96100799",
+          "name": "白猫 (11).jpg",
+          "position": 11,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/011-original.jpg",
+              "bytes": 9882004,
+              "sha256": "dc975ae929b76e3beceff4919773331d5a2fea1e051a26a614be38c642081a10",
+              "width": 4500,
+              "height": 6749
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/011-preview.webp",
+              "bytes": 120120,
+              "sha256": "39f99c0c9af835dea23408206db35dc52caeadcdd236b90b3f4fc87a80ba0d1c",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/011-thumbnail.webp",
+              "bytes": 8972,
+              "sha256": "2ead0b93c88d0212414cba6c90ed870bffd5a996edce76c1f0f8ad24ee267959",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "fc0a553ed419eb49303eeec83de0284abcd31ef17ea341832b7d94761c9ad17f",
+          "name": "白猫 (12).jpg",
+          "position": 12,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/012-original.jpg",
+              "bytes": 9625497,
+              "sha256": "45af607366b3e0bb1a0eb408be860945e89f1157448e96b68cd1f6c0673be674",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/012-preview.webp",
+              "bytes": 132606,
+              "sha256": "7aa6cc1dc843ed1e07fb802d36868f23f7ceeda5dc8f35dd38a80c37821d9f3a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/012-thumbnail.webp",
+              "bytes": 9594,
+              "sha256": "25d0080cf1d894e988511681d60485dadf3fb4ff7cd52018299494f983a1c9b6",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "81180f3b6e0d9f34b113ae50360d1f9c4a8997363ecbc112c8e14cda72d3db92",
+          "name": "白猫 (13).jpg",
+          "position": 13,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/013-original.jpg",
+              "bytes": 10993786,
+              "sha256": "b24c47b7daae3d019b156df0477ea1b95d68279592fafcd6fb163aba9bf43713",
+              "width": 4467,
+              "height": 6703
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/013-preview.webp",
+              "bytes": 109104,
+              "sha256": "152c19160c01dab5c0cab74b74595f5e5b9ba3e5bfd65b25c9f24f194c9fe522",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/013-thumbnail.webp",
+              "bytes": 9136,
+              "sha256": "1c3186f5a24aa64b2764d392a02a28f69c968faa268ad00f5ea6563f8764b925",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "48e734a8cde3e7b4716da34151c294e6f43e9dda067ef870680eaaafbf0e6924",
+          "name": "白猫 (14).jpg",
+          "position": 14,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/014-original.jpg",
+              "bytes": 12745506,
+              "sha256": "97e00f635e348c965c5fb2e59306cdfd15e12ce813bcf9fe456ad334f59627a3",
+              "width": 5952,
+              "height": 3970
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/014-preview.webp",
+              "bytes": 115396,
+              "sha256": "15ed958337f9df2973660c23dd85dc587fb6f496e5c539b8fd6ff5c78c1e62a0",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/014-thumbnail.webp",
+              "bytes": 10012,
+              "sha256": "1dd4505f990766608cce974a8d4fc5a48310fa613223b3db3309f7042811e153",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "47e9a0c0b27733f806a570a4f7acc5a702da05547af512ab9538aa883eebcb1e",
+          "name": "白猫 (15).jpg",
+          "position": 15,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/015-original.jpg",
+              "bytes": 11408237,
+              "sha256": "76dad7aac371b7f0ddabb38972835cfd8c3c3b1069828b6e823b7683d1b9de32",
+              "width": 4459,
+              "height": 6688
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/015-preview.webp",
+              "bytes": 129544,
+              "sha256": "19603f071ed5257ffc342ef49c7b081416015a683814b1d619abfac453f548d9",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/015-thumbnail.webp",
+              "bytes": 10004,
+              "sha256": "3d54566dbe47aaf0ee8e44701406707e7bf6a1d7580177cea0a2118e29eb9f5f",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "b5eed3ea75f8fc17f5ee946932acc0b238a5a74f22d93500c768c2f07a7edad3",
+          "name": "白猫 (16).jpg",
+          "position": 16,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/016-original.jpg",
+              "bytes": 7875411,
+              "sha256": "cb17388fec1e3fa0ad6917558ab4bdb30fb5f35de274fb4118b255608791beb6",
+              "width": 5168,
+              "height": 3448
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/016-preview.webp",
+              "bytes": 90214,
+              "sha256": "d860f42398c649df963c91e42692cba3cdc39717020a042476bae0afb519643e",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/016-thumbnail.webp",
+              "bytes": 8160,
+              "sha256": "3a4db421326c49c2435975e98e5e69758500592ee608f8ebd403107f65ad83f9",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "8d45d397595c30d13ee0ad53652d95759d0751daf8c3b6efd5b2e9487f4de842",
+          "name": "白猫 (17).jpg",
+          "position": 17,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/017-original.jpg",
+              "bytes": 11977508,
+              "sha256": "c658b73bfb166224e18faf63b3f827152e0bd0ac17a1202dec3c21466db899d1",
+              "width": 5952,
+              "height": 3970
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/017-preview.webp",
+              "bytes": 101560,
+              "sha256": "d384ab7a60e36a1a8486bfb4298388143284b8d8dcd74f9dad1cb9e92f20a090",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/017-thumbnail.webp",
+              "bytes": 8974,
+              "sha256": "cb3654a2dd89148a0cb53b198bccda85b90d6961052bcc40a234307a8eac19dc",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "33832a9cbfa0c06250f7fedcf8c955a5cf2d07c6d6eb1c0cce0bf672324c693e",
+          "name": "白猫 (18).jpg",
+          "position": 18,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/018-original.jpg",
+              "bytes": 9503115,
+              "sha256": "e80fb4f1f401c0ed318c11c65745cbc6740920d9a53185414ad3731f69666a02",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/018-preview.webp",
+              "bytes": 128962,
+              "sha256": "787a54f36ff481dc85115fb9d5bc1197c6dde8ee296f14384cd8433a52b2656a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/018-thumbnail.webp",
+              "bytes": 10938,
+              "sha256": "a09aee2dd608770bc9b900d93037084342661b6a1fbcd656da79f463b0b166a2",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "27f08e398b0127ceb4b8a93270217fd7194c97b4b37a7ac713a36bcab0f8a060",
+          "name": "白猫 (19).jpg",
+          "position": 19,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/019-original.jpg",
+              "bytes": 9404941,
+              "sha256": "b7781f2b11612a91023e590aaffe5f10411c1d6414c27b9278e52d3b4849c1fc",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/019-preview.webp",
+              "bytes": 121298,
+              "sha256": "2edc842b2cbe2e3cff2c68f8ac5fa1a1a1cd82de0cc4ac3b7e677b71505a3c3a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/019-thumbnail.webp",
+              "bytes": 10544,
+              "sha256": "0bd9a10ef4e2d9a58b9fab47473fff2ba5f9be66cff625479fc1de75aa63d5f3",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "0553500beb81f61397c0305495088e1287eb7d83ec8cc071f47f69519f2fc1a0",
+          "name": "白猫 (20).jpg",
+          "position": 20,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/020-original.jpg",
+              "bytes": 10977486,
+              "sha256": "d69bdb19b9f3348517bfa4885f1f1993dd2ab3e606c750f5f05280442dc8b678",
+              "width": 3970,
+              "height": 5952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/020-preview.webp",
+              "bytes": 72082,
+              "sha256": "d7e2ba99305d5a99371e5898232db57e50ab170554817d0ee4e236c5ba44a3c3",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/020-thumbnail.webp",
+              "bytes": 7512,
+              "sha256": "a43d791f723f6a708ea3963e6ed10e2e9d00dc0ad2004c8ca100b490307f3cf5",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "33ac1a43a7c82b2cf69b272db2c3f85c354f37efb432e89807a411e0f4dac9d0",
+          "name": "白猫 (21).jpg",
+          "position": 21,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/021-original.jpg",
+              "bytes": 13047325,
+              "sha256": "3070f02c6400e60d35d0fbb6874574273b1d7d28b8410ca8b22954e5d05d8fbe",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/021-preview.webp",
+              "bytes": 75280,
+              "sha256": "241a2cd4b6c7d18cf35a889c9c25b407251c18d817510c6c9702c3fbbd26d713",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/021-thumbnail.webp",
+              "bytes": 7566,
+              "sha256": "5afe35610a562efd6a2006fac73f11783442378f66dc3f96be37d77a99a9dd2c",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "8323d39af15f4dab9d65ef4beb4be397fb84477e542a7ccb846ec7d8219dfe1f",
+          "name": "白猫 (22).jpg",
+          "position": 22,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/022-original.jpg",
+              "bytes": 13480624,
+              "sha256": "bff44d50da1866cfa3e1b3978a414f2fcb8dea7562fd1304f4b1d61eb10779bb",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/022-preview.webp",
+              "bytes": 62672,
+              "sha256": "ee020303779fb6cba57872ecb1f3e5bc82900522fd19273c8ecef73798525815",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/022-thumbnail.webp",
+              "bytes": 7090,
+              "sha256": "f0d321615d0e963435e8371dc258715cd458e7c3a6b7d41f7608d1883cf8b9ef",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "28ed99d51c5c63fa218487c5ec7e859b88d98ded4b0cbc5d08a55d7bfb92a626",
+          "name": "白猫 (23).jpg",
+          "position": 23,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/023-original.jpg",
+              "bytes": 5484528,
+              "sha256": "804d3c4788592f749fbb5d2fbf1b062355b54fa5ee4d53def51d878d24c32d1b",
+              "width": 3448,
+              "height": 5168
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/023-preview.webp",
+              "bytes": 59040,
+              "sha256": "bc41ea45cc959266c0f46ca62941889e86abf616389cb6212c56adfae0a19a9b",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/023-thumbnail.webp",
+              "bytes": 5938,
+              "sha256": "107bdd35f52f88796b2b8a71c386445dee031557f7ccca279ca5c5edb9184559",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "9a3128408ccdddf41e612cbc4189403b465f4c03a2340f7c20530c322631edfc",
+          "name": "白猫 (24).jpg",
+          "position": 24,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/024-original.jpg",
+              "bytes": 12171154,
+              "sha256": "8ff5243b6e7034bad80a9a010488243b447017ab7defcdd9f023468894f599b2",
+              "width": 4822,
+              "height": 7232
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/024-preview.webp",
+              "bytes": 117966,
+              "sha256": "3884bc545dea6d8428ded863a245f783dfc9ff6a2174a43aaf164af4bddf3225",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/024-thumbnail.webp",
+              "bytes": 9720,
+              "sha256": "4a2382f79ac03c3a0c1bcd29e6db41365520ac92a70c181a43fc202db1e04fdb",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "5e06f5e7991e7fd1cdb3861e06a45e4597e9796c76249fd792dbe98b6d68a577",
+          "name": "白猫 (25).jpg",
+          "position": 25,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/025-original.jpg",
+              "bytes": 10784356,
+              "sha256": "41b21a57c3b8a118f87c6f5db9d7566cd675ecdc84a15976869a16f3f4735321",
+              "width": 4973,
+              "height": 7459
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/025-preview.webp",
+              "bytes": 68398,
+              "sha256": "eaab53ec30380986efaea8ddf19a077ff109e3352c69ab56cfe11cf1e8ef0d01",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/025-thumbnail.webp",
+              "bytes": 6238,
+              "sha256": "c4c62c8911b0951b279229860c164d36d6cfb2bec25b76e4131fb97062e3a6ea",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "1b3876955b58ce33be547f7e3b101f25c5e6fdcc9ecf8b0d18dfbf2bdf0e2c18",
+          "name": "白猫 (26).jpg",
+          "position": 26,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/026-original.jpg",
+              "bytes": 13601654,
+              "sha256": "3f94c9f505a50826dbf33f2de55830b2eee592ea10a8dd8c33259da3cfc04eea",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/026-preview.webp",
+              "bytes": 81058,
+              "sha256": "fcec5e620b02f271e4dc48b7c1f32934c1f001ac4961450910552f64a66c00ca",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/026-thumbnail.webp",
+              "bytes": 7398,
+              "sha256": "be09e9421d8260c6c5a5146f302d48fcb3d9abb485f2232381c88e2b8248a4cc",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "73ec84f955d4c0d7022601d29f8fe638db72f6ed2e0b6e65d72ae27badffd085",
+          "name": "白猫 (27).jpg",
+          "position": 27,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/027-original.jpg",
+              "bytes": 12246392,
+              "sha256": "ead6f75037c60de89ce12f11bf6ed5a0d434291cf41f200b3dd3107753aa4d72",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/027-preview.webp",
+              "bytes": 41688,
+              "sha256": "ae1ae26730860a9b40abe98f8b5ad2082032b57c109fa0979169a760937576b5",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/027-thumbnail.webp",
+              "bytes": 4662,
+              "sha256": "401b13d6fb8e4f87b495f831646da8b6c4a830b13bd050688bc0a73266b4cb2d",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "d72e08f37fdb6cd3bb4addd4f18130b6d90faf734b7ac30800431526d5a20b4d",
+          "name": "白猫 (28).jpg",
+          "position": 28,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/028-original.jpg",
+              "bytes": 12479691,
+              "sha256": "b92d2cb421d6bec97e65761d02de4718a2d128674a2a2379898aab010fb2e608",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/028-preview.webp",
+              "bytes": 56138,
+              "sha256": "d5ab65673e0610d6b1cb1c1d078d6696ca4068f0d3008440a10f463b624f9f93",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/028-thumbnail.webp",
+              "bytes": 6516,
+              "sha256": "6d0b514729a07527387a67b2dd76439bb31d6a12d56e88e54bfd6a7721d8a814",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "3079d21c5c49cc5089fa410b8522b868a67b547196184b0c993a120eafec3301",
+          "name": "白猫 (29).jpg",
+          "position": 29,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/029-original.jpg",
+              "bytes": 11838208,
+              "sha256": "fc14b945bfe533cae0ec36e28ddc55cdf6b8a7f0ced1bf2802bd3b954d3fae34",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/029-preview.webp",
+              "bytes": 58710,
+              "sha256": "7855b57dd6abb7fb0bd8b5a273b6a9230cfe764a988c4360bde46757fc0cf0c1",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/029-thumbnail.webp",
+              "bytes": 6202,
+              "sha256": "4b2df938d121dc0819d8e34cbb26365fe3f595a8bcaa515e833e23700a7166a6",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "4d9d51b641221052498aba6bbf3f522bd73c2fa24d0c8c1b16d0f7c7ab674e30",
+          "name": "白猫 (30).jpg",
+          "position": 30,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/030-original.jpg",
+              "bytes": 12189873,
+              "sha256": "1aae0d609c85fbc68064ab3c229cd7d690d2582e38b5bbf0472f1e4dd00a7cbc",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/030-preview.webp",
+              "bytes": 51428,
+              "sha256": "1e492cf86c3858b33e89499de1669482def31088732e408d671c1cfaa2eae905",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/030-thumbnail.webp",
+              "bytes": 5756,
+              "sha256": "ecb69131687395b67b81458c6e5d93b7a2d7417aa0ba582b348956864df3df83",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "159bd30061ce78f7c2152620ee9b58538e883ecb8f21980649ee64af246b082f",
+          "name": "白猫 (31).jpg",
+          "position": 31,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/031-original.jpg",
+              "bytes": 13041643,
+              "sha256": "ed6c5cd3a1c9dcb2446e1e0ecbc5ba2f520af30f742b0b68e61a01cf43655eae",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/031-preview.webp",
+              "bytes": 49830,
+              "sha256": "bce1a0b2216009a1a901fdfd3ed7ce5ad8de5080d8bc45bc98b6badb039b570f",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/031-thumbnail.webp",
+              "bytes": 5238,
+              "sha256": "bbee37d5cc543c56c1e595273ccac89167ddfc357eefb13eee5470d7f11f94f9",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "59708cb7eb4b7212bb44867ea3b5113bb66e1fa34c270b93ddd80d9ef2f56cb5",
+          "name": "白猫 (32).jpg",
+          "position": 32,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/032-original.jpg",
+              "bytes": 9391946,
+              "sha256": "829067c13f21bf53da5face2ce861cb6a4f9c5c5f10052506af04973941f1849",
+              "width": 4730,
+              "height": 7094
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/032-preview.webp",
+              "bytes": 43488,
+              "sha256": "5745f0d5e0083f6de6e4f243fedc53bfea26f0754d577d491b24c875ebb28102",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/032-thumbnail.webp",
+              "bytes": 5176,
+              "sha256": "2efa62f70b1fc08135300bc101f76ceba9df08d519fb49045dbc5f4fcaf78589",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "040c686bf852367a9c7331fb5b523499fc8fc154100d04e98953cda4c2775539",
+          "name": "白猫 (33).jpg",
+          "position": 33,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/033-original.jpg",
+              "bytes": 9708662,
+              "sha256": "71cab7890ac7ed704654b1d03678f01b288a31d8aac384ca1671a6f8d91e4442",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/033-preview.webp",
+              "bytes": 35208,
+              "sha256": "4a6de1974e01a6288f0d0c58ae0fa1dcccd73d985f4c826b9a29f43327fd1c47",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/033-thumbnail.webp",
+              "bytes": 3630,
+              "sha256": "457b4301f917aae6177e561fbd208e3bea22805d3be24af203f98d8652be59c2",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "6e003c9fbca70649b34899807cbc86f6ab891b9299dc756e0b02251cfabfe7d8",
+          "name": "白猫 (34).jpg",
+          "position": 34,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/034-original.jpg",
+              "bytes": 12281934,
+              "sha256": "d81f6e6f2ddd930013fe55a9230ea11edd596e281dedf1494a0065e99f651e89",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/034-preview.webp",
+              "bytes": 35086,
+              "sha256": "676a79a4d46616e4327ac5e64107bcb6b15a2197572492f7373e7e8de5e75c9a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/034-thumbnail.webp",
+              "bytes": 5032,
+              "sha256": "eca4049e2553e9b2edd5059d39e6d9cd5e5cffdebabfb9c2de5f39894212b1bb",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "30cbb692bc5cd62b53c795c378e663003c88b07df1a8cffe89c778e5b7b0291d",
+          "name": "白猫 (35).jpg",
+          "position": 35,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/035-original.jpg",
+              "bytes": 11910405,
+              "sha256": "b46d0ab7a59c66b309d849f1605166e8e42467a995826726bee48c49c8def5a5",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/035-preview.webp",
+              "bytes": 43024,
+              "sha256": "487985276935cd24144b1d87dab8fe6af8ec01ca80458913a65285453e8ce1a1",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/035-thumbnail.webp",
+              "bytes": 6208,
+              "sha256": "6811034e987860a1bd0bc921d305c30147a8c8ee59ed8f4e7a6dd364ea800728",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "fc7f8d0641b01a6f53920a3e061b63dedea8f19da7725faa9af3b16cff01dbc4",
+          "name": "白猫 (36).jpg",
+          "position": 36,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/036-original.jpg",
+              "bytes": 12074150,
+              "sha256": "8c2428da95bc43a947b76e047323e1381e57057714d26918fc133ea435b0646a",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/036-preview.webp",
+              "bytes": 45830,
+              "sha256": "38d078313023842473103de91bb926a52fc97b77fcdf4a9b901790e728047689",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/036-thumbnail.webp",
+              "bytes": 6512,
+              "sha256": "8e1639bf0a714d1a39e46c03bf82e385ad40e9fe624cf13fc7296ee4a5b32523",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "3fb74179dc5c3433a75201a2715343159b0bd1c6a9cbca359973a571df14d60f",
+          "name": "白猫 (37).jpg",
+          "position": 37,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/037-original.jpg",
+              "bytes": 11307226,
+              "sha256": "312b442e9c2a65a62920c9cdc8658d70714a7aae195f8a384e531a29ac499594",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/037-preview.webp",
+              "bytes": 27744,
+              "sha256": "7de6b4fd364d80155dc526e75d6f4fb0675cb378de33ec1055229df68007214f",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/037-thumbnail.webp",
+              "bytes": 3958,
+              "sha256": "ff0884557ddc122824cb1c933d4b3dc34c921c906ddcab1bd1d341d6f2e04aa6",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "10235f09886224103514cd12ce5c488e7b46f7714e699583ab7090bb1da6ca8b",
+          "name": "白猫 (38).jpg",
+          "position": 38,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/038-original.jpg",
+              "bytes": 11118088,
+              "sha256": "0d032af410c5d449da01d83e31fa19979874c2a504fd3a41f0297470f348034d",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/038-preview.webp",
+              "bytes": 50374,
+              "sha256": "97c1870408672fbe241d0588edacce76a9a4d9ea8c25e46d0679e19b81612908",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/038-thumbnail.webp",
+              "bytes": 5670,
+              "sha256": "6951fd8cf47c07e3b34da2f34f38d22f38d8039a0ce1c311ed969646ecdb4d6c",
+              "width": 240,
+              "height": 360
+            }
+          }
+        },
+        {
+          "id": "4b1e4a8909d6bc7687b7eb6b52b3843e398101d48f6c1933c194e5deec3ad6a3",
+          "name": "白猫 (39).jpg",
+          "position": 39,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/039-original.jpg",
+              "bytes": 11218883,
+              "sha256": "df4a57cdfa14973b67008c11ab5089e5914cfbffb29aa4d976ad2f4d6826e398",
+              "width": 7952,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/039-preview.webp",
+              "bytes": 50642,
+              "sha256": "d873a5cdaaa66f7b03301ca556ef2e8d1572f755493006505edcbde08eb23523",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/039-thumbnail.webp",
+              "bytes": 5222,
+              "sha256": "1873425ce39265903f0ea7556f325721bae37c8c2c01785d17b6e231f7f7088a",
+              "width": 360,
+              "height": 240
+            }
+          }
+        },
+        {
+          "id": "3c0be1f53a37476a124fc3aa9004db7ba42c176bd19348fd3de88ff60efdb6e4",
+          "name": "白猫 (40).jpg",
+          "position": 40,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/040-original.jpg",
+              "bytes": 13676769,
+              "sha256": "2172b3eebe3d331cb1bb07e5a7cb12c3db0b755e981faac695b39eb4e385c26b",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/040-preview.webp",
+              "bytes": 77586,
+              "sha256": "a9a352e1a27f1a9c966c86a8d936ccfd2a36f1ad7dcbee77715ef69f904b9a02",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-009-hd-v1/040-thumbnail.webp",
+              "bytes": 6338,
+              "sha256": "66e7e55df63b92d7954b0eeb4c2a016d76cda2bd7e2df86826228875dcd37f13",
+              "width": 240,
+              "height": 360
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

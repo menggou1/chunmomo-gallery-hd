@@ -67,7 +67,9 @@
       "retryAfter": 1796007298.028884
     },
     "495026578d553d01f3cdfcc812d20da3c14eff6d": {
-      "status": "pending"
+      "status": "dispatched",
+      "targetSHA": "495026578d553d01f3cdfcc812d20da3c14eff6d",
+      "at": 1796008516.0125809
     }
   },
   "queueCASProbe": {

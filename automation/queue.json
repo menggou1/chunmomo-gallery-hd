@@ -54,6 +54,25 @@
       "updated": 1796008503.0041602,
       "candidate": "automation/candidates/353-c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55.json",
       "indexCommit": "495026578d553d01f3cdfcc812d20da3c14eff6d"
+    },
+    "447-b44848cc6c98de5a71811bee48ff17bf680e5c59dde9c0c00aa17e05a35dbaa1": {
+      "id": "447-b44848cc6c98de5a71811bee48ff17bf680e5c59dde9c0c00aa17e05a35dbaa1",
+      "album": "447",
+      "label": "public",
+      "size": 788600018,
+      "sha256": "b44848cc6c98de5a71811bee48ff17bf680e5c59dde9c0c00aa17e05a35dbaa1",
+      "staging": {
+        "releaseId": 462870907,
+        "assetId": 810891184,
+        "size": 788600018,
+        "sha256": "b44848cc6c98de5a71811bee48ff17bf680e5c59dde9c0c00aa17e05a35dbaa1",
+        "draft": true,
+        "tag": "source-447-b44848cc6c98de5a71811bee48ff17bf680e5c59dde9c0c00aa17e05a35dbaa1"
+      },
+      "status": "queued",
+      "attempts": 0,
+      "retryAfter": 0,
+      "failure": null
     }
   },
   "deployments": {

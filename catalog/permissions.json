@@ -43,6 +43,21 @@
       ],
       "evidence": "11-30批准",
       "reviewer": "a"
+    },
+    "447": {
+      "label": "public",
+      "processingAllowed": true,
+      "privateUploadAllowed": true,
+      "redistributionVerified": true,
+      "maintainerApproved": true,
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
+      "evidence": "批准",
+      "reviewer": "a"
     }
   }
 }

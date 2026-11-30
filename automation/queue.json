@@ -118,13 +118,13 @@
         "draft": true,
         "tag": "source-007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 2,
-      "retryAfter": 1796037477.0324411,
+      "retryAfter": 1796042069.260364,
       "failure": "过滤器只支持静态图片。",
-      "leaseUntil": 1796049005.9159555,
+      "leaseUntil": 0,
       "owner": "46419194424",
-      "updated": 1796037357.494883
+      "updated": 1796041829.6972623
     },
     "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73": {
       "id": "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73",

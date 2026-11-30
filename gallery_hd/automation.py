@@ -48,7 +48,7 @@ def run_queue(args, work, budget):
         usage = shutil.disk_usage(work)
         return {"freeBytes": usage.free, "totalBytes": usage.total,
                 "oversize": [j for j in queue.list() if j["status"] in ("oversize", "multipart")],
-                "cleanup": "先核验远端及独立恢复来源，再由维护者确认；程序不删除源文件。"}
+                "cleanup": "先核验远端及独立恢复来源，仅明确确认后删除单个下载副本；保留远端原包。"}
     if op == "local":
         return local_process(queue, budget, work, args.password_file)
     if op == "upload":
@@ -96,11 +96,24 @@ def run_queue(args, work, budget):
             github.dispatch("queue.yml")
         return {"job": args.job, "status": "paused" if op == "pause" else "queued"}
     if op in ("cleanup-check", "cleanup"):
-        if not args.job or not args.recovery:
-            raise GalleryError("需要原任务 ID 和独立恢复文件路径。")
+        if not args.job:
+            raise GalleryError("需要原任务 ID。默认实际下载保留的远端原包以验证独立恢复来源。")
         if op == "cleanup":
             return clean_download(queue, github, args.job, args.recovery, args.confirm)
         return cleanup_check(queue, github, args.job, args.recovery)
+    if op == "restore":
+        from pathlib import Path
+        from .permissions import decide
+        job = next((j for j in queue.list() if j["id"] == args.job), None)
+        if not job or not job.get("staging"):
+            raise GalleryError("缺少可恢复的远端原包回执。")
+        decide(job["album"], job["label"], "stage")
+        from .storage import process_lock
+        with process_lock(queue.path.with_suffix(".worker")):
+            github.download_stage(job["staging"], Path(job["source"]))
+            job["restoredAt"] = time.time()
+            queue.put(job)
+        return {"restored": job["album"], "sha256": job["sha256"], "overwritten": False}
     if op == "deploy-check":
         return deployment_check(github)
     raise GalleryError("未知队列操作。")

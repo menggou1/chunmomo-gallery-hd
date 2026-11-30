@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import sqlite3
+import tempfile
 import time
 from pathlib import Path
 
@@ -384,20 +385,31 @@ def retry(queue, github=None):
     return {"tasks": queue.list()}
 
 
-def cleanup_check(queue, github, job_id, recovery):
+def cleanup_check(queue, github, job_id, recovery=None):
     job = next((j for j in queue.list() if j["id"] == job_id), None)
     if not job or not job.get("staging"):
         raise GalleryError("缺少远端暂存核验回执；禁止清理。")
     decide(job["album"], job["label"], "stage")
-    source, recovery = Path(job["source"]), Path(recovery).resolve(strict=True)
-    if source.resolve() == recovery or source.samefile(recovery):
-        raise GalleryError("恢复来源必须独立于下载副本。")
-    if not regular_file(recovery) or file_digest(recovery, github.budget) != (job["size"], job["sha256"]):
-        raise GalleryError("独立恢复来源大小或 SHA-256 不一致。")
+    source = Path(job["source"])
     github.verify_stage(job["staging"])
+    if recovery is not None:
+        recovery = Path(recovery).resolve(strict=True)
+        if source.resolve() == recovery or source.samefile(recovery):
+            raise GalleryError("恢复来源必须独立于下载副本。")
+        if not regular_file(recovery) or file_digest(recovery, github.budget) != (job["size"], job["sha256"]):
+            raise GalleryError("独立恢复来源大小或 SHA-256 不一致。")
+        recovery_evidence = {"file": str(recovery)}
+    else:
+        # The retained remote original is an independent recovery source. Prove it
+        # by actually downloading its bytes, rather than trusting metadata alone.
+        scratch = ROOT / ".gallery/recovery-checks"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".verify-", dir=scratch) as temporary:
+            github.download_stage(job["staging"], Path(temporary) / "source.7z")
+        recovery_evidence = {"retainedDraftAsset": job["staging"], "actualDownloadVerified": True}
     if file_digest(source, github.budget) != (job["size"], job["sha256"]):
         raise GalleryError("本地下载副本已变化，禁止清理。")
-    evidence = {"job": job_id, "source": str(source), "recovery": str(recovery), "sha256": job["sha256"],
+    evidence = {"job": job_id, "source": str(source), "recovery": recovery_evidence, "sha256": job["sha256"],
                 "checkedAt": time.time(), "remoteVerified": True, "deleted": False}
     job["cleanupEvidence"] = evidence
     queue.put(job)

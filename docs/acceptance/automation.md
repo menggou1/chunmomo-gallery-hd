@@ -19,7 +19,9 @@
 
 已真实确认创建的暂存Release为draft。匿名API访问测试返回403，未据此推断通过私密性测试，也未换账户/接口绕过限流。后续仍需最终附件大小/摘要及实际下载核验。
 
-远程CI、实际云端处理、队列CAS冲突恢复及最终提交SHA将在完成后补记。
+真实云端队列CAS验收已通过：使用001真实任务元数据，第一个写入保留，第二个旧blob SHA写入真实返回HTTP409，重新读取后合并恢复成功，没有伪造响应。[实际CAS报告](automation/remote-cas.json)
+
+首个代码提交 `65282657f54514e9926b11d966cc29be99c159ea` 的Windows/Ubuntu CI均通过，非公开处理任务尚未派发，不能将其skipped计为云端验收。[CI运行](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46328235180)。实际云端处理与最终提交SHA将在完成后补记。
 
 ## 公开验收及仍待验证
 

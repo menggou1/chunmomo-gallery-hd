@@ -70,7 +70,7 @@ function Show-Cloud {
 function Show-Cleanup {
     Invoke-Gallery @('queue', 'disk')
     Show-Queue
-    Write-Host '先核验独立恢复来源。此菜单只生成证据，不自动删除源文件。'
+    Write-Host '先实际下载保留的远端原包，核验独立恢复来源；未明确确认不会删除源文件。'
     $raw = & $VenvPython -m gallery_hd queue status
     if ($LASTEXITCODE -ne 0) { throw '队列读取失败。' }
     $jobs = @(($raw | ConvertFrom-Json).tasks | Where-Object { $_.staging -and -not $_.cleanupEvidence.deleted })
@@ -78,11 +78,10 @@ function Show-Cleanup {
     $number = 0
     if (-not [int]::TryParse((Read-Host '选择列表序号（回车返回）'), [ref]$number) -or $number -lt 1 -or $number -gt $jobs.Count) { return }
     $job = $jobs[$number-1].id
-    $recovery = (Read-Host '独立恢复文件完整路径').Trim('"')
-    Invoke-Gallery @('--max-seconds', '3600', 'queue', 'cleanup-check', '--job', $job, '--recovery', $recovery)
+    Invoke-Gallery @('--max-seconds', '3600', 'queue', 'cleanup-check', '--job', $job)
     $confirm = Read-Host '证据已登记。确认仅删除上方下载副本请输入 删除，否则返回'
     if ($confirm -ceq '删除') {
-        Invoke-Gallery @('--max-seconds', '3600', 'queue', 'cleanup', '--job', $job, '--recovery', $recovery, '--confirm', $job)
+        Invoke-Gallery @('--max-seconds', '3600', 'queue', 'cleanup', '--job', $job, '--confirm', $job)
     }
 }
 Push-Location -LiteralPath $GalleryRoot

@@ -79,7 +79,7 @@ def parser():
     task.add_argument("--operation", choices=("process", "stage", "publish", "archive"), default="process")
     task = commands.add_parser("queue", help="持久化队列及自动化入口")
     task.add_argument("operation", choices=("add", "upload", "local", "status", "cloud-status", "retry", "cloud",
-                                            "finalize", "disk", "cleanup-check", "cleanup", "pause", "resume", "deploy-check"))
+                                            "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check"))
     task.add_argument("files", nargs="*", type=Path)
     task.add_argument("--database", type=Path)
     task.add_argument("--password-file", type=Path)

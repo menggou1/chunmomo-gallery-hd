@@ -5,7 +5,7 @@
 1. 下载保持原文件名的源压缩包，例如 `001.gz`。不要改标识、编号或重打包。
 2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在文件选择器中选择文件；多册选 **02 批量上传**。程序自动识别编号、读登记与许可、检查大小及磁盘、算 SHA-256、上传非公开草稿、核验并登记队列。
 3. 从 **03 查看全部任务进度** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
-4. 从 **08 磁盘空间及安全清理** 核验远端、指定独立恢复文件，再明确确认仅删除那个下载副本。缺少独立恢复来源时保留下载文件；不要删除原始资料、目录或历史附件。继续下载下一册。
+4. 从 **08 磁盘空间及安全清理** 选列表序号，程序实际下载保留的远端原包并核验其可恢复性，再明确确认仅删除那个下载副本。保留的远端原包是独立恢复来源，无须另复制本地备份；核验失败就保留下载文件。不要删除原始资料目录或历史附件。继续下载下一册。
 
 ```powershell
 Set-Location 'D:\document\projects\chunmomo-gallery-hd'
@@ -23,7 +23,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 | 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
 | 06 超大压缩包处理 | 查看超限及原始分卷队列，选择密码文件后本地处理，不分割规避限制 |
 | 07 索引与部署状态 | 显示许可阻断、索引提交及部署派发状态；dispatched 不等于部署成功 |
-| 08 磁盘空间及安全清理 | 先核验证据，再逐文件确认；本轮不清理001 |
+| 08 磁盘空间及安全清理 | 自动核验远端独立恢复来源，再逐文件确认；本轮不清理001 |
 | 09 操作手册 / 00 退出 | 打开本文件 / 退出，队列保留 |
 
 ## 一次性设置与许可登记
@@ -74,17 +74,21 @@ $job = ($tasks | Where-Object album -eq '001' | Select-Object -First 1).id
 local 预期 `verified:local, assets:141`（真实001），失败时保持源文件和失败报告，修复磁盘/密码后重跑；prepared 存在时复核后复用。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
 
 ```powershell
-# 安全清理：先指定另一份真实、独立、同摘要的恢复文件；不是本轮必须执行的命令。
-$recovery = Read-Host '独立恢复文件的实际完整路径'
-& $py -m gallery_hd --max-seconds 3600 queue cleanup-check --job $job --recovery $recovery
+# 默认实际下载保留的远端原包验证独立恢复来源；仅检查，不删除。
+& $py -m gallery_hd --max-seconds 3600 queue cleanup-check --job $job
 # 只有维护者核实证据并决定删除下载副本时才执行；必须逐任务明确确认。
 $confirm = Read-Host '确认删除该下载副本时输入完整任务ID，否则取消'
 if ($confirm -ceq $job) {
-    & $py -m gallery_hd --max-seconds 3600 queue cleanup --job $job --recovery $recovery --confirm $confirm
+    & $py -m gallery_hd --max-seconds 3600 queue cleanup --job $job --confirm $confirm
 }
+# 也支持维护者提供另一份真实独立恢复文件（可选，不是日常必填参数）。
+$recovery = Read-Host '可选的独立恢复文件完整路径'
+if ($recovery) { & $py -m gallery_hd --max-seconds 3600 queue cleanup-check --job $job --recovery $recovery }
+# 需要恢复已清理的下载副本时，自动下载保留的远端原包到原路径并核验；不覆盖不同内容。
+& $py -m gallery_hd --max-seconds 3600 queue restore --job $job
 ```
 
-check 预期 remoteVerified=true, deleted=false；cleanup 再次核验后才 deleted=true，仅删除登记的源文件。源文件变化、恢复文件相同/硬链接、摘要不一致、远端缺失均拒绝清理。恢复时从独立文件复制回原下载路径（先确认目标不存在），重新 add 会按真实摘要识别原任务；程序不删除原回执、草稿、Release、Tag或历史版本。本轮没有执行删除验收。
+check 预期 remoteVerified=true, deleted=false，默认恢复证据还须 actualDownloadVerified=true；cleanup 再次核验后才 deleted=true，仅删除登记的下载文件。程序临时下载的核验副本自动回收，远端原包保留。源文件变化、恢复文件相同/硬链接、摘要不一致、远端缺失均拒绝清理。restore预期 restored=001, overwritten=false，网络失败保留失败文件，不能覆盖不同摘要；确认失败文件是程序新产生的下载临时副本后由维护者处理，原包保持在远端。也可从指定独立文件复制回原下载路径（先确认目标不存在）；重新 add 会按真实摘要识别原任务。程序不删除原回执、草稿、Release、Tag或历史版本。本轮没有执行删除验收。
 
 ```powershell
 # 高级云端诊断；常规操作无需执行。private-only绝不发布或合并。
@@ -105,9 +109,11 @@ $env:PYTHONUTF8 = '1'
 & $py -m tests.automation_acceptance --source-root 'D:\Downloads\baidunetdisk\chunmomo' --output work/automation-001-new
 # 使用前述真实001本地构建，检查实际页面及HTTP三版本（不重跑像素专项）。
 & $py -m tests.automation_browser --site-root dist/review-001 --report work/automation-browser-new.json --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+# 使用本机真实001任务，对远端队列执行真实并发写入冲突及恢复验收。
+& $py -m tests.remote_queue_acceptance --report work/automation-cas-new.json
 ```
 
-预期外层/原始分卷/源目录结果一致，47张/141附件，48扫/1排除，实际预算失败后恢复、重复检测及私有候选合并通过。浏览器预期 passed=true、threeVersionsHTTP200=true；需要 requirements-test.txt 中的 Playwright，找不到默认浏览器时可指定已安装 Edge/Chromium，路径无效先核实后换新报告重试，不模拟请求。公开候选及部署仍待许可，不能由私有合并结论推断。失败时保存 failed-attempt.json、result及原始回执，用新的输出目录复跑，不删除证据、不重跑既有像素专项。
+预期外层/原始分卷/源目录结果一致，47张/141附件，48扫/1排除，实际预算失败后恢复、重复检测及私有候选合并通过。浏览器预期 passed=true、threeVersionsHTTP200=true；需要 requirements-test.txt 中的 Playwright，找不到默认浏览器时可指定已安装 Edge/Chromium，路径无效先核实后换新报告重试，不模拟请求。远端CAS测试预期 staleWriterHTTP=409、CASRecovery=true，写入的仅为真实001任务的诊断元数据；网络/权限失败保留队列历史，恢复后换新报告重跑。公开候选及部署仍待许可，不能由私有合并结论推断。失败时保存 failed-attempt.json、result及原始回执，用新的输出目录复跑，不删除证据、不重跑既有像素专项。
 
 ## 附录 B：先前专项操作记录（历史命令）
 

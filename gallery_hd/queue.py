@@ -43,6 +43,7 @@ class LocalQueue:
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS rejections (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY, body TEXT NOT NULL)")
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=30)
@@ -59,6 +60,19 @@ class LocalQueue:
             db.execute("INSERT INTO jobs VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body=excluded.body",
                        (job["id"], json.dumps(job, ensure_ascii=False)))
 
+    def patch_fields(self, job_id, fields, *, expected_source=None):
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT body FROM jobs WHERE id=?", (job_id,)).fetchone()
+            if row is None:
+                raise GalleryError("本地任务不存在。")
+            job = json.loads(row[0])
+            if expected_source is not None and job["source"] != expected_source:
+                raise GalleryError("下载路径已改变，请重新选择并核验。")
+            job.update(fields)
+            db.execute("UPDATE jobs SET body=? WHERE id=?", (json.dumps(job, ensure_ascii=False), job_id))
+            return job
+
     def reject(self, source, reason):
         with self.connect() as db:
             db.execute("INSERT INTO rejections(body) VALUES (?)", (json.dumps({"source": str(source),
@@ -67,6 +81,15 @@ class LocalQueue:
     def rejections(self):
         with self.connect() as db:
             return [json.loads(row[0]) for row in db.execute("SELECT body FROM rejections ORDER BY id")]
+
+    def set_meta(self, name, value):
+        with self.connect() as db:
+            db.execute("INSERT INTO metadata VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET body=excluded.body",
+                       (name, json.dumps(value, ensure_ascii=False)))
+
+    def metadata(self):
+        with self.connect() as db:
+            return {name: json.loads(body) for name, body in db.execute("SELECT name,body FROM metadata")}
 
     def enqueue(self, source, budget):
         source = Path(source).absolute()
@@ -172,7 +195,18 @@ def safe_failure(error):
     return str(error) if isinstance(error, GalleryError) else type(error).__name__
 
 
-def upload_pending(queue, budget, progress=print):
+def dispatch_queue(queue, github):
+    try:
+        github.dispatch("queue.yml")
+    except GalleryError as error:
+        queue.set_meta("dispatch", {"status": "failed", "reason": safe_failure(error), "at": time.time()})
+        raise
+    queue.set_meta("dispatch", {"status": "dispatched", "at": time.time()})
+
+
+def upload_pending(queue, budget, progress=None):
+    if progress is None:
+        progress = lambda message: print(message, flush=True)
     github = GitHub(budget)
     cloud = CloudQueue(github)
     with process_lock(queue.path.with_suffix(".worker")):
@@ -210,7 +244,7 @@ def upload_pending(queue, budget, progress=print):
                 progress(json.dumps({"job": job["id"], "failure": job["failure"]}, ensure_ascii=False))
         # Queue persistence succeeds even if dispatch is temporarily unavailable.
         if any(j["status"] == "queued" for j in queue.list()):
-            github.dispatch("queue.yml")
+            dispatch_queue(queue, github)
     return {"tasks": queue.list()}
 
 
@@ -424,7 +458,7 @@ def retry(queue, github=None):
                 if deployment["status"] == "failed" and deployment.get("retryAfter", 0) <= time.time():
                     deployment["status"] = "pending"
         CloudQueue(github).change(update)
-        github.dispatch("queue.yml")
+        dispatch_queue(queue, github)
     return {"tasks": queue.list()}
 
 
@@ -457,8 +491,7 @@ def cleanup_check(queue, github, job_id, recovery=None):
         raise GalleryError("本地下载副本已变化，禁止清理。")
     evidence = {"job": job_id, "source": str(source), "recovery": recovery_evidence, "sha256": job["sha256"],
                 "checkedAt": time.time(), "remoteVerified": True, "deleted": False}
-    job["cleanupEvidence"] = evidence
-    queue.put(job)
+    queue.patch_fields(job_id, {"cleanupEvidence": evidence}, expected_source=str(source))
     return evidence
 
 

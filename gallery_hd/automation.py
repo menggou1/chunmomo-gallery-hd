@@ -3,7 +3,7 @@ import shutil
 import time
 
 from .github import GitHub
-from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, finalize_recorded,
+from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
                     local_process, refresh_deployments, retry, upload_pending)
 from .storage import GalleryError, process_lock
 
@@ -45,7 +45,7 @@ def run_queue(args, work, budget):
                 result.append({"file": str(path), "rejected": reason})
         return {"enqueued": result}
     if op == "status":
-        return {"tasks": queue.list(), "rejected": queue.rejections()}
+        return {"tasks": queue.list(), "rejected": queue.rejections(), "metadata": queue.metadata()}
     if op == "disk":
         usage = shutil.disk_usage(work)
         return {"freeBytes": usage.free, "totalBytes": usage.total,
@@ -103,7 +103,7 @@ def run_queue(args, work, budget):
             job.update(status="paused" if op == "pause" else "queued")
         cloud.change(control)
         if op == "resume":
-            github.dispatch("queue.yml")
+            dispatch_queue(queue, github)
         return {"job": args.job, "status": "paused" if op == "pause" else "queued"}
     if op in ("cleanup-check", "cleanup"):
         if not args.job:

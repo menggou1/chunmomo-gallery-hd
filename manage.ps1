@@ -61,6 +61,7 @@ function Show-Queue {
         @{n='上传';e={if($_.progress){'{0:N1}%' -f (100*$_.progress.bytes/$_.progress.total)}}},
         @{n='照片';e={$_.photos}},@{n='失败原因';e={$_.failure}} | Format-Table -Wrap
     if ($queue.rejected) { $queue.rejected | Select-Object @{n='未登记文件';e={$_.source}},@{n='拒绝原因';e={$_.reason}} | Format-Table -Wrap }
+    if ($queue.metadata.dispatch.status -eq 'failed') { Write-Host ('最近云端触发未完成，原包与队列保留：' + $queue.metadata.dispatch.reason) }
 }
 function Show-Cloud {
     $raw = & $VenvPython -m gallery_hd queue cloud-status

@@ -16,13 +16,17 @@
 
 ## 远端验收状态
 
-001正在上传非公开草稿，须以最终远端回执及实际云端运行补记，当前不得把上传中当作远端成功。公开索引未改，未发布001图片，未删除源文件、草稿或历史附件。
+001真实原包已上传至非公开草稿，GitHub返回uploaded、509,017,474字节及匹配的SHA-256，持久化队列登记成功。[远端回执](automation/remote-upload.json)。公开索引未改，未发布001图片，未删除源文件、草稿或历史附件。
 
 已真实确认创建的暂存Release为draft。匿名API访问测试返回403，未据此推断通过私密性测试，也未换账户/接口绕过限流。后续仍需最终附件大小/摘要及实际下载核验。
 
 真实云端队列CAS验收已通过：使用001真实任务元数据，第一个写入保留，第二个旧blob SHA写入真实返回HTTP409，重新读取后合并恢复成功，没有伪造响应。[实际CAS报告](automation/remote-cas.json)
 
-首个代码提交 `65282657f54514e9926b11d966cc29be99c159ea` 的Windows/Ubuntu CI均通过，非公开处理任务尚未派发，不能将其skipped计为云端验收。[CI运行](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46328235180)。实际云端处理与最终提交SHA将在完成后补记。
+真实GitHub托管runner验收通过：从私有草稿实际下载001，核验整包SHA-256后解密、过滤、生成47张/141附件。回执总摘要 `db5d3f3306bab1fe6fca1befb2ec7e2ee27c77d341b28086ca1300c65c32121b` 与Windows本地完全相同，public标识正确传递，状态completed_private。[云端结果](automation/cloud-result.json) · [实际运行46331788435](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46331788435)。该运行在代码提交 `27733be454a5ccaa57a040951862c0691201fccb` 上，Windows、Ubuntu及真实private-acceptance三个任务均成功；公开发布步骤未执行。
+
+上传后生产queue.yml触发实际返回HTTP404，因为新工作流尚未进入main，任务和原包均保留。随后从开发分支实际触发已有verify.yml的非公开验收完成处理，不要求维护者重新上传。程序已将触发失败独立保存在SQLite metadata.dispatch，并通过同一真实404重新验证持久化结果，不将触发失败记为原包上传失败。[触发失败](automation/dispatch-failure.json)
+
+本机实际恢复下载核验及最终提交SHA完成后补记。清理检查只生成证据，本轮不删除001。
 
 ## 公开验收及仍待验证
 

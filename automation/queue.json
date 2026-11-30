@@ -118,7 +118,7 @@
         "draft": true,
         "tag": "source-007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f"
       },
-      "status": "failed",
+      "status": "paused",
       "attempts": 2,
       "retryAfter": 1796042069.260364,
       "failure": "过滤器只支持静态图片。",

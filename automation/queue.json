@@ -29,6 +29,25 @@
       "targetTag": "album-001-hd-v1",
       "candidate": "automation/candidates/001-fed6d45040b29089df93a139ea9ab025537f4264c4de2508b0f4fb7cb16cf985.json",
       "indexCommit": "095e01a86aa20ab20b849c3a3ff64443fb9a2fe1"
+    },
+    "353-c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55": {
+      "id": "353-c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55",
+      "album": "353",
+      "label": "public",
+      "size": 319032834,
+      "sha256": "c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55",
+      "staging": {
+        "releaseId": 462861572,
+        "assetId": 810845315,
+        "size": 319032834,
+        "sha256": "c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55",
+        "draft": true,
+        "tag": "source-353-c7743f3d151a2f346a568363102f3df30a174779c38a8c2b4e29e3fad6bebb55-retry-1"
+      },
+      "status": "queued",
+      "attempts": 0,
+      "retryAfter": 0,
+      "failure": null
     }
   },
   "deployments": {

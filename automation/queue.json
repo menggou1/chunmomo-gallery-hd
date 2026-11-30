@@ -118,12 +118,13 @@
         "draft": true,
         "tag": "source-007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1796044528.9665587,
-      "owner": "46407573834"
+      "retryAfter": 1796037477.0324411,
+      "failure": "过滤器只支持静态图片。",
+      "leaseUntil": 0,
+      "owner": "46407573834",
+      "updated": 1796037357.494883
     }
   },
   "deployments": {

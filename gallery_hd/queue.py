@@ -1,5 +1,6 @@
 """Durable local outbox and remote CAS queue. No source files are deleted here."""
 import copy
+from datetime import datetime
 import hashlib
 import json
 import re
@@ -348,7 +349,7 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
                 if error.code != 404:
                     raise
                 github.put_file(candidate_name, candidate, BRANCH)
-            cloud.patch(job_id, status="pending_index", candidate=candidate_name, leaseUntil=0, failure=None)
+            cloud.patch(job_id, status="pending_index", candidate=candidate_name, leaseUntil=0, failure=None, publicAcceptance="pending_index")
         except (GalleryError, OSError, ValueError, KeyError) as error:
             cloud.patch(job_id, status="failed", failure=safe_failure(error), leaseUntil=0,
                         retryAfter=time.time() + max(getattr(error, "delay", 0), min(3600, 60 * 2 ** min(job["attempts"], 6))))
@@ -391,7 +392,7 @@ def finalize(github, budget):
                     raise
             def finish(state):
                 for job in pending:
-                    state["jobs"][job["id"]].update(status="done", indexCommit=commit)
+                    state["jobs"][job["id"]].update(status="done", indexCommit=commit, publicAcceptance="accepted")
                 state["deployments"].setdefault(commit, {"status": "pending"})
             cloud.change(finish)
             break
@@ -400,10 +401,11 @@ def finalize(github, budget):
         if deployment["status"] != "pending":
             continue
         target = github.request("git/ref/heads/main")["object"]["sha"]
+        dispatched_at = time.time()
         github.dispatch("verify.yml")
         github.dispatch("pages.yml")
         def dispatched(state):
-            state["deployments"][commit].update(status="dispatched", targetSHA=target, at=time.time())
+            state["deployments"][commit].update(status="dispatched", targetSHA=target, at=time.time(), runNotBefore=dispatched_at)
         cloud.change(dispatched)
     return refresh_deployments(github)
 
@@ -412,12 +414,19 @@ def refresh_deployments(github):
     cloud = CloudQueue(github)
     state = cloud.read()[0]
     changes = {}
+    stale_jobs = [job_id for job_id, job in state["jobs"].items()
+                  if job.get("status") == "done" and job.get("publicAcceptance") != "accepted"]
+    runs_by_target = {}
     for commit, deployment in state["deployments"].items():
         if deployment["status"] != "dispatched":
             continue
         target = deployment["targetSHA"]
-        runs = github.request(f"actions/workflows/pages.yml/runs?head_sha={target}&per_page=100")["workflow_runs"]
-        runs = [r for r in runs if r["head_sha"] == target and r["head_branch"] == "main"]
+        if target not in runs_by_target:
+            runs_by_target[target] = github.request(f"actions/workflows/pages.yml/runs?head_sha={target}&per_page=100")["workflow_runs"]
+        runs = runs_by_target[target]
+        runs = [r for r in runs if r["head_sha"] == target and r["head_branch"] == "main"
+                and (not deployment.get("runNotBefore") or
+                     datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).timestamp() >= deployment["runNotBefore"] - 1)]
         if not runs:
             continue
         latest = max(runs, key=lambda r: r["id"])
@@ -425,11 +434,15 @@ def refresh_deployments(github):
             success = latest["conclusion"] == "success"
             changes[commit] = {"status": "deployed" if success else "failed", "run": latest["id"],
                                "conclusion": latest["conclusion"], "url": latest["html_url"],
-                               "retryAfter": time.time() + 60}
-    if changes:
+                               "retryAfter": time.time() + 60, "targetSHA": target}
+    if changes or stale_jobs:
         def update(value):
+            for job_id in stale_jobs:
+                if value["jobs"].get(job_id, {}).get("status") == "done":
+                    value["jobs"][job_id]["publicAcceptance"] = "accepted"
             for commit, fields in changes.items():
-                if value["deployments"][commit]["status"] == "dispatched":
+                if (value["deployments"][commit]["status"] == "dispatched" and
+                        value["deployments"][commit].get("targetSHA") == fields["targetSHA"]):
                     value["deployments"][commit].update(fields)
         return cloud.change(update)
     return state
@@ -450,23 +463,32 @@ def finalize_recorded(github, budget):
     return result
 
 
-def retry(queue, github=None):
+def retry(queue, github=None, *, summary=False):
+    retried = []
     with process_lock(queue.path.with_suffix(".worker")):
         for job in queue.list():
             if job["status"] == "failed" and job.get("retryAfter", 0) <= time.time():
                 job.update(status="registered", failure=None)
                 queue.put(job)
+                retried.append({"id": job["id"], "album": job["album"], "status": job["status"]})
     if github:
+        cloud_retried = []
         def update(value):
+            cloud_retried.clear()
             for job in value["jobs"].values():
                 if job["status"] == "failed" and job.get("retryAfter", 0) <= time.time():
                     job.update(status="queued", failure=None, leaseUntil=0)
+                    cloud_retried.append({"id": job["id"], "album": job["album"], "status": job["status"]})
             for deployment in value["deployments"].values():
                 if deployment["status"] == "failed" and deployment.get("retryAfter", 0) <= time.time():
                     deployment["status"] = "pending"
         CloudQueue(github).change(update)
+        retried.extend(cloud_retried)
         dispatch_queue(queue, github)
-    return {"tasks": queue.list()}
+    result = {"tasks": queue.list()}
+    if summary:
+        result["retried"] = list({job["id"]: job for job in retried}.values())
+    return result
 
 
 def cleanup_check(queue, github, job_id, recovery=None):

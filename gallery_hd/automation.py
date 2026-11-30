@@ -64,9 +64,10 @@ def run_queue(args, work, budget):
                 for job in queue.list():
                     if job["id"] in remote["jobs"]:
                         cloud = remote["jobs"][job["id"]]
-                        job["cloud"] = cloud
-                        job["status"] = cloud["status"]
-                        queue.put(job)
+                        if job.get("cloud") != cloud or job.get("status") != cloud["status"]:
+                            job["cloud"] = cloud
+                            job["status"] = cloud["status"]
+                            queue.put(job)
         except GalleryError:
             pass  # The active local writer owns its progress; remote reads remain available.
         repository = {"mainSHA": github.request("git/ref/heads/main")["object"]["sha"]}
@@ -76,19 +77,30 @@ def run_queue(args, work, budget):
         remote["repositoryState"] = repository
         return remote
     if op == "retry":
-        return retry(queue, github)
+        return retry(queue, github, summary=args.summary)
     if op == "cloud":
+        before = CloudQueue(github).read()[0] if args.summary else None
         result = cloud_process(github, work, budget, os.environ.get("GITHUB_RUN_ID", "local-private-review"),
                                private_only=args.private_only, selected=args.job)
         if not args.private_only:
             result = finalize_recorded(github, budget)
         jobs = result["jobs"]
+        if args.summary:
+            changed = [j for key, j in jobs.items() if before["jobs"].get(key) != j]
+            print(f"本次任务变化：{len(changed)} 项", flush=True)
+            for job in changed:
+                print(f"相册 {job.get('album')}：{job.get('status')} {job.get('failure') or ''}", flush=True)
+            for job in jobs.values():
+                if job.get("status") == "failed" and job not in changed and (not args.job or job["id"] == args.job):
+                    print(f"失败相册 {job.get('album')}：{job.get('failure')}", flush=True)
         if args.job and jobs[args.job]["status"] not in ("completed_private", "done"):
             raise GalleryError("真实验收任务未完成；失败及租约状态已保存在云端队列。")
         if any(j["status"] == "failed" for j in jobs.values() if not args.job or j["id"] == args.job):
             raise GalleryError("队列包含失败任务，请查看持久化失败原因。")
         if not args.private_only and any(d["status"] == "failed" for d in result["deployments"].values()):
             raise GalleryError("存在失败部署；运行编号及实际结论已登记，05可在等待期后重试。")
+        if args.summary:
+            return {"processed": len(changed)}
         return result
     if op == "finalize":
         return finalize_recorded(github, budget)

@@ -93,6 +93,7 @@ def parser():
     task.add_argument("--database", type=Path)
     task.add_argument("--password-file", type=Path)
     task.add_argument("--private-only", action="store_true")
+    task.add_argument("--summary", action="store_true", help="仅输出本次云端处理摘要")
     task.add_argument("--job")
     task.add_argument("--recovery", type=Path)
     task.add_argument("--confirm")

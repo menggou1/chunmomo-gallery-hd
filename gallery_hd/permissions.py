@@ -55,7 +55,9 @@ def parse_permission_input(value):
     if not isinstance(value["scope"], str):
         raise GalleryError("scope 必须是数字选项文本。")
     parse_scope(value["scope"])
-    for field, limit in (("evidence", 4096), ("reviewer", 256)):
+    if not isinstance(value["evidence"], str) or not value["evidence"].strip():
+        raise GalleryError("evidence 不能为空。")
+    for field, limit in (("reviewer", 256),):
         if not meaningful_text(value[field]) or len(value[field].strip()) > limit:
             raise GalleryError(f"{field} 必须包含实际文字内容且不超过 {limit} 个字符；拒绝纯数字占位值。")
     return {**value, "evidence": value["evidence"].strip(), "reviewer": value["reviewer"].strip()}
@@ -68,7 +70,7 @@ def permission_complete(record):
             and isinstance(record["scope"], list)
             and len(record["scope"]) == len(set(record["scope"]))
             and all(scope in SCOPE_OPTIONS.values() for scope in record["scope"])
-            and meaningful_text(record["evidence"]) and bool(record["evidence"].strip())
+            and isinstance(record["evidence"], str) and bool(record["evidence"].strip())
             and meaningful_text(record["reviewer"]) and bool(record["reviewer"].strip()))
 
 

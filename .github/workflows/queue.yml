@@ -34,4 +34,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
-        run: python -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue cloud
+        run: python -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue cloud --summary

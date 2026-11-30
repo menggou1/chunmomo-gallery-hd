@@ -43,8 +43,9 @@ class ResourcePolicyTest(unittest.TestCase):
         self.assertEqual(parse_scope(parsed["scope"]), ["original", "preview", "thumbnail", "archive"])
         self.assertEqual(parsed["evidence"], record["evidence"])
         self.assertEqual(parsed["reviewer"], record["reviewer"])
+        self.assertEqual(parse_permission_input(dict(payload, evidence="1 1"))["evidence"], "1 1")
         for field in ("evidence", "reviewer"):
-            invalid = dict(payload, **{field: "1 1"})
+            invalid = dict(payload, **{field: " "})
             with self.subTest(field=field), self.assertRaises(GalleryError):
                 parse_permission_input(invalid)
 

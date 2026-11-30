@@ -1,12 +1,35 @@
 # 人工操作手册
 
+## 队列概览、诊断与规模
+
+菜单 **03** 显示总数、各状态数量及按本地登记顺序最近 10 项。输入 `S` 和状态代码（例如 `done` 或 `failed`）筛选，`A` 输入相册编号，`P` 查看全部；结果按登记顺序倒序，每页 20 条，`N`/`B` 翻页或输入页码，回车返回。无匹配时显示 0 条。菜单 **07** 显示当前 main、最新 CI、最新 Pages 和未完成部署；菜单 **04** 可通过任务 ID 暂停或恢复。菜单 **10** 的 1/2 分别输出完整本地或云端 JSON，含历史和回执，请妥善保管输出。
+
+```powershell
+.\manage.ps1 -Action Status
+$py = '.\.gallery\venv\Scripts\python.exe'
+& $py -m gallery_hd queue status
+& $py -m gallery_hd queue cloud-status
+# 需要重试时才运行：会重排失败任务并触发云端队列
+& $py -m gallery_hd queue retry --summary
+```
+
+`Status` 预期显示统计和最近任务并退出；status 和 cloud-status CLI 命令仍输出完整 JSON，适合原有自动化。retry 的 `--summary` 额外返回本次重试的本地及云端任务；不加该参数保留原接口。若重试失败，按错误和等待期处理后再次运行，原任务及回执保留。菜单 03 的云端同步失败时显示本地进度，检查网络、GitHub 登录和权限后重试；诊断命令失败时保留原有队列及回执。Actions 队列工作流使用 `queue cloud --summary`，仅显示本次变化和失败详情；原有不带该选项的命令保持完整 JSON。需要在 PowerShell 手动使用时：
+
+```powershell
+& $py -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue cloud --summary
+```
+
+该命令会实际处理并可能发布已获准的待处理任务，成功预期显示任务变化数量；失败先查看原因、保留原包和队列，按限流等待期恢复后使用菜单 05 重试，不要删除历史。`publicAcceptance=accepted` 表示索引已提交，不表示 Pages 部署已成功；部署结果以菜单 07 的实际工作流为准。
+
+2026-11-30 实测云端队列 3 项、4583 字节，本机 SQLite 32768 字节；仅按当前平均值粗估 500 项云端 JSON 约 0.76 MB，回执、失败记录和部署次数会改变此值，并非容量保证。每次云端变更整份读取及 CAS 写回，正常至少一次分支查询、一次队列读取、一次写入，冲突最多重试四次；较大文件可能增加 blob 请求。状态查询还请求 main、CI、Pages，并按不同待完成部署目标查询 Pages；同目标复用一次查询。本地同步逐条检查，仅变化时写入，上传进度约每秒写入。请求量与状态变更次数、附件上传和部署次数相关，不能仅由册数确定；建议观察实际队列大小、GitHub 限流和运行耗时，达到瓶颈再决定存储调整。未创建数百册数据进行压力测试。
+
 ## 日常操作（当前入口）
 
 1. 下载保持原文件名的源压缩包，例如 `001.gz`。不要改标识、编号或重打包。
 2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在现有文件选择器中选择文件；多册选 **02 批量上传**。程序展示文件名、完整路径和文件名编号参考，随后要求手动输入实际相册编号。输入 `35` 会规范为 `035`；参考编号不同时，必须先核实真实资源身份并明确确认。不得通过改编号规避编号否决、保留区或隔离区限制。
 3. 程序按确认编号读取来源登记及独立许可记录。记录完整时跳过许可询问；缺失或不完整时，依次以 `0`/`1` 输入四个布尔字段、以数字输入 `scope`、手动填写真实 `evidence` 和 `reviewer`，最后检查汇总并选择 `1` 保存、`0` 取消或 `2` 重新编辑。保存先做 Schema 和编号/来源检查，再以远端文件 SHA 同步；只有同步成功且 `stage` 权限通过，才加入原上传队列。无效输入只重问当前项。
 4. 程序检查大小及磁盘、计算 SHA-256、上传非公开草稿、核验并登记队列。
-5. 从 **03 查看全部任务进度** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
+5. 从 **03 队列概览与查询** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
 6. 从 **08 磁盘空间及安全清理** 选列表序号，程序实际下载保留的远端原包并核验其可恢复性，再明确确认仅删除那个下载副本。保留的远端原包是独立恢复来源，无须另复制本地备份；核验失败就保留下载文件。不要删除原始资料目录或历史附件。继续下载下一册。
 
 ```powershell
@@ -34,7 +57,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 
 `docs/RESOURCES.md` 的001–487 public登记保持原样。`catalog/permissions.json` 是独立记录：`evidence` 记可核实依据，`reviewer` 记核实人，`processingAllowed`/`privateUploadAllowed` 分别控制本地处理及非公开暂存。public/authorized 的 `redistributionVerified` 只能在核实相应公开再分发许可后设为 true；`scope` 明确 `original`、`preview`、`thumbnail`，公开原包还需 `archive`；authorized/synthetic 需 `maintainerApproved=true`，synthetic 仍不得用作本项目测试数据。不得填写虚构许可或因改标识扩大范围。任何编号 denied=true 均否决；501–900保留，901以上禁止修改/公开。
 
-菜单交互只在许可记录缺失或不完整时出现；完整记录不会重复询问。布尔字段按 `processingAllowed`、`privateUploadAllowed`、`redistributionVerified`、`maintainerApproved` 顺序输入 `0`（否）或 `1`（是）。`scope` 输入 `0`（无公开范围）、`1`（original）、`2`（preview）、`3`（thumbnail）、`4`（archive），可输入 `123` 或 `1 2 3`，会去重；`0` 不可和其他选项混用。`evidence` 和 `reviewer` 均须人工填写，程序不会代写许可理由；纯数字占位内容会在当前字段重新询问。确认时输入 `1` 保存、`0` 取消当前文件、`2` 重新编辑。批量任务取消单个文件后会继续下一项。
+菜单交互只在许可记录缺失或不完整时出现；完整记录不会重复询问。布尔字段按 `processingAllowed`、`privateUploadAllowed`、`redistributionVerified`、`maintainerApproved` 顺序输入 `0`（否）或 `1`（是）。`scope` 输入 `0`（无公开范围）、`1`（original）、`2`（preview）、`3`（thumbnail）、`4`（archive），可输入 `123` 或 `1 2 3`，会去重；`0` 不可和其他选项混用。`evidence` 和 `reviewer` 均须人工填写，程序不会代写许可理由；`evidence` 只要求非空，`reviewer` 须包含文字。确认时输入 `1` 保存、`0` 取消当前文件、`2` 重新编辑。批量任务取消单个文件后会继续下一项。
 
 ### 已实现：交互许可状态及保存 CLI
 

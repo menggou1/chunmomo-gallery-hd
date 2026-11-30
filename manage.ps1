@@ -20,7 +20,30 @@ function Initialize-Environment {
     if ($LASTEXITCODE -ne 0) { throw '依赖不完整，请重试安装。' }
 }
 function Invoke-Gallery([string[]] $Arguments) {
-    & $VenvPython -m gallery_hd @Arguments
+    $before = $null
+    if ($Arguments -contains 'upload' -or $Arguments -contains 'retry') {
+        $before = @{}
+        $snapshot = (& $VenvPython -m gallery_hd queue status | ConvertFrom-Json)
+        foreach ($task in $snapshot.tasks) { $before[$task.id] = ($task | ConvertTo-Json -Depth 30 -Compress) }
+    }
+    & $VenvPython -m gallery_hd @Arguments | ForEach-Object {
+        $line = $_
+        try { $result = $line | ConvertFrom-Json -ErrorAction Stop } catch { Write-Host $line; return }
+        if ($result.PSObject.Properties.Name -contains 'retried') {
+            Write-Host ("本次重试 {0} 个任务。" -f @($result.retried).Count)
+            Show-TaskTable @($result.retried)
+        } elseif ($result.tasks -and $null -ne $before) {
+            $changed = @($result.tasks | Where-Object { $before[$_.id] -ne ($_ | ConvertTo-Json -Depth 30 -Compress) })
+            Write-Host ("本次涉及 {0} 个本地任务。" -f $changed.Count)
+            Show-TaskTable $changed
+        } elseif ($result.PSObject.Properties.Name -contains 'tasks') { Write-Host '本次无任务变化。' }
+        elseif ($result.PSObject.Properties.Name -contains 'failure') { Write-Host ("失败：{0}" -f $result.failure) }
+        else {
+            foreach ($prop in $result.PSObject.Properties) {
+                if ($prop.Value -isnot [array] -and $prop.Value -isnot [System.Management.Automation.PSCustomObject]) { Write-Host ("{0}：{1}" -f $prop.Name, $prop.Value) }
+            }
+        }
+    }
     if ($LASTEXITCODE -ne 0) { throw '操作未完成，任务及原始文件均保留，请按提示恢复。' }
 }
 function Invoke-GalleryJson([string[]] $Arguments, [string] $InputText) {
@@ -78,11 +101,11 @@ function Read-PermissionScope {
         return ($selected -join '')
     }
 }
-function Read-PermissionText([string] $Prompt) {
+function Read-PermissionText([string] $Prompt, [bool] $Evidence = $false) {
     while ($true) {
         $value = Read-Host $Prompt
-        if (-not [string]::IsNullOrWhiteSpace($value) -and $value -match '\p{L}') { return $value.Trim() }
-        Write-Host '请手动填写真实文字内容；不能为空或只填数字占位符。' -ForegroundColor Yellow
+        if (-not [string]::IsNullOrWhiteSpace($value) -and ($Evidence -or $value -match '\p{L}')) { return $value.Trim() }
+        Write-Host '请输入非空内容；核实人须包含文字。' -ForegroundColor Yellow
     }
 }
 function Save-Permission([string] $Album, [string] $Reference, [hashtable] $Values) {
@@ -129,7 +152,7 @@ function Ensure-Permission([string] $Album, [string] $Reference) {
             $values.redistributionVerified = Read-PermissionBoolean 'redistributionVerified：已核实公开再分发许可？0 否 / 1 是'
             $values.maintainerApproved = Read-PermissionBoolean 'maintainerApproved：已获维护者批准？0 否 / 1 是'
             $values.scope = Read-PermissionScope
-            $values.evidence = Read-PermissionText 'evidence：手动填写实际许可依据'
+            $values.evidence = Read-PermissionText 'evidence：手动填写实际许可依据' $true
             $values.reviewer = Read-PermissionText 'reviewer：手动填写核实人员'
             Write-Host ''
             Write-Host ("相册：{0}  来源标识：{1}" -f $Album, $status.label)
@@ -216,46 +239,78 @@ function Upload-Archives([bool] $Multiple) {
         Write-Host 'queued 且存在 remoteVerifiedAt 表示源包核验及队列登记成功。失败项请保留原件。'
     }
 }
-function Show-Queue {
+$TaskStates = @{
+    registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='等待云端'
+    processing='正在处理'; prepared='本地核验通过'; failed='失败'; blocked='权限阻断'
+    completed_private='非公开处理完成'; pending_index='等待索引'; done='索引已提交'
+    oversize='超大包'; multipart='原始分卷'; paused='已暂停'
+}
+function Show-TaskTable($Tasks) {
+    @($Tasks) | Select-Object @{n='编号';e={$_.album}}, @{n='状态';e={if($TaskStates.ContainsKey($_.status)){$TaskStates[$_.status]}else{$_.status}}},
+        @{n='照片';e={$_.photos}}, @{n='失败原因';e={$_.failure}} | Format-Table -Wrap | Out-Host
+}
+function Show-Queue([bool] $Browse = $true) {
     & $VenvPython -m gallery_hd queue cloud-status *> $null
     if ($LASTEXITCODE -ne 0) { Write-Host '云端暂不可用，以下显示本地保留进度。' }
-    $raw = & $VenvPython -m gallery_hd queue status
-    if ($LASTEXITCODE -ne 0) { throw '无法读取本地队列。' }
-    $queue = $raw | ConvertFrom-Json
-    $states = @{
-        registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='等待云端'
-        processing='正在处理'; prepared='本地核验通过'; failed='失败，可重试'; blocked='权限阻断'
-        completed_private='非公开处理完成'; pending_index='等待索引合并'; done='索引已提交'
-        oversize='超大包待本地处理'; multipart='原始分卷待本地处理'; paused='已暂停'
+    $queue = Invoke-GalleryJson @('queue', 'status')
+    $tasks = @($queue.tasks)
+    Write-Host ("任务总数：{0}" -f $tasks.Count)
+    foreach ($group in ($tasks | Group-Object status | Sort-Object Name)) {
+        $name = if ($TaskStates.ContainsKey($group.Name)) { $TaskStates[$group.Name] } else { $group.Name }
+        Write-Host ("{0} ({1})：{2}" -f $name, $group.Name, $group.Count)
     }
-    $queue.tasks | Select-Object @{n='相册';e={$_.album}},@{n='来源';e={$_.label}},
-        @{n='状态';e={if($states.ContainsKey($_.status)){$states[$_.status]}else{$_.status}}},
-        @{n='上传';e={if($_.progress){'{0:N1}%' -f (100*$_.progress.bytes/$_.progress.total)}}},
-        @{n='照片';e={$_.photos}},@{n='失败原因';e={$_.failure}} | Format-Table -Wrap
-    if ($queue.rejected) { $queue.rejected | Select-Object @{n='未登记文件';e={$_.source}},@{n='拒绝原因';e={$_.reason}} | Format-Table -Wrap }
-    if ($queue.metadata.dispatch.status -eq 'failed') { Write-Host ('最近云端触发未完成，原包与队列保留：' + $queue.metadata.dispatch.reason) }
+    Write-Host '最近 10 个任务（按登记顺序）：'
+    Show-TaskTable @($tasks | Select-Object -Last 10)
+    if ($queue.metadata.dispatch.status -eq 'failed') { Write-Host ('最近云端触发失败：' + $queue.metadata.dispatch.reason) }
+    if (-not $Browse) { return }
+    while ($true) {
+        $choice = (Read-Host '筛选：状态 S / 编号 A / 全部分页 P / 返回回车').Trim().ToUpperInvariant()
+        if (-not $choice) { return }
+        $filtered = @($tasks)
+        if ($choice -eq 'S') { $status = (Read-Host '输入状态代码（如 failed）').Trim(); $filtered = @($tasks | Where-Object { $_.status -eq $status }) }
+        elseif ($choice -eq 'A') { $album = ConvertTo-AlbumId ((Read-Host '输入相册编号').Trim()); $filtered = @($tasks | Where-Object { $_.album -eq $album }) }
+        elseif ($choice -ne 'P') { Write-Host '请输入 S、A、P 或回车。'; continue }
+        [array]::Reverse($filtered)
+        $pages = [Math]::Max(1, [Math]::Ceiling($filtered.Count / 20))
+        $page = 1
+        while ($true) {
+            Write-Host ("共 {0} 条，第 {1}/{2} 页，每页 20 条。" -f $filtered.Count, $page, $pages)
+            Show-TaskTable @($filtered | Select-Object -Skip (($page - 1) * 20) -First 20)
+            $nav = (Read-Host 'N 下一页 / B 上一页 / 页码 / 回车返回').Trim().ToUpperInvariant()
+            if (-not $nav) { break }
+            if ($nav -eq 'N' -and $page -lt $pages) { $page++ }
+            elseif ($nav -eq 'B' -and $page -gt 1) { $page-- }
+            else { $number = 0; if ([int]::TryParse($nav, [ref]$number) -and $number -ge 1 -and $number -le $pages) { $page = $number } }
+        }
+    }
 }
-function Show-Cloud {
-    $raw = & $VenvPython -m gallery_hd queue cloud-status
-    if ($LASTEXITCODE -ne 0) { throw '云端队列不可用；本地任务仍保留。' }
-    $state = $raw | ConvertFrom-Json
-    $state.jobs.PSObject.Properties.Value | Select-Object album,label,status,attempts,failure | Format-Table -Wrap
-    $state.deployments | ConvertTo-Json -Depth 8
-    $state.repositoryState | ConvertTo-Json -Depth 8
-    $choice = (Read-Host '云端任务操作：P 暂停 / R 恢复 / 回车返回').Trim().ToUpperInvariant()
-    if ($choice -in @('P','R')) {
-        $jobs = @($state.jobs.PSObject.Properties.Value)
-        for ($i = 0; $i -lt $jobs.Count; $i++) { Write-Host ("{0}. 相册 {1}：{2}" -f ($i+1), $jobs[$i].album, $jobs[$i].status) }
-        $number = 0
-        if (-not [int]::TryParse((Read-Host '选择列表序号'), [ref]$number) -or $number -lt 1 -or $number -gt $jobs.Count) { return }
-        $operation = 'pause'
-        if ($choice -eq 'R') { $operation = 'resume' }
-        Invoke-Gallery @('queue', $operation, '--job', $jobs[$number-1].id)
+function Show-Cloud([bool] $Manage = $true) {
+    $state = Invoke-GalleryJson @('queue', 'cloud-status')
+    $repo = $state.repositoryState
+    Write-Host ("当前 main：{0}" -f $repo.mainSHA)
+    foreach ($item in @(@('最新 CI', $repo.latestCI), @('最新 Pages', $repo.latestPages))) {
+        if ($item[1]) { Write-Host ("{0}：{1} / {2}，提交 {3}，{4}" -f $item[0], $item[1].status, $item[1].conclusion, $item[1].head_sha, $item[1].html_url) }
+        else { Write-Host ("{0}：无记录" -f $item[0]) }
     }
+    $pending = @($state.deployments.PSObject.Properties | Where-Object { $_.Value.status -ne 'deployed' })
+    Write-Host ("未完成部署：{0}" -f $pending.Count)
+    $pending | Select-Object @{n='提交';e={$_.Name}}, @{n='状态';e={$_.Value.status}}, @{n='结论';e={$_.Value.conclusion}} | Format-Table | Out-Host
+    if (-not $Manage) { return }
+    $choice = (Read-Host '云端任务：P 暂停 / R 恢复 / 回车返回').Trim().ToUpperInvariant()
+    if ($choice -in @('P','R')) {
+        $job = (Read-Host '输入完整任务 ID（可通过高级诊断查询）').Trim()
+        if ($job) { $operation = if ($choice -eq 'P') { 'pause' } else { 'resume' }; Invoke-Gallery @('queue', $operation, '--job', $job) }
+    }
+}
+function Show-Diagnostics {
+    $choice = (Read-Host '完整 JSON：1 本地队列 / 2 云端与部署 / 回车返回').Trim()
+    if ($choice -eq '1') { & $VenvPython -m gallery_hd queue status }
+    elseif ($choice -eq '2') { & $VenvPython -m gallery_hd queue cloud-status }
+    if ($choice -in @('1','2') -and $LASTEXITCODE -ne 0) { throw '诊断读取失败。' }
 }
 function Show-Cleanup {
     Invoke-Gallery @('queue', 'disk')
-    Show-Queue
+    Show-Queue $false
     Write-Host '先实际下载保留的远端原包，核验独立恢复来源；未明确确认不会删除源文件。'
     $raw = & $VenvPython -m gallery_hd queue status
     if ($LASTEXITCODE -ne 0) { throw '队列读取失败。' }
@@ -280,20 +335,21 @@ try {
         Invoke-Gallery @('permission-audit')
         return
     }
-    if ($Action -eq 'Status') { Show-Queue; return }
+    if ($Action -eq 'Status') { Show-Queue $false; return }
     do {
         Write-Host @'
 
 Chunmomo Gallery HD
 01 上传源压缩包
 02 批量上传
-03 查看全部任务进度
+03 队列概览与查询
 04 云端队列管理
 05 重试失败任务
 06 超大压缩包处理
 07 索引与部署状态
 08 磁盘空间及安全清理
 09 操作手册
+10 高级诊断 JSON
 00 退出
 '@
         $selection = (Read-Host '选择').Trim()
@@ -304,7 +360,7 @@ Chunmomo Gallery HD
                 { $_ -in '03','3' } { Show-Queue }
                 { $_ -in '04','4' } { Show-Cloud }
                 { $_ -in '05','5' } {
-                    Invoke-Gallery @('queue', 'retry')
+                    Invoke-Gallery @('queue', 'retry', '--summary')
                     Invoke-Gallery @('--max-seconds', '3600', 'queue', 'upload')
                 }
                 { $_ -in '06','6' } {
@@ -313,11 +369,12 @@ Chunmomo Gallery HD
                     $password = (Read-Host '本地处理请输入密码文件完整路径，回车返回').Trim('"')
                     if ($password) { Invoke-Gallery @('--max-write-gib','16','--max-seconds','3600','queue','local','--password-file',$password) }
                 }
-                { $_ -in '07','7' } { Invoke-Gallery @('permission-audit'); Show-Cloud }
+                { $_ -in '07','7' } { Show-Cloud $false }
                 { $_ -in '08','8' } { Show-Cleanup }
+                '10' { Show-Diagnostics }
                 { $_ -in '09','9' } { Invoke-Item -LiteralPath (Join-Path $GalleryRoot 'docs/OPERATIONS.md') }
                 { $_ -in '00','0' } {}
-                default { Write-Host '请选择 01–09 或 00。' }
+                default { Write-Host '请选择 01–10 或 00。' }
             }
         } catch { Write-Host $_.Exception.Message -ForegroundColor Yellow }
     } while ($selection -notin @('00','0'))

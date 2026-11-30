@@ -65,5 +65,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
         run: >-
-          python -m gallery_hd --max-write-gib 16 --max-seconds 3300 queue cloud --private-only
+          python -m gallery_hd --max-write-gib 16 --max-seconds 3300 queue cloud --private-only --summary
           --job 001-fed6d45040b29089df93a139ea9ab025537f4264c4de2508b0f4fb7cb16cf985

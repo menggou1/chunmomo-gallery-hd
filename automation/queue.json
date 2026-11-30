@@ -125,6 +125,25 @@
       "leaseUntil": 0,
       "owner": "46407573834",
       "updated": 1796037357.494883
+    },
+    "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73": {
+      "id": "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73",
+      "album": "004",
+      "label": "public",
+      "size": 623380242,
+      "sha256": "73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73",
+      "staging": {
+        "releaseId": 463262742,
+        "assetId": 812359746,
+        "size": 623380242,
+        "sha256": "73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73",
+        "draft": true,
+        "tag": "source-004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73-retry-1"
+      },
+      "status": "queued",
+      "attempts": 0,
+      "retryAfter": 0,
+      "failure": null
     }
   },
   "deployments": {

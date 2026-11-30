@@ -6,7 +6,12 @@
       "privateUploadAllowed": true,
       "redistributionVerified": true,
       "maintainerApproved": false,
-      "scope":  ["original", "preview", "thumbnail", "archive"],
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
       "evidence": "2026-11-30 按现有public标识和授权登记执行，不质疑其正确性。本轮登记本地及非公开处理验收，不改变资源既有许可范围。",
       "reviewer": "repository maintainer (task request)"
     },
@@ -15,9 +20,29 @@
       "privateUploadAllowed": true,
       "redistributionVerified": true,
       "maintainerApproved": true,
-      "scope": ["original", "preview", "thumbnail", "archive"],
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
       "evidence": "2026-11-30 按现有public标识和授权登记执行",
       "reviewer": "administrator"
+    },
+    "353": {
+      "label": "public",
+      "processingAllowed": true,
+      "privateUploadAllowed": true,
+      "redistributionVerified": true,
+      "maintainerApproved": true,
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
+      "evidence": "11-30批准",
+      "reviewer": "a"
     }
   }
 }

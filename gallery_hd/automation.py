@@ -38,7 +38,7 @@ def run_queue(args, work, budget):
         result = []
         for path in args.files:
             try:
-                result.append(queue.enqueue(path, budget))
+                result.append(queue.enqueue(path, budget, args.album, args.confirm_identity))
             except (GalleryError, OSError) as error:
                 reason = str(error) if isinstance(error, GalleryError) else type(error).__name__
                 queue.reject(path, reason)

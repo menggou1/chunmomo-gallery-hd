@@ -1,23 +1,25 @@
 # 人工操作手册
 
-## 日常只做四步（当前入口）
+## 日常操作（当前入口）
 
 1. 下载保持原文件名的源压缩包，例如 `001.gz`。不要改标识、编号或重打包。
-2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在文件选择器中选择文件；多册选 **02 批量上传**。程序自动识别编号、读登记与许可、检查大小及磁盘、算 SHA-256、上传非公开草稿、核验并登记队列。
-3. 从 **03 查看全部任务进度** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
-4. 从 **08 磁盘空间及安全清理** 选列表序号，程序实际下载保留的远端原包并核验其可恢复性，再明确确认仅删除那个下载副本。保留的远端原包是独立恢复来源，无须另复制本地备份；核验失败就保留下载文件。不要删除原始资料目录或历史附件。继续下载下一册。
+2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在现有文件选择器中选择文件；多册选 **02 批量上传**。程序展示文件名、完整路径和文件名编号参考，随后要求手动输入实际相册编号。输入 `35` 会规范为 `035`；参考编号不同时，必须先核实真实资源身份并明确确认。不得通过改编号规避编号否决、保留区或隔离区限制。
+3. 程序按确认编号读取来源登记及独立许可记录。记录完整时跳过许可询问；缺失或不完整时，依次以 `0`/`1` 输入四个布尔字段、以数字输入 `scope`、手动填写真实 `evidence` 和 `reviewer`，最后检查汇总并选择 `1` 保存、`0` 取消或 `2` 重新编辑。保存先做 Schema 和编号/来源检查，再以远端文件 SHA 同步；只有同步成功且 `stage` 权限通过，才加入原上传队列。无效输入只重问当前项。
+4. 程序检查大小及磁盘、计算 SHA-256、上传非公开草稿、核验并登记队列。
+5. 从 **03 查看全部任务进度** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
+6. 从 **08 磁盘空间及安全清理** 选列表序号，程序实际下载保留的远端原包并核验其可恢复性，再明确确认仅删除那个下载副本。保留的远端原包是独立恢复来源，无须另复制本地备份；核验失败就保留下载文件。不要删除原始资料目录或历史附件。继续下载下一册。
 
 ```powershell
 Set-Location 'D:\document\projects\chunmomo-gallery-hd'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ```
 
-常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；未启用公开运行范围的任务完成非公开处理。按维护者已有登记使用，来源标识与实际许可范围分别管理，不能靠点菜单改变范围。本轮001采用非公开验收模式；历史002仍有索引标识迁移冲突，后续公开部署会被阻止。新工作流现已进入main，正常重试入口实际触发成功；这不等同于公开发布或Pages验收。验收结果见 [专题记录](acceptance/automation.md)。
+常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；未启用公开运行范围的任务完成非公开处理。按维护者已有登记使用，来源标识与实际许可范围分别管理，不能靠点菜单改变范围。保存许可记录只同步维护者实际填写的依据，不代表程序独立核实权利人许可。本轮001采用非公开验收模式；历史002仍有索引标识迁移冲突，后续公开部署会被阻止。新工作流现已进入main，正常重试入口实际触发成功；这不等同于公开发布或Pages验收。验收结果见 [专题记录](acceptance/automation.md)。
 
 | 菜单 | 用途与恢复 |
 | --- | --- |
-| 01 上传源压缩包 | 选择一个原包；失败保留文件，网络恢复后选05 |
-| 02 批量上传 | 多选，逐个登记并串行上传；同编号同摘要复用任务 |
+| 01 上传源压缩包 | 逐文件确认实际编号；缺少许可记录时数字交互登记，失败保留输入及原包 |
+| 02 批量上传 | 多选，每个文件独立确认编号；取消当前文件后继续下一项，同编号同摘要复用任务 |
 | 03 查看全部任务进度 | 本地持久化状态；重开工具不丢任务 |
 | 04 云端队列管理 | 同步云端状态，选P/R及列表序号暂停/恢复未领取任务 |
 | 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
@@ -31,6 +33,46 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 需要 Python 3.11、GitHub CLI 已登录，首次启动会创建项目虚拟环境。云端代码须进入 main，`gallery-publish` 环境需要 `ARCHIVE_PASSWORD` Secret，密码只在本地文件或 Secret 中保存。环境审批如已配置仍由维护者完成，不绕过。队列分支和草稿由程序创建；仓库需允许 Actions 写 contents/actions，受保护 main 不允许写入时保留候选并报告失败，不绕过保护。
 
 `docs/RESOURCES.md` 的001–487 public登记保持原样。`catalog/permissions.json` 是独立记录：`evidence` 记可核实依据，`reviewer` 记核实人，`processingAllowed`/`privateUploadAllowed` 分别控制本地处理及非公开暂存。public/authorized 的 `redistributionVerified` 只能在核实相应公开再分发许可后设为 true；`scope` 明确 `original`、`preview`、`thumbnail`，公开原包还需 `archive`；authorized/synthetic 需 `maintainerApproved=true`，synthetic 仍不得用作本项目测试数据。不得填写虚构许可或因改标识扩大范围。任何编号 denied=true 均否决；501–900保留，901以上禁止修改/公开。
+
+菜单交互只在许可记录缺失或不完整时出现；完整记录不会重复询问。布尔字段按 `processingAllowed`、`privateUploadAllowed`、`redistributionVerified`、`maintainerApproved` 顺序输入 `0`（否）或 `1`（是）。`scope` 输入 `0`（无公开范围）、`1`（original）、`2`（preview）、`3`（thumbnail）、`4`（archive），可输入 `123` 或 `1 2 3`，会去重；`0` 不可和其他选项混用。`evidence` 和 `reviewer` 均须人工填写，程序不会代写许可理由；纯数字占位内容会在当前字段重新询问。确认时输入 `1` 保存、`0` 取消当前文件、`2` 重新编辑。批量任务取消单个文件后会继续下一项。
+
+### 已实现：交互许可状态及保存 CLI
+
+这些命令是菜单的诊断/恢复入口，不增加菜单。仅使用已核实、适用于所选相册的真实信息；不要复制下例中的布尔值或范围作为实际许可判断。许可 JSON 通过 UTF-8 标准输入传递，不将依据文本暴露在进程参数中。`permission-save` 需要 GitHub CLI 已登录且仓库允许写 `main`。
+
+```powershell
+Set-Location 'D:\document\projects\chunmomo-gallery-hd'
+$py = '.gallery/venv/Scripts/python.exe'
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+$album = Read-Host '实际相册编号'
+$referenceAlbum = Read-Host '文件名提取的参考编号'
+if ($album -ne $referenceAlbum) {
+    if ((Read-Host '已核实真实资源身份且非为规避编号权限？输入 1 确认') -ne '1') { throw '已取消，不保存许可记录。' }
+    $identityArgs = @('--confirm-identity')
+} else { $identityArgs = @() }
+& $py -m gallery_hd permission-get --album $album --reference-album $referenceAlbum
+# 仅在菜单报告记录缺失/不完整时使用下列保存命令；各值须由维护者依实际许可核实后填写。
+$processingAllowed = Read-Host 'processingAllowed：0 或 1'
+$privateUploadAllowed = Read-Host 'privateUploadAllowed：0 或 1'
+$redistributionVerified = Read-Host 'redistributionVerified：0 或 1'
+$maintainerApproved = Read-Host 'maintainerApproved：0 或 1'
+$scope = Read-Host 'scope：0、123 或 1 2 3 等数字输入'
+$evidence = Read-Host '实际许可依据'
+$reviewer = Read-Host '核实人员'
+$permissionInput = @{
+    processingAllowed = ($processingAllowed -eq '1')
+    privateUploadAllowed = ($privateUploadAllowed -eq '1')
+    redistributionVerified = ($redistributionVerified -eq '1')
+    maintainerApproved = ($maintainerApproved -eq '1')
+    scope = $scope
+    evidence = $evidence
+    reviewer = $reviewer
+} | ConvertTo-Json -Compress
+$permissionInput | & $py -m gallery_hd permission-save --album $album `
+  --reference-album $referenceAlbum --input-stdin @identityArgs
+```
+
+完整记录的预期状态输出形如 `{"album":"001","label":"public","complete":true}`；保存同步成功输出 `{"album":"...","label":"...","saved":true,"synced":true}`。若输入无效，命令会返回错误且不覆盖记录；菜单会重问当前字段。远端 SHA 冲突会重读最新记录并最多重试四次，保留其他相册配置；同一相册被并发修改、远端来源标识变化或本地/远端已有差异时会停止，不强行覆盖。网络恢复且远端该相册未被另行修改后，可使用保留的原输入重试菜单保存；若提示并发变更，先检查 `catalog/permissions.json` 和来源登记，确认真实许可后再重新录入。保存后但本地写入失败时，使用相同输入重试是安全的；远端已是相同记录时按幂等同步本地副本。
 
 不公开测试无需公开许可，但仍须有真实样本和相应处理授权；本轮仅登记维护者明确提供的001。其余册即使登记 public，没有独立依据也会拒绝。历史002的 third_party_leakage 索引既不被自动重标记，也不被删除；维护者必须依法审查历史记录，才能解除后续公开门禁。程序不把此次登记当成实际权利核实。
 

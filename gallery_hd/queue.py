@@ -12,7 +12,8 @@ from pathlib import Path
 from .archives import MAGIC, archive_parts, prefix, VOLUME
 from .catalog import INDEX, ROOT, empty_index, merge_album, validate_index
 from .github import GitHub, RemoteError
-from .permissions import audit, check_public, decide, registration
+from .permissions import (RECORDS, audit, canonical_album, check_public, decide, number_gate,
+                         registration, validate_records)
 from .processor import password_value, prepare, verify_prepared
 from .release import GitHubRelease, publish, verify_catalog
 from .storage import ASSET_LIMIT, CHUNK, GIB, Budget, GalleryError, file_digest, process_lock, read_json, regular_file, write_json
@@ -91,14 +92,20 @@ class LocalQueue:
         with self.connect() as db:
             return {name: json.loads(body) for name, body in db.execute("SELECT name,body FROM metadata")}
 
-    def enqueue(self, source, budget):
+    def enqueue(self, source, budget, album_id=None, confirm_identity=False):
         source = Path(source).absolute()
         if not regular_file(source):
             raise GalleryError("请选择真实、常规的原始压缩文件。")
-        match = re.match(r"^(\d{3,})(?=\D|$)", source.name)
+        match = re.search(r"([0-9]+)", source.name)
         if not match:
-            raise GalleryError("无法从原文件名识别编号；请保留原文件名并核查来源登记。")
-        album_id = match[1]
+            raise GalleryError("无法从原文件名提取编号；请保留原文件名并核查来源登记。")
+        filename_id = canonical_album(match[1])
+        records = validate_records(read_json(RECORDS))
+        number_gate(filename_id, records)
+        album_id = canonical_album(album_id) if album_id is not None else filename_id
+        if album_id != filename_id and not confirm_identity:
+            raise GalleryError("手动编号与文件名编号不同；须先在交互入口核实真实资源身份。")
+        number_gate(album_id, records)
         label = registration(album_id)
         permission = decide(album_id, label, "process")
         if prefix(source, 6) != MAGIC:

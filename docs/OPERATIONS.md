@@ -12,7 +12,7 @@ Set-Location 'D:\document\projects\chunmomo-gallery-hd'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ```
 
-常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；许可不足的任务只能完成非公开处理。公开许可必须先由维护者核实，不能靠点菜单补出许可。当前001仅有本地/非公开授权；历史002仍有标识冲突，后续公开部署会被阻止。验收结果见 [专题记录](acceptance/automation.md)。
+常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；未启用公开运行范围的任务完成非公开处理。按维护者已有登记使用，来源标识与实际许可范围分别管理，不能靠点菜单改变范围。本轮001采用非公开验收模式；历史002仍有索引标识迁移冲突，后续公开部署会被阻止。新工作流尚未进入main时，生产调度不生效，开发分支非公开实测结果不等同于上线。验收结果见 [专题记录](acceptance/automation.md)。
 
 | 菜单 | 用途与恢复 |
 | --- | --- |

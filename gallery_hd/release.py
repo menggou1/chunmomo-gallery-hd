@@ -231,6 +231,7 @@ def update_index(index_path, album):
         validate_index(index)
         index = merge_album(index, album)
         validate_index(index)
+        check_public(index)
         write_json(index_path, index)
     return index
 

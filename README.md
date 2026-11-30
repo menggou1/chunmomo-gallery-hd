@@ -53,7 +53,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 | 501–900 | 保留编号区，禁止自动分配及发布 |
 | 901 及以上 | 未授权隔离区，禁止修改及发布 |
 
-编号否决权优先于来源标识。来源登记从 docs/RESOURCES.md 读取，许可及操作范围独立记录于 catalog/permissions.json；现有 001–487 登记保持原样。001 当前仅获本地及非公开处理许可，公开再分发待核实。002 历史索引仍为 third_party_leakage，新门禁会阻止它进入后续公开合并和部署；程序不自动重标记或删除历史资源。详见 [AI 协作规范](AGENTS.md)。
+编号否决权优先于来源标识。来源登记从 docs/RESOURCES.md 读取，许可及操作范围独立记录于 catalog/permissions.json；现有 001–487 登记保持原样，按维护者记录使用。本轮001采用本地及非公开模式验收，公开路径的实际验收另行记录。002 历史索引仍为 third_party_leakage，新门禁会阻止它进入后续公开合并和部署；程序不自动重标记或删除历史资源。详见 [AI 协作规范](AGENTS.md)。
 
 ## 相册与附件命名
 

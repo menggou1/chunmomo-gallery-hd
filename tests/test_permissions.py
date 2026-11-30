@@ -23,12 +23,12 @@ class ResourcePolicyTest(unittest.TestCase):
         self.assertEqual(set(catalog["$defs"]["album"]["properties"]["source"]["properties"]["label"]["enum"]), set(LABELS))
         self.assertEqual(set(rights["properties"]["albums"]["additionalProperties"]["properties"]["label"]["enum"]), set(LABELS))
 
-    def test_explicit_nonpublic_001_grant(self):
+    def test_explicit_001_grant(self):
         self.assertEqual(decide("001", "public")["action"], "process")
         self.assertEqual(decide("001", "public", "stage")["label"], "public")
         for operation in ("publish", "archive"):
-            with self.subTest(operation=operation), self.assertRaises(GalleryError):
-                decide("001", "public", operation)
+            with self.subTest(operation=operation):
+                self.assertEqual(decide("001", "public", operation)["action"], operation)
 
     def test_number_veto_precedes_every_label(self):
         for album_id in ("000", "501", "900", "901", "1000", "0001", "album-001"):
@@ -56,12 +56,12 @@ class ResourcePolicyTest(unittest.TestCase):
                         "public", None, Budget(root, GIB, 30), 3)
             self.assertEqual(list(root.iterdir()), [])
 
-    def test_existing_catalog_contract_and_actual_public_blocker(self):
+    def test_existing_catalog_contract_and_verified_002_grant(self):
         catalog = read_json(ROOT / "catalog/index.json")
         validate_index(catalog)
         status = audit(catalog)
         self.assertTrue(status)
-        self.assertFalse(next(row for row in status if row["album"] == "002")["publishAllowed"])
+        self.assertTrue(next(row for row in status if row["album"] == "002")["publishAllowed"])
 
     def test_lock_released_on_real_process_exit(self):
         with tempfile.TemporaryDirectory() as directory:

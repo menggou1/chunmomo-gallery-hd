@@ -28,7 +28,9 @@
 
 本机实际恢复核验也已通过：从保留草稿认证下载完整509,017,474字节，整包SHA-256与原件一致；核验临时副本自动回收，本地001原包仍存在且摘要不变，deleted=false。[恢复来源证据](automation/recovery-check.json)。源文件、远端草稿及历史附件均未删除；真实确认删除及删除后恢复未执行。
 
-功能代码提交 `8bb60077bf2595e530dacd0c56304cf5f3caf0d3` 的Windows/Ubuntu CI均通过。[CI46332431934](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46332431934)。后续文档收尾提交及其CI见最终交付报告；不把文档更新当作重新运行资源验收。开发分支已推送，未创建PR、未合并main、未部署Pages。main仍为 `783192c0ea42ea7e7ac682f21a8af43e1fc7e113`，现有前端、公开索引与001–487登记行均保持原样。
+功能代码提交 `8bb60077bf2595e530dacd0c56304cf5f3caf0d3` 的Windows/Ubuntu CI均通过。[CI46332431934](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46332431934)。已验收提交 `2fd5f13934e9b8632a63d2a1431897173b36517e` 随后快进main，main上的Windows/Ubuntu CI也均通过。[main CI46333175789](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46333175789)。未创建PR、未部署Pages；现有前端、公开索引与001–487登记行保持原样。恢复核验JSON中的main值是核验时的历史快照，后续仅推进程序及文档。
+
+main启用后，通过正常queue retry入口实际触发queue.yml，HTTP404已解除，metadata.dispatch变为dispatched。运行46333181483成功，001维持completed_private、云端处理尝试次数仍为1，未重复上传或处理，公开发布仍未启用。[main启用证据](automation/main-activation.json) · [实际队列运行](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46333181483)。后续文档收尾提交及其CI见最终交付报告；不把复用旧任务或文档更新当作重新运行资源验收。
 
 ## 公开验收及仍待验证
 
@@ -38,4 +40,5 @@
 - 未触发真实GitHub429/secondary rate limit，不声称实际平台限流恢复通过；只验证策略契约，保留服务端等待时间。
 - 未提供达到2GiB的获准原包，超限原包处理待真实样本；已提供隔离队列及原包本地处理入口，没有配置外部存储，不声称超限云端处理完成。
 - 安全清理检查及单文件确认删除入口已实现；本轮没有执行删除001或任何历史资源，真实删除与恢复验收待维护者确认。
-- 分支代码未进入main时，日常云端queue.yml调度尚不能在main生效；开发分支的非公开验收与正式上线分开报告。
+- main上的日常队列主动触发及持久任务复用已通过。每半小时的自然cron tick没有等待观察，不把workflow_dispatch当作已验证的cron触发。
+- 原生文件选择器的实际多选、真实多册批量上传没有另行验收；本轮实际资源仅001，不用复制包或合成册号补测。

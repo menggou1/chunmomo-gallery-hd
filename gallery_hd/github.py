@@ -1,0 +1,226 @@
+"""Small GitHub transport: bounded retries, CAS writes, private draft staging."""
+import base64
+import hashlib
+import json
+import os
+import time
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, build_opener
+
+from .catalog import REPOSITORY
+from .download import HttpsRedirect
+from .release import API, NoRedirect, UploadStream, gh_token, retry_delay
+from .storage import ASSET_LIMIT, CHUNK, GalleryError, file_digest
+
+
+class RemoteError(GalleryError):
+    def __init__(self, code, delay=0):
+        self.code, self.delay = code, delay
+        super().__init__(f"GitHub HTTP {code}；" + (f"至少等待 {delay} 秒后恢复。" if delay else "请检查权限、网络或并发更新。"))
+
+
+class ProgressStream(UploadStream):
+    def __init__(self, stream, budget, total, progress):
+        super().__init__(stream, budget)
+        self.total, self.progress, self.done = total, progress, 0
+        self.start, self.last = time.monotonic(), 0
+
+    def read(self, size):
+        data = super().read(size)
+        self.done += len(data)
+        now = time.monotonic()
+        if now - self.last >= 1 or self.done == self.total:
+            self.progress({"bytes": self.done, "total": self.total,
+                           "bytesPerSecond": round(self.done / max(.001, now - self.start))})
+            self.last = now
+        return data
+
+
+class GitHub:
+    def __init__(self, budget):
+        self.budget, self.token = budget, gh_token()
+        self.opener = build_opener(NoRedirect())
+
+    def headers(self):
+        return {"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "chunmomo-gallery-hd"}
+
+    def request(self, endpoint, method="GET", data=None, path=None, progress=None):
+        url = endpoint if endpoint.startswith("https://") else API + "/" + endpoint
+        if not (url.startswith(API + "/") or url == API or
+                url.startswith(f"https://uploads.github.com/repos/{REPOSITORY}/")):
+            raise GalleryError("拒绝向其他仓库发送凭据。")
+        for attempt in range(2 if method == "GET" else 1):
+            self.budget.check()
+            headers = self.headers()
+            source = None
+            try:
+                payload = None
+                if path:
+                    source = path.open("rb")
+                    size = os.fstat(source.fileno()).st_size
+                    if not 0 < size < ASSET_LIMIT:
+                        raise GalleryError("单附件必须小于 2 GiB；进入超大文件队列，不拆分规避限制。")
+                    payload = ProgressStream(source, self.budget, size, progress or (lambda _: None))
+                    headers.update({"Content-Length": str(size), "Content-Type": "application/octet-stream"})
+                elif data is not None:
+                    payload = json.dumps(data).encode()
+                    headers["Content-Type"] = "application/json"
+                request = Request(url, data=payload, method=method, headers=headers)
+                with self.opener.open(request, timeout=30) as response:
+                    raw = response.read(16 * CHUNK)
+                    return json.loads(raw) if raw else None
+            except HTTPError as error:
+                with error:
+                    delay = retry_delay(error) or 0
+                    if method == "GET" and attempt == 0 and 0 < delay <= 30:
+                        self.budget.check_time()
+                        time.sleep(delay)
+                        continue
+                    raise RemoteError(error.code, delay) from None
+            except (OSError, URLError, ValueError):
+                raise GalleryError("GitHub 网络请求中断；状态已保留，请恢复后重试。") from None
+            finally:
+                if source:
+                    source.close()
+
+    def get_file(self, path, branch="main"):
+        value = self.request(f"contents/{quote(path, safe='/')}?ref={quote(branch, safe='')}")
+        return json.loads(base64.b64decode(value["content"])), value["sha"]
+
+    def commit_index(self, index, parent):
+        """CAS the whole main ref, so concurrent policy changes invalidate the write."""
+        base = self.request(f"git/commits/{parent}")
+        tree = self.request("git/trees", "POST", {"base_tree": base["tree"]["sha"], "tree": [
+            {"path": "catalog/index.json", "mode": "100644", "type": "blob",
+             "content": json.dumps(index, ensure_ascii=False, indent=2) + "\n"}]})
+        commit = self.request("git/commits", "POST", {"message": "feat: merge verified gallery queue candidates",
+                              "tree": tree["sha"], "parents": [parent]})
+        self.request("git/refs/heads/main", "PATCH", {"sha": commit["sha"], "force": False})
+        return commit["sha"]
+
+    def put_file(self, path, value, branch, sha=None, message="chore: persist gallery queue"):
+        content = (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
+        payload = {"message": message, "branch": branch, "content": base64.b64encode(content).decode()}
+        if sha:
+            payload["sha"] = sha
+        return self.request(f"contents/{quote(path, safe='/')}", "PUT", payload)
+
+    def ensure_branch(self, branch):
+        try:
+            self.request(f"git/ref/heads/{branch}")
+        except RemoteError as error:
+            if error.code != 404:
+                raise
+            head = self.request("git/ref/heads/main")["object"]["sha"]
+            try:
+                self.request("git/refs", "POST", {"ref": f"refs/heads/{branch}", "sha": head})
+            except RemoteError as conflict:
+                if conflict.code != 422:
+                    raise
+                self.request(f"git/ref/heads/{branch}")
+
+    def releases(self):
+        page = 1
+        while True:
+            rows = self.request(f"releases?per_page=100&page={page}")
+            yield from rows
+            if len(rows) < 100:
+                break
+            page += 1
+
+    def assets(self, release):
+        result, page = {}, 1
+        while True:
+            rows = self.request(f"releases/{release['id']}/assets?per_page=100&page={page}")
+            for asset in rows:
+                if asset["name"] in result:
+                    raise GalleryError("附件名称冲突，请检查历史上传。")
+                result[asset["name"]] = asset
+            if len(rows) < 100:
+                return result
+            page += 1
+
+    def ensure_release(self, tag, *, draft, title=None, target="main"):
+        found = next((r for r in self.releases() if r["tag_name"] == tag), None)
+        if found:
+            if found["draft"] != draft:
+                raise GalleryError("暂存位置公开性与预期不同，拒绝上传。")
+            return found
+        return self.request("releases", "POST", {"tag_name": tag, "target_commitish": target,
+                            "name": title or tag, "draft": draft, "make_latest": "false"})
+
+    def stage(self, path, album_id, size, digest, progress):
+        release = self.ensure_release(f"source-{album_id}-{digest}", draft=True)
+        name = "source.7z"
+        asset = self.assets(release).get(name)
+        if asset and asset.get("state") == "starter":
+            # Preserve abandoned remote uploads; a fresh private attempt is recoverable.
+            base = f"source-{album_id}-{digest}-retry-"
+            attempts = [int(r["tag_name"][len(base):]) for r in self.releases()
+                        if r["tag_name"].startswith(base) and r["tag_name"][len(base):].isdigit()]
+            release = self.ensure_release(base + str(max(attempts, default=0) + 1), draft=True)
+            asset = self.assets(release).get(name)
+        if not asset:
+            url = release["upload_url"].split("{")[0] + "?" + urlencode({"name": name})
+            asset = self.request(url, "POST", path=path, progress=progress)
+        self.check_asset(asset, size, digest)
+        return {"releaseId": release["id"], "assetId": asset["id"], "size": size, "sha256": digest,
+                "draft": True, "tag": release["tag_name"]}
+
+    @staticmethod
+    def check_asset(asset, size, digest):
+        if asset.get("state") != "uploaded" or asset.get("size") != size or asset.get("digest") != "sha256:" + digest:
+            raise GalleryError("远端源包状态、大小或 SHA-256 不一致；禁止清理或处理。")
+
+    def verify_stage(self, receipt):
+        release = self.request(f"releases/{int(receipt['releaseId'])}")
+        if not release["draft"] or release["tag_name"] != receipt["tag"]:
+            raise GalleryError("原包暂存不再是预期私有草稿，停止。")
+        asset = self.request(f"releases/assets/{int(receipt['assetId'])}")
+        if not any(a["id"] == asset["id"] for a in self.assets(release).values()):
+            raise GalleryError("暂存附件不属于原回执 Release。")
+        self.check_asset(asset, receipt["size"], receipt["sha256"])
+        return asset
+
+    def download_stage(self, receipt, output):
+        self.verify_stage(receipt)
+        if output.exists():
+            if file_digest(output, self.budget) == (receipt["size"], receipt["sha256"]):
+                return
+            raise GalleryError("已有下载摘要不一致，保留文件并停止。")
+        self.budget.check(receipt["size"])
+        headers = self.headers()
+        headers["Accept"] = "application/octet-stream"
+        request = Request(API + f"/releases/assets/{int(receipt['assetId'])}", headers=headers)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            try:
+                response = self.opener.open(request, timeout=30)
+            except HTTPError as redirect:
+                with redirect:
+                    if redirect.code not in (301, 302, 303, 307, 308):
+                        raise RemoteError(redirect.code, retry_delay(redirect) or 0) from None
+                    location = redirect.headers.get("Location", "")
+                    from .download import safe_url
+                    if not safe_url(location):
+                        raise GalleryError("暂存下载地址无效。")
+                # Never forward the token to the signed object-storage URL.
+                response = build_opener(HttpsRedirect()).open(Request(location), timeout=30)
+            with response, output.open("xb") as stream:
+                digest, size = hashlib.sha256(), 0
+                while chunk := response.read(CHUNK):
+                    self.budget.consume(len(chunk))
+                    size += len(chunk)
+                    if size > receipt["size"]:
+                        raise GalleryError("远端下载超过预期长度。")
+                    digest.update(chunk)
+                    stream.write(chunk)
+            if (size, digest.hexdigest()) != (receipt["size"], receipt["sha256"]):
+                raise GalleryError("实际下载 SHA-256 不一致。")
+        except (OSError, URLError):
+            raise GalleryError("暂存下载中断；保留下载文件，检查后使用新的处理目录恢复。") from None
+
+    def dispatch(self, workflow):
+        self.request(f"actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})

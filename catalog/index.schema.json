@@ -25,7 +25,7 @@
           "additionalProperties": false,
           "required": ["label", "kind"],
           "properties": {
-            "label": { "enum": ["synthetic", "third_party_leakage", "authorized"] },
+            "label": { "enum": ["synthetic", "third_party_leakage", "authorized", "public"] },
             "kind": { "enum": ["files", "7z", "split-7z"] }
           }
         },

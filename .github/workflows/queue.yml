@@ -1,0 +1,37 @@
+name: Drain persistent gallery queue
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-resource-mutations
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Download, process, verify, merge and centrally deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+        run: python -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue cloud

@@ -2,9 +2,14 @@ name: Verify gallery
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      private_queue_acceptance:
+        description: Run explicitly authorized 001 through private staging (no publishing)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,9 +33,37 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m pip check
       - run: python -m unittest discover -v
-      - run: python -m gallery_hd build --output dist/ci
+      # A local review build cannot authorize deployment of legacy catalog entries.
+      - run: python -m gallery_hd permission-audit
+      - run: python -m gallery_hd build --review --output dist/ci
       - run: npm ci --ignore-scripts
       - run: npm run check:frontend
       - run: npm run build:frontend
       - run: git diff --exit-code -- site
       - run: node --check site/gallery.js
+
+  private-acceptance:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && inputs.private_queue_acceptance
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    concurrency:
+      group: gallery-resource-mutations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Process authorized real source without public assets or index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+        run: >-
+          python -m gallery_hd --max-write-gib 16 --max-seconds 3300 queue cloud --private-only
+          --job 001-fed6d45040b29089df93a139ea9ab025537f4264c4de2508b0f4fb7cb16cf985

@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .catalog import REPOSITORY, TAG, asset_name, empty_index, merge_album, valid_release_url, validate_index
 from .processor import record_state, verify_prepared
+from .permissions import check_public, decide
 from .storage import GalleryError, exclusive, read_json, write_json
 
 API = f"https://api.github.com/repos/{REPOSITORY}"
@@ -175,6 +176,7 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
             raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
         try:
             prepared, assets = verify_prepared(batch, budget)
+            check_public(prepared)
             for photo in prepared["albums"][0]["photos"]:
                 for variant, asset in photo["variants"].items():
                     expected = f'{photo["position"]:03d}-{variant}.' + asset_name(asset).rsplit(".", 1)[-1]
@@ -206,6 +208,7 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
 
 
 def verify_catalog(index, budget):
+    check_public(index)
     releases = {}
     for album in index["albums"]:
         for photo in album["photos"]:
@@ -222,6 +225,7 @@ def verify_catalog(index, budget):
 
 
 def update_index(index_path, album):
+    decide(album["id"], album["source"]["label"], "publish")
     with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
         index = read_json(index_path) if index_path.exists() else empty_index()
         validate_index(index)

@@ -19,7 +19,7 @@ on:
         description: Source label
         required: true
         type: choice
-        options: [authorized, third_party_leakage]
+        options: [public, authorized, synthetic, third_party_leakage]
       release_tag:
         description: Target Release tag, e.g. album-002-hd-v1
         required: false
@@ -46,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gallery-public-ingest
+  group: gallery-resource-mutations
   cancel-in-progress: false
 
 jobs:
@@ -68,6 +68,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
+      - name: Enforce resource permissions before downloading
+        env:
+          SOURCE_LABEL: ${{ inputs.source_label }}
+          PUBLISH_ASSETS: ${{ inputs.publish_assets }}
+        run: |
+          python -m gallery_hd permission-check --album "$BATCH_ID" --source-label "$SOURCE_LABEL"
+          if [[ "$PUBLISH_ASSETS" == true ]]; then
+            python -m gallery_hd permission-check --album "$BATCH_ID" --source-label "$SOURCE_LABEL" --operation publish
+          fi
       - name: Download input and verify SHA-256
         env:
           GALLERY_SOURCE_URL: ${{ secrets.GALLERY_SOURCE_URL }}
@@ -76,6 +85,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
           SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
           PUBLISH_ASSETS: ${{ inputs.publish_assets }}
+          SOURCE_LABEL: ${{ inputs.source_label }}
         run: |
           if [[ ! "$BATCH_ID" =~ ^[a-z0-9][a-z0-9_-]{0,63}$ ]]; then
             echo 'Invalid album ID.'
@@ -99,7 +109,7 @@ jobs:
             fi
             export GALLERY_SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$SOURCE_TAG/$SOURCE_ASSET"
           fi
-          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" fetch --sha256 "$SOURCE_SHA256" --output work/cloud/input.7z
+          python -m gallery_hd --max-write-gib "$MAX_WRITE_GIB" fetch --album "$BATCH_ID" --source-label "$SOURCE_LABEL" --sha256 "$SOURCE_SHA256" --output work/cloud/input.7z
       - name: Prepare assets and receipt
         id: prepare
         env:

@@ -11,6 +11,7 @@ from .processor import find_images, password_value, prepare, verify_prepared
 from .release import GitHubRelease, apply_candidate, publish, verify_catalog
 from .site import build_site
 from .storage import GIB, Budget, GalleryError, exclusive, read_json, write_json
+from .permissions import audit, check_public, decide
 
 
 def batch_id(value):
@@ -65,9 +66,27 @@ def parser():
     task.add_argument("--index", type=Path, default=INDEX)
     task.add_argument("--batch", type=batch_id, help="使用本地批次生成预览")
     task.add_argument("--output", type=Path, default=Path("dist"))
+    task.add_argument("--review", action="store_true", help="仅本地审查历史索引，不可用于 Pages 部署")
+    commands.add_parser("permission-audit", help="只读显示现有索引的发布阻断")
     task = commands.add_parser("fetch", help="从环境变量中的 HTTPS 地址流式下载并校验 SHA-256")
     task.add_argument("--sha256", required=True)
     task.add_argument("--output", type=Path, required=True)
+    task.add_argument("--album", type=batch_id, required=True)
+    task.add_argument("--source-label", choices=LABELS, required=True)
+    task = commands.add_parser("permission-check", help="在下载或处理之前检查统一权限")
+    task.add_argument("--album", required=True)
+    task.add_argument("--source-label", choices=LABELS, required=True)
+    task.add_argument("--operation", choices=("process", "stage", "publish", "archive"), default="process")
+    task = commands.add_parser("queue", help="持久化队列及自动化入口")
+    task.add_argument("operation", choices=("add", "upload", "local", "status", "cloud-status", "retry", "cloud",
+                                            "finalize", "disk", "cleanup-check", "cleanup", "pause", "resume", "deploy-check"))
+    task.add_argument("files", nargs="*", type=Path)
+    task.add_argument("--database", type=Path)
+    task.add_argument("--password-file", type=Path)
+    task.add_argument("--private-only", action="store_true")
+    task.add_argument("--job")
+    task.add_argument("--recovery", type=Path)
+    task.add_argument("--confirm")
     task = commands.add_parser("filter-add", help="添加真实排除样本的内容指纹，不复制样本")
     task.add_argument("sample", type=Path)
     task.add_argument("--id", required=True)
@@ -83,6 +102,10 @@ def parser():
 
 
 def run(args):
+    if args.command == "permission-check":
+        return decide(args.album, args.source_label, args.operation)
+    if args.command == "permission-audit":
+        return {"albums": audit(read_json(INDEX))}
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     batch = work / args.batch if getattr(args, "batch", None) else None
@@ -91,6 +114,9 @@ def run(args):
     budget_root = args.output.resolve().parent if args.command in ("build", "fetch") else work
     budget_root.mkdir(parents=True, exist_ok=True)
     budget = Budget(budget_root, args.max_write_gib * GIB, args.max_seconds)
+    if args.command == "queue":
+        from .automation import run_queue
+        return run_queue(args, work, budget)
     if args.command == "filter-add":
         return add_rule(args.sample, args.id, args.exclusions)
     if args.command == "filter-scan":
@@ -116,6 +142,7 @@ def run(args):
             index, assets = verify_prepared(batch, budget)
         return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
     if args.command in ("publish", "index-release"):
+        check_public(read_json(batch / "prepared/index.json"))
         release = GitHubRelease(args.release, budget)
         if args.index.resolve().is_relative_to(batch):
             raise GalleryError("公开索引必须位于批次工作目录之外。")
@@ -124,6 +151,7 @@ def run(args):
     if args.command == "apply-index":
         return apply_candidate(args.candidate, args.index, args.album, budget)
     if args.command == "fetch":
+        decide(args.album, args.source_label, "process")
         fetch_source(args.output.resolve(), args.sha256, budget)
         return {"downloaded": True, "sha256": args.sha256.lower()}
     if args.command == "build" and batch:
@@ -134,12 +162,13 @@ def run(args):
     index = read_json(args.index)
     validate_index(index)
     if args.command == "check-index":
+        check_public(index)
         status = {"valid": True, "albums": len(index["albums"])}
         if args.remote:
             status["verifiedAssets"] = verify_catalog(index, budget)
         return status
-    build_site(index, args.output.resolve())
-    return {"built": True, "mode": "public", "albums": len(index["albums"])}
+    build_site(index, args.output.resolve(), review=args.review)
+    return {"built": True, "mode": "review" if args.review else "public", "albums": len(index["albums"])}
 
 
 def main():

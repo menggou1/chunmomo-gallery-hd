@@ -103,16 +103,34 @@ def read_json(path):
 
 
 @contextmanager
-def exclusive(path):
+def process_lock(path):
+    """OS-owned lock: a crashed process cannot leave a permanent stale lock."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError:
-        raise GalleryError(f"任务正在运行或留下锁文件：{path.name}") from None
-    try:
-        with os.fdopen(fd, "w", encoding="ascii") as stream:
-            hostname = socket.gethostname().encode("ascii", errors="replace").decode("ascii")
-            stream.write(f"{hostname} {os.getpid()}\n")
+    with path.open("a+b") as stream:
+        if os.fstat(stream.fileno()).st_size == 0:
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise GalleryError("另一个队列进程正在运行，请稍后恢复。") from None
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+@contextmanager
+def exclusive(path):
+    with process_lock(path):
         yield
-    finally:
-        path.unlink()

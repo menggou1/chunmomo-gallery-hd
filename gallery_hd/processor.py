@@ -1,6 +1,7 @@
 import hashlib
 import io
 import os
+import re
 import stat
 import tempfile
 import warnings
@@ -10,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from PIL import Image, ImageOps
 
 from .exclusions import Exclusions, check_index
+from .permissions import decide
 from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_parts
 from .catalog import asset_name, natural_key, validate_index
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, exclusive, file_digest, is_reparse, read_json, regular_file, walk_files, write_json
@@ -167,6 +169,7 @@ def record_state(directory, phase=None, failure=None, **fields):
 
 
 def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
+    decide(batch_id, label, "process")
     info = source.lstat()
     if stat.S_ISLNK(info.st_mode) or is_reparse(info):
         raise GalleryError("输入不能是符号链接或重解析点。")
@@ -204,6 +207,9 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                 if image_directory == stage or (image_directory.parent == stage and image_directory.name.startswith("layer-")):
                     raise GalleryError("图包内缺少具名图片文件夹，无法解析相册名；请提供实际图片目录。")
                 title = image_directory.name
+                number = re.search(r"\bNO\.?\s*(\d+)", title, re.IGNORECASE)
+                if number and int(number[1]) != int(batch_id):
+                    raise GalleryError("源图包内编号与任务编号不一致；禁止重新编号绕过权限。")
                 if not title.strip() or len(title) > 1024:
                     raise GalleryError("图片文件夹名称须包含 1 至 1024 个字符。")
                 photos = [make_photo(entry, output, position, budget) for position, entry in enumerate(images, 1)]
@@ -226,6 +232,8 @@ def verify_prepared(batch, budget):
     prepared = batch / "prepared"
     index = read_json(prepared / "index.json")
     validate_index(index, local=True)
+    for album in index["albums"]:
+        decide(album["id"], album["source"]["label"], "process")
     if (batch / "filter-report.json").exists():
         check_index(index, read_json(batch / "filter-report.json"))
     if len(index["albums"]) != 1 or index["albums"][0]["id"] != batch.name:

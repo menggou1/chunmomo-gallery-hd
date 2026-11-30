@@ -1,5 +1,118 @@
 # 人工操作手册
 
+## 日常只做四步（当前入口）
+
+1. 下载保持原文件名的源压缩包，例如 `001.gz`。不要改标识、编号或重打包。
+2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在文件选择器中选择文件；多册选 **02 批量上传**。程序自动识别编号、读登记与许可、检查大小及磁盘、算 SHA-256、上传非公开草稿、核验并登记队列。
+3. 从 **03 查看全部任务进度** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
+4. 从 **08 磁盘空间及安全清理** 核验远端、指定独立恢复文件，再明确确认仅删除那个下载副本。缺少独立恢复来源时保留下载文件；不要删除原始资料、目录或历史附件。继续下载下一册。
+
+```powershell
+Set-Location 'D:\document\projects\chunmomo-gallery-hd'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
+```
+
+常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；许可不足的任务只能完成非公开处理。公开许可必须先由维护者核实，不能靠点菜单补出许可。当前001仅有本地/非公开授权；历史002仍有标识冲突，后续公开部署会被阻止。验收结果见 [专题记录](acceptance/automation.md)。
+
+| 菜单 | 用途与恢复 |
+| --- | --- |
+| 01 上传源压缩包 | 选择一个原包；失败保留文件，网络恢复后选05 |
+| 02 批量上传 | 多选，逐个登记并串行上传；同编号同摘要复用任务 |
+| 03 查看全部任务进度 | 本地持久化状态；重开工具不丢任务 |
+| 04 云端队列管理 | 同步云端状态，选P/R及列表序号暂停/恢复未领取任务 |
+| 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
+| 06 超大压缩包处理 | 查看超限及原始分卷队列，选择密码文件后本地处理，不分割规避限制 |
+| 07 索引与部署状态 | 显示许可阻断、索引提交及部署派发状态；dispatched 不等于部署成功 |
+| 08 磁盘空间及安全清理 | 先核验证据，再逐文件确认；本轮不清理001 |
+| 09 操作手册 / 00 退出 | 打开本文件 / 退出，队列保留 |
+
+## 一次性设置与许可登记
+
+需要 Python 3.11、GitHub CLI 已登录，首次启动会创建项目虚拟环境。云端代码须进入 main，`gallery-publish` 环境需要 `ARCHIVE_PASSWORD` Secret，密码只在本地文件或 Secret 中保存。环境审批如已配置仍由维护者完成，不绕过。队列分支和草稿由程序创建；仓库需允许 Actions 写 contents/actions，受保护 main 不允许写入时保留候选并报告失败，不绕过保护。
+
+`docs/RESOURCES.md` 的001–487 public登记保持原样。`catalog/permissions.json` 是独立记录：`evidence` 记可核实依据，`reviewer` 记核实人，`processingAllowed`/`privateUploadAllowed` 分别控制本地处理及非公开暂存。public/authorized 的 `redistributionVerified` 只能在核实相应公开再分发许可后设为 true；`scope` 明确 `original`、`preview`、`thumbnail`，公开原包还需 `archive`；authorized/synthetic 需 `maintainerApproved=true`，synthetic 仍不得用作本项目测试数据。不得填写虚构许可或因改标识扩大范围。任何编号 denied=true 均否决；501–900保留，901以上禁止修改/公开。
+
+不公开测试无需公开许可，但仍须有真实样本和相应处理授权；本轮仅登记维护者明确提供的001。其余册即使登记 public，没有独立依据也会拒绝。历史002的 third_party_leakage 索引既不被自动重标记，也不被删除；维护者必须依法审查历史记录，才能解除后续公开门禁。程序不把此次登记当成实际权利核实。
+
+## 附录 A：当前已实现命令、预期结果及恢复
+
+以下均从本仓库 Windows PowerShell 执行；`$py` 和 `$job` 仅在当前会话使用，不含密码。`--work`、预算、数据库路径是高级参数，菜单日常操作自动选择。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+$source = 'D:\Downloads\baidunetdisk\chunmomo\001.gz'
+$passwordFile = 'D:\Downloads\baidunetdisk\chunmomo\解压码.txt'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Install
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Check
+& $py -m gallery_hd permission-audit
+& $py -m gallery_hd permission-check --album 001 --source-label public --operation process
+& $py -m gallery_hd --max-seconds 3600 queue add $source
+& $py -m gallery_hd --max-seconds 3600 queue upload
+& $py -m gallery_hd queue status
+& $py -m gallery_hd queue cloud-status
+& $py -m gallery_hd queue retry
+& $py -m gallery_hd queue disk
+```
+
+`Install` 预期 pip check 无冲突，`Check` 显示容量及权限审查；依赖安装失败恢复网络后重复 Install，不删除已有环境。`permission-audit` 显示阻断原因；001 process 通过，publish/ archive 在许可不足时退出1。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。上传中断重跑会复用已核验附件；单附件不支持字节续传，未完成附件保留并新建非公开重试位置。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。未知编号/标识、许可不足、同名摘要冲突均停止并保留原件。
+
+状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或获准公开后 `pending_index`→`done`。失败为 failed（记录原因、尝试次数及 retryAfter），运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
+
+```powershell
+# 用本地队列处理真实原包；密码从文件读取而非命令行内容。
+& $py -m gallery_hd --max-write-gib 16 --max-seconds 3600 queue local --password-file $passwordFile
+$tasks = (& $py -m gallery_hd queue status | ConvertFrom-Json).tasks
+$job = ($tasks | Where-Object album -eq '001' | Select-Object -First 1).id
+# 未领取、未完成的云端任务才可暂停/恢复；恢复不提前解除限流。
+& $py -m gallery_hd queue pause --job $job
+& $py -m gallery_hd queue resume --job $job
+# 本地预览，工作根由真实任务ID决定；输出须是未占用目录。
+& $py -m gallery_hd --work "work/$job" build --batch 001 --output dist/review-001
+& $py -m http.server 8000 --bind 127.0.0.1 --directory dist/review-001
+```
+
+local 预期 `verified:local, assets:141`（真实001），失败时保持源文件和失败报告，修复磁盘/密码后重跑；prepared 存在时复核后复用。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
+
+```powershell
+# 安全清理：先指定另一份真实、独立、同摘要的恢复文件；不是本轮必须执行的命令。
+$recovery = Read-Host '独立恢复文件的实际完整路径'
+& $py -m gallery_hd --max-seconds 3600 queue cleanup-check --job $job --recovery $recovery
+# 只有维护者核实证据并决定删除下载副本时才执行；必须逐任务明确确认。
+$confirm = Read-Host '确认删除该下载副本时输入完整任务ID，否则取消'
+if ($confirm -ceq $job) {
+    & $py -m gallery_hd --max-seconds 3600 queue cleanup --job $job --recovery $recovery --confirm $confirm
+}
+```
+
+check 预期 remoteVerified=true, deleted=false；cleanup 再次核验后才 deleted=true，仅删除登记的源文件。源文件变化、恢复文件相同/硬链接、摘要不一致、远端缺失均拒绝清理。恢复时从独立文件复制回原下载路径（先确认目标不存在），重新 add 会按真实摘要识别原任务；程序不删除原回执、草稿、Release、Tag或历史版本。本轮没有执行删除验收。
+
+```powershell
+# 高级云端诊断；常规操作无需执行。private-only绝不发布或合并。
+& $py -m gallery_hd --max-write-gib 16 --max-seconds 3300 queue cloud --private-only
+# 以下只供获准公开的自动工作流恢复；仍执行完整许可、远端及并发门禁。
+& $py -m gallery_hd --max-seconds 3300 queue finalize
+& $py -m gallery_hd --max-seconds 600 queue deploy-check
+& $py -m gallery_hd build --review --output dist/historical-review
+```
+
+cloud 预期 completed_private 或按许可 pending_index；finalize 在全部索引许可及附件核验成功后提交 main 并集中派发 CI/Pages，受保护分支或许可阻断会停止、保留候选，不强推。deploy-check 只能在 Pages 内取得 GITHUB_SHA，等待同一 main SHA 的真实 CI；本地调用退出1是预期。review 仅生成本地历史索引审查站点，不能作为部署许可。dispatched 仅表示调用成功，需看实际 CI/Pages 结果；失败保留队列 outbox 和运行日志，维护者解决阻断后恢复。
+
+真实验收复跑（不得缺样本时造替代包；输出选新目录）：
+
+```powershell
+$env:PYTHONUTF8 = '1'
+& $py -m unittest tests.test_permissions tests.test_pipeline.ContractTest -v
+& $py -m tests.automation_acceptance --source-root 'D:\Downloads\baidunetdisk\chunmomo' --output work/automation-001-new
+# 使用前述真实001本地构建，检查实际页面及HTTP三版本（不重跑像素专项）。
+& $py -m tests.automation_browser --site-root dist/review-001 --report work/automation-browser-new.json --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+```
+
+预期外层/原始分卷/源目录结果一致，47张/141附件，48扫/1排除，实际预算失败后恢复、重复检测及私有候选合并通过。浏览器预期 passed=true、threeVersionsHTTP200=true；需要 requirements-test.txt 中的 Playwright，找不到默认浏览器时可指定已安装 Edge/Chromium，路径无效先核实后换新报告重试，不模拟请求。公开候选及部署仍待许可，不能由私有合并结论推断。失败时保存 failed-attempt.json、result及原始回执，用新的输出目录复跑，不删除证据、不重跑既有像素专项。
+
+## 附录 B：先前专项操作记录（历史命令）
+
+下文保留旧版人工操作与验收记录以供追溯。菜单号、手动 Release/Artifact 流程及旧 third_party_leakage 示例已经被当前入口替代；新权限会拒绝旧公开示例，不应直接执行。当前入口和命令以本手册首页及附录A为准。原有002扁平包拒绝说明继续保留。
+
 [项目首页](../README.md) · [开发进度](../PLAN.md) · [在线图库](https://menggou1.github.io/chunmomo-gallery-hd/)
 
 ## 目录
@@ -537,7 +650,7 @@ $codeSha = Read-Host '已推送并验收的代码提交 SHA'
 
 **恢复**　切换前记录旧 catalog 的完整提交 SHA 和旧 Release URL。需要恢复站点时，从该提交读取原索引到独立文件，再由维护者审阅；旧索引若包含已排除广告，不得直接重新上线，应只恢复正常 11 张图片的旧地址。当前默认过滤和索引核验仍适用。旧联调 Tag `gallery-002-acceptance-20261129`、其附件及本地源图均不清理。正式迁移以站点、索引和 Release 附件的真实核验结果为准，不能以仅推送或构建成功代替上线验收。
 
-云端从历史暂存包读取、复用新规范 Release 的完整示例（只有维护者确定发布时才选 true）：
+历史扁平暂存包的拒绝示例（已实测失败并保留记录；不是成功发布示例）：
 
 ```powershell
 $gh = 'C:\Program Files\GitHub CLI\gh.exe'
@@ -545,7 +658,7 @@ $gh = 'C:\Program Files\GitHub CLI\gh.exe'
 & $gh run list --repo menggou1/chunmomo-gallery-hd --workflow ingest.yml --limit 5
 ```
 
-预期下载从旧源 Tag 校验摘要，解析真实文件夹名、过滤后生成 11 张/33 附件，再核验并复用新目标 Tag 中已存在的附件，生成 verified-catalog 候选。首次发布会追加缺失附件，恢复仍须同名同摘要。若只想处理，将 `publish_assets` 改为 `false`；不会上传候选。环境审批、密码或下载失败时查看实际运行日志并保留失败记录，不能换源包冒充验收。源 Tag、目标 Tag 和文件名均不包含 Secrets，密码仍只由已有 Secret 注入。
+这一个既有 `002-cloud-source.7z` 是扁平归档：实际下载与 SHA-256 校验成功，但 prepare 报“图包内缺少具名图片文件夹”，发布步骤跳过，不产生候选。不得手填或猜测名称来让它通过。成功云端发布需要保留真实最内层文件夹的源包；可由维护者提供该原包的私有 HTTPS 来源并配置现有 GALLERY_SOURCE_URL Secret，留空 source_asset/source_release_tag，目标仍选规范 release_tag。当前 002 已从本机保留目录的原图包完成迁移，不依赖这个旧扁平包。对有效输入，首次发布追加缺失附件，同名同摘要才能恢复。若只想处理，将 `publish_assets` 改为 `false`；不会上传候选。环境审批、密码或下载失败时查看实际运行日志并保留失败记录，不能换源包冒充验收。源 Tag、目标 Tag 和文件名均不包含 Secrets，密码仍只由已有 Secret 注入。
 
 部署后实际站点烟测（使用已安装 Playwright 浏览器；可按第 14 节指定 --browser-executable）：
 

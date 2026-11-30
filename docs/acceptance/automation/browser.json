@@ -1,0 +1,204 @@
+{
+  "real001": true,
+  "publicPublication": false,
+  "photos": 47,
+  "requests": [
+    {
+      "url": "http://127.0.0.1:7880/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/style.css",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/gallery.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/main.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/data.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/storage.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/ui.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/legacy-layout.js",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/index.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/001-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/albums/001.json",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/002-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/003-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/004-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/005-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/006-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/007-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/008-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/009-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/010-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/011-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/012-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/014-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/013-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/015-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/016-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/017-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/018-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/019-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/020-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/021-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/022-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/023-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/024-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/025-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/026-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/027-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/028-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/029-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/030-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/031-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/032-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/033-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/035-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/034-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/036-thumbnail.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/001-preview.webp",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:7880/assets/001-original.jpg",
+      "status": 200
+    }
+  ],
+  "browser": "158.0.4370.45",
+  "pageErrors": [],
+  "threeVersionsHTTP200": true,
+  "thumbnailOnlyBeforeOpening": true,
+  "passed": true
+}

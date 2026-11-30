@@ -33,7 +33,9 @@
   },
   "deployments": {
     "095e01a86aa20ab20b849c3a3ff64443fb9a2fe1": {
-      "status": "pending"
+      "status": "dispatched",
+      "targetSHA": "095e01a86aa20ab20b849c3a3ff64443fb9a2fe1",
+      "at": 1796005572.8187904
     }
   },
   "queueCASProbe": {

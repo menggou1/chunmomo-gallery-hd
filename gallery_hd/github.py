@@ -69,7 +69,9 @@ class GitHub:
                     headers["Content-Type"] = "application/json"
                 request = Request(url, data=payload, method=method, headers=headers)
                 with self.opener.open(request, timeout=30) as response:
-                    raw = response.read(16 * CHUNK)
+                    raw = response.read(144 * CHUNK + 1)
+                    if len(raw) > 144 * CHUNK:
+                        raise GalleryError("GitHub元数据超过支持容量，停止并保留任务。")
                     return json.loads(raw) if raw else None
             except HTTPError as error:
                 with error:
@@ -85,9 +87,20 @@ class GitHub:
                 if source:
                     source.close()
 
-    def get_file(self, path, branch="main"):
+    def get_content(self, path, branch="main"):
         value = self.request(f"contents/{quote(path, safe='/')}?ref={quote(branch, safe='')}")
-        return json.loads(base64.b64decode(value["content"])), value["sha"]
+        blob = value if value.get("encoding") == "base64" else self.request(f"git/blobs/{value['sha']}")
+        if blob.get("encoding") != "base64":
+            raise GalleryError("GitHub文件编码不受支持，拒绝不完整索引。")
+        return base64.b64decode(blob["content"]), value["sha"]
+
+    def get_file(self, path, branch="main"):
+        content, sha = self.get_content(path, branch)
+        return json.loads(content), sha
+
+    def get_text(self, path, branch="main"):
+        content, sha = self.get_content(path, branch)
+        return content.decode("utf-8-sig"), sha
 
     def commit_index(self, index, parent):
         """CAS the whole main ref, so concurrent policy changes invalidate the write."""

@@ -17,6 +17,12 @@ class ResourcePolicyTest(unittest.TestCase):
         self.assertEqual(registration("487"), "public")
         self.assertIsNone(registration("488"))
 
+    def test_label_contracts_agree(self):
+        catalog = read_json(ROOT / "catalog/index.schema.json")
+        rights = read_json(ROOT / "catalog/permissions.schema.json")
+        self.assertEqual(set(catalog["$defs"]["album"]["properties"]["source"]["properties"]["label"]["enum"]), set(LABELS))
+        self.assertEqual(set(rights["properties"]["albums"]["additionalProperties"]["properties"]["label"]["enum"]), set(LABELS))
+
     def test_explicit_nonpublic_001_grant(self):
         self.assertEqual(decide("001", "public")["action"], "process")
         self.assertEqual(decide("001", "public", "stage")["label"], "public")

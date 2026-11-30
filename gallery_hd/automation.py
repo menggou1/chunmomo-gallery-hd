@@ -5,7 +5,7 @@ import time
 from .github import GitHub
 from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, finalize_recorded,
                     local_process, refresh_deployments, retry, upload_pending)
-from .storage import GalleryError
+from .storage import GalleryError, process_lock
 
 
 def deployment_check(github):
@@ -40,14 +40,16 @@ def run_queue(args, work, budget):
             try:
                 result.append(queue.enqueue(path, budget))
             except (GalleryError, OSError) as error:
-                result.append({"file": str(path), "rejected": str(error) if isinstance(error, GalleryError) else type(error).__name__})
+                reason = str(error) if isinstance(error, GalleryError) else type(error).__name__
+                queue.reject(path, reason)
+                result.append({"file": str(path), "rejected": reason})
         return {"enqueued": result}
     if op == "status":
-        return {"tasks": queue.list()}
+        return {"tasks": queue.list(), "rejected": queue.rejections()}
     if op == "disk":
         usage = shutil.disk_usage(work)
         return {"freeBytes": usage.free, "totalBytes": usage.total,
-                "oversize": [j for j in queue.list() if j["status"] in ("oversize", "multipart")],
+                "oversize": [j for j in queue.list() if j.get("lane") in ("oversize", "multipart") or j["status"] in ("oversize", "multipart")],
                 "cleanup": "先核验远端及独立恢复来源，仅明确确认后删除单个下载副本；保留远端原包。"}
     if op == "local":
         return local_process(queue, budget, work, args.password_file)
@@ -57,13 +59,21 @@ def run_queue(args, work, budget):
     if op == "cloud-status":
         remote = refresh_deployments(github)
         # Pull remote completion into the local outbox without losing paths/receipts.
-        for job in queue.list():
-            if job["id"] in remote["jobs"]:
-                cloud = remote["jobs"][job["id"]]
-                job["cloud"] = cloud
-                if cloud["status"] in ("done", "completed_private"):
-                    job["status"] = cloud["status"]
-                queue.put(job)
+        try:
+            with process_lock(queue.path.with_suffix(".worker")):
+                for job in queue.list():
+                    if job["id"] in remote["jobs"]:
+                        cloud = remote["jobs"][job["id"]]
+                        job["cloud"] = cloud
+                        job["status"] = cloud["status"]
+                        queue.put(job)
+        except GalleryError:
+            pass  # The active local writer owns its progress; remote reads remain available.
+        repository = {"mainSHA": github.request("git/ref/heads/main")["object"]["sha"]}
+        for field, workflow in (("latestCI", "verify.yml"), ("latestPages", "pages.yml")):
+            runs = github.request(f"actions/workflows/{workflow}/runs?branch=main&per_page=1")["workflow_runs"]
+            repository[field] = {key: runs[0][key] for key in ("id", "head_sha", "status", "conclusion", "html_url")} if runs else None
+        remote["repositoryState"] = repository
         return remote
     if op == "retry":
         return retry(queue, github)
@@ -108,7 +118,6 @@ def run_queue(args, work, budget):
         if not job or not job.get("staging"):
             raise GalleryError("缺少可恢复的远端原包回执。")
         decide(job["album"], job["label"], "stage")
-        from .storage import process_lock
         with process_lock(queue.path.with_suffix(".worker")):
             github.download_stage(job["staging"], Path(job["source"]))
             job["restoredAt"] = time.time()

@@ -9,18 +9,31 @@ import tempfile
 import time
 from pathlib import Path
 
-from .archives import MAGIC, prefix, VOLUME
+from .archives import MAGIC, archive_parts, prefix, VOLUME
 from .catalog import INDEX, ROOT, empty_index, merge_album, validate_index
 from .github import GitHub, RemoteError
 from .permissions import audit, check_public, decide, registration
 from .processor import password_value, prepare, verify_prepared
 from .release import GitHubRelease, publish, verify_catalog
-from .storage import ASSET_LIMIT, GIB, Budget, GalleryError, file_digest, process_lock, read_json, regular_file, write_json
+from .storage import ASSET_LIMIT, CHUNK, GIB, Budget, GalleryError, file_digest, process_lock, read_json, regular_file, write_json
 
 BRANCH = "gallery-queue"
 QUEUE_FILE = "automation/queue.json"
 LOCAL = ROOT / ".gallery/queue.sqlite3"
 TERMINAL = {"done", "completed_private"}
+
+
+def source_digest(path, budget):
+    if not VOLUME.fullmatch(path.name):
+        return file_digest(path, budget)
+    digest, size = hashlib.sha256(), 0
+    for part in archive_parts(path):
+        with part.open("rb") as stream:
+            while chunk := stream.read(CHUNK):
+                budget.check()
+                size += len(chunk)
+                digest.update(chunk)
+    return size, digest.hexdigest()
 
 
 class LocalQueue:
@@ -29,6 +42,7 @@ class LocalQueue:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS rejections (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=30)
@@ -45,6 +59,15 @@ class LocalQueue:
             db.execute("INSERT INTO jobs VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body=excluded.body",
                        (job["id"], json.dumps(job, ensure_ascii=False)))
 
+    def reject(self, source, reason):
+        with self.connect() as db:
+            db.execute("INSERT INTO rejections(body) VALUES (?)", (json.dumps({"source": str(source),
+                       "status": "rejected", "reason": reason, "at": time.time()}, ensure_ascii=False),))
+
+    def rejections(self):
+        with self.connect() as db:
+            return [json.loads(row[0]) for row in db.execute("SELECT body FROM rejections ORDER BY id")]
+
     def enqueue(self, source, budget):
         source = Path(source).absolute()
         if not regular_file(source):
@@ -59,22 +82,25 @@ class LocalQueue:
             raise GalleryError("当前导入器仅支持签名为 7z 的原始图包，扩展名不决定格式。")
         if source.stat().st_size < ASSET_LIMIT:
             budget.check(source.stat().st_size)
-        size, digest = file_digest(source, budget)
+        size, digest = source_digest(source, budget)
         job_id = album_id + "-" + digest
-        existing = next((j for j in self.list() if j["id"] == job_id), None)
-        if existing:
-            # Allow the same original file to be relocated without duplicating work.
-            existing["source"] = str(source)
-            self.put(existing)
-            return {"duplicate": True, "job": existing}
         status = "oversize" if size >= ASSET_LIMIT else "registered"
         if VOLUME.fullmatch(source.name):
             status = "multipart"
         job = {"id": job_id, "album": album_id, "label": permission["label"], "source": str(source),
                "size": size, "sha256": digest, "status": status, "attempts": 0, "created": time.time(),
-               "retryAfter": 0, "failure": None}
-        self.put(job)
-        return {"duplicate": False, "job": job}
+               "retryAfter": 0, "failure": None, "lane": status if status in ("oversize", "multipart") else "cloud"}
+        with self.connect() as db:
+            inserted = db.execute("INSERT INTO jobs VALUES (?, ?) ON CONFLICT(id) DO NOTHING",
+                                  (job_id, json.dumps(job, ensure_ascii=False))).rowcount
+            current = json.loads(db.execute("SELECT body FROM jobs WHERE id=?", (job_id,)).fetchone()[0])
+        # A duplicate must never reset another process's live progress or failure.
+        if not inserted and current["source"] != str(source) and not Path(current["source"]).exists():
+            with process_lock(self.path.with_suffix(".worker")):
+                current = next(j for j in self.list() if j["id"] == job_id)
+                current["source"] = str(source)
+                self.put(current)
+        return {"duplicate": not bool(inserted), "job": current}
 
 
 class CloudQueue:
@@ -151,7 +177,11 @@ def upload_pending(queue, budget, progress=print):
     cloud = CloudQueue(github)
     with process_lock(queue.path.with_suffix(".worker")):
         for job in queue.list():
+            if job.get("lane") in ("oversize", "multipart") or job["size"] >= ASSET_LIMIT:
+                continue
             if job["status"] in TERMINAL | {"queued", "oversize", "multipart"}:
+                continue
+            if job.get("staging") and job["status"] in ("processing", "pending_index", "paused", "blocked"):
                 continue
             if job.get("retryAfter", 0) > time.time():
                 continue
@@ -192,7 +222,7 @@ def local_process(queue, budget, work, password_file=None):
                 continue
             try:
                 decide(job["album"], job["label"], "process")
-                if file_digest(Path(job["source"]), budget) != (job["size"], job["sha256"]):
+                if source_digest(Path(job["source"]), budget) != (job["size"], job["sha256"]):
                     raise GalleryError("源文件已变化，停止本地处理。")
                 batch = work / job["id"] / job["album"]
                 job.update(status="processing", attempts=job["attempts"] + 1)
@@ -220,6 +250,15 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
     for job_id, snapshot in snapshots.items():
         if selected and selected != job_id:
             continue
+        if snapshot["status"] == "completed_private" and not private_only:
+            try:
+                decide(snapshot["album"], snapshot["label"], "publish")
+            except GalleryError:
+                continue
+            # Once a genuine permission record is added, finish the existing task
+            # without requiring another upload or another per-album approval.
+            cloud.patch(job_id, status="queued")
+            snapshot = {**snapshot, "status": "queued"}
         if snapshot["status"] in TERMINAL | {"pending_index", "blocked", "paused"} or snapshot.get("retryAfter", 0) > time.time():
             continue
         if snapshot.get("leaseUntil", 0) > time.time():
@@ -245,6 +284,9 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
                                 separators=(",", ":")).encode()).hexdigest(),
                             publicAcceptance="pending_permission" if not publish_allowed else "private_only")
                 continue
+            live_records, _ = github.get_file("catalog/permissions.json")
+            live_registration, _ = github.get_text("docs/RESOURCES.md")
+            check_public(index, records=live_records["albums"], registrations=live_registration)
             # Reuse only a release owned by this exact source task; never overwrite revisions.
             tag = job.get("targetTag")
             if not tag:
@@ -281,6 +323,7 @@ def finalize(github, budget):
             parent = github.request("git/ref/heads/main")["object"]["sha"]
             current, sha = github.get_file("catalog/index.json", parent)
             records, _ = github.get_file("catalog/permissions.json", parent)
+            registrations, _ = github.get_text("docs/RESOURCES.md", parent)
             merged = copy.deepcopy(current)
             for job in pending:
                 candidate, _ = github.get_file(job["candidate"], BRANCH)
@@ -288,12 +331,12 @@ def finalize(github, budget):
                 if len(candidate["albums"]) != 1 or candidate["albums"][0]["id"] != job["album"]:
                     raise GalleryError("候选与任务编号不一致。")
                 album = candidate["albums"][0]
-                decide(album["id"], album["source"]["label"], "publish", records=records["albums"])
+                decide(album["id"], album["source"]["label"], "publish", records=records["albums"], registrations=registrations)
                 verify_catalog(candidate, budget)
                 merged = merge_album(merged, album)
             validate_index(merged)
             for album in merged["albums"]:
-                decide(album["id"], album["source"]["label"], "publish", records=records["albums"])
+                decide(album["id"], album["source"]["label"], "publish", records=records["albums"], registrations=registrations)
             check_public(merged)
             verify_catalog(merged, budget)
             if current == merged:
@@ -391,6 +434,9 @@ def cleanup_check(queue, github, job_id, recovery=None):
         raise GalleryError("缺少远端暂存核验回执；禁止清理。")
     decide(job["album"], job["label"], "stage")
     source = Path(job["source"])
+    remote = CloudQueue(github).read()[0]["jobs"].get(job_id)
+    if not remote or remote["staging"] != job["staging"]:
+        raise GalleryError("源包尚未完成云端队列登记；请先恢复任务，未删除下载副本。")
     github.verify_stage(job["staging"])
     if recovery is not None:
         recovery = Path(recovery).resolve(strict=True)

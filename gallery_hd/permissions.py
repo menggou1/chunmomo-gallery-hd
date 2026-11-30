@@ -17,13 +17,17 @@ def validate_records(value):
     return value["albums"]
 
 
-def registration(album_id):
+def registration(album_id, source_text=None):
     # Read the maintained registration; do not duplicate its range in code.
-    for line in (ROOT / "docs/RESOURCES.md").read_text(encoding="utf-8").splitlines():
+    labels = set()
+    text = (ROOT / "docs/RESOURCES.md").read_text(encoding="utf-8") if source_text is None else source_text
+    for line in text.splitlines():
         match = re.fullmatch(r"\|\s*(\d+)(?:[–—-](\d+))?\s*\|\s*`([a-z_]+)`\s*\|", line)
         if match and int(match[1]) <= int(album_id) <= int(match[2] or match[1]):
-            return match[3]
-    return None
+            labels.add(match[3])
+    if len(labels) > 1:
+        raise GalleryError("来源登记存在冲突；拒绝处理及发布。")
+    return next(iter(labels), None)
 
 
 def number_gate(album_id, records):
@@ -38,17 +42,22 @@ def number_gate(album_id, records):
         raise GalleryError("该编号已登记为未授权，编号否决优先。")
 
 
-def decide(album_id, label=None, action="process", *, records=None):
+def decide(album_id, label=None, action="process", *, records=None, registrations=None):
     records = validate_records(read_json(RECORDS)) if records is None else validate_records({"schemaVersion": 1, "albums": records})
     number_gate(album_id, records)
     record = records.get(album_id, {})
-    registered = registration(album_id) or record.get("label")
+    documented = registration(album_id, registrations)
+    if documented and record.get("label") and documented != record["label"]:
+        raise GalleryError("来源登记与独立记录中的标识冲突；不得重标记扩大许可。")
+    registered = documented or record.get("label")
+    if registered not in LABELS:
+        raise GalleryError("来源标识未登记或未知；不能通过入口参数补出来源许可。")
     label = label if label is not None else registered
     if registered and label != registered:
         raise GalleryError("来源标识与原登记不一致；不得通过重标记改变许可范围。")
     if label not in LABELS:
         raise GalleryError("来源标识缺失或未知，默认拒绝。")
-    if not record.get("evidence") or not record.get("reviewer"):
+    if not record.get("evidence", "").strip() or not record.get("reviewer", "").strip():
         raise GalleryError("缺少独立许可依据或操作授权记录；标识本身不构成许可。")
     if action == "process":
         allowed = record.get("processingAllowed") is True
@@ -70,9 +79,9 @@ def decide(album_id, label=None, action="process", *, records=None):
             "reviewer": record["reviewer"]}
 
 
-def check_public(index):
+def check_public(index, *, records=None, registrations=None):
     for album in index["albums"]:
-        decide(album["id"], album["source"]["label"], "publish")
+        decide(album["id"], album["source"]["label"], "publish", records=records, registrations=registrations)
 
 
 def audit(index):

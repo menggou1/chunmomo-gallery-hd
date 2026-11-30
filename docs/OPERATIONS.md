@@ -56,7 +56,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Che
 
 `Install` 预期 pip check 无冲突，`Check` 显示容量及权限审查；依赖安装失败恢复网络后重复 Install，不删除已有环境。`permission-audit` 显示阻断原因；001 process 通过，publish/ archive 在许可不足时退出1。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。上传中断重跑会复用已核验附件；单附件不支持字节续传，未完成附件保留并新建非公开重试位置。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。未知编号/标识、许可不足、同名摘要冲突均停止并保留原件。
 
-状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或获准公开后 `pending_index`→`done`。失败为 failed（记录原因、尝试次数及 retryAfter），运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
+状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或获准公开后 `pending_index`→`done`。真正许可补齐并进入main后，调度可自动继续已有非公开任务，无须再次上传或逐册批准。失败为 failed（记录原因、尝试次数及 retryAfter），拒绝登记的原因也保存在本地。运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
 
 ```powershell
 # 用本地队列处理真实原包；密码从文件读取而非命令行内容。
@@ -71,7 +71,7 @@ $job = ($tasks | Where-Object album -eq '001' | Select-Object -First 1).id
 & $py -m http.server 8000 --bind 127.0.0.1 --directory dist/review-001
 ```
 
-local 预期 `verified:local, assets:141`（真实001），失败时保持源文件和失败报告，修复磁盘/密码后重跑；prepared 存在时复核后复用。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
+local 预期 `verified:local, assets:141`（真实001），失败时保持源文件和失败报告，修复磁盘/密码后重跑；prepared 存在时复核后复用。原始分卷摘要覆盖全部卷的连续字节，处理后仍保持独立队列，不将首卷误当完整源包上传。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
 
 ```powershell
 # 默认实际下载保留的远端原包验证独立恢复来源；仅检查，不删除。

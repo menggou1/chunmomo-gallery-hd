@@ -45,10 +45,22 @@ function Upload-Archives([bool] $Multiple) {
     Write-Host 'queued 且存在 remoteVerifiedAt 表示源包核验及队列登记成功。失败项请保留原件。'
 }
 function Show-Queue {
+    & $VenvPython -m gallery_hd queue cloud-status *> $null
+    if ($LASTEXITCODE -ne 0) { Write-Host '云端暂不可用，以下显示本地保留进度。' }
     $raw = & $VenvPython -m gallery_hd queue status
     if ($LASTEXITCODE -ne 0) { throw '无法读取本地队列。' }
     $queue = $raw | ConvertFrom-Json
-    $queue.tasks | Select-Object album,label,status,photos,assets,failure | Format-Table -Wrap
+    $states = @{
+        registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='等待云端'
+        processing='正在处理'; prepared='本地核验通过'; failed='失败，可重试'; blocked='权限阻断'
+        completed_private='非公开处理完成'; pending_index='等待索引合并'; done='索引已提交'
+        oversize='超大包待本地处理'; multipart='原始分卷待本地处理'; paused='已暂停'
+    }
+    $queue.tasks | Select-Object @{n='相册';e={$_.album}},@{n='来源';e={$_.label}},
+        @{n='状态';e={if($states.ContainsKey($_.status)){$states[$_.status]}else{$_.status}}},
+        @{n='上传';e={if($_.progress){'{0:N1}%' -f (100*$_.progress.bytes/$_.progress.total)}}},
+        @{n='照片';e={$_.photos}},@{n='失败原因';e={$_.failure}} | Format-Table -Wrap
+    if ($queue.rejected) { $queue.rejected | Select-Object @{n='未登记文件';e={$_.source}},@{n='拒绝原因';e={$_.reason}} | Format-Table -Wrap }
 }
 function Show-Cloud {
     $raw = & $VenvPython -m gallery_hd queue cloud-status
@@ -56,6 +68,7 @@ function Show-Cloud {
     $state = $raw | ConvertFrom-Json
     $state.jobs.PSObject.Properties.Value | Select-Object album,label,status,attempts,failure | Format-Table -Wrap
     $state.deployments | ConvertTo-Json -Depth 8
+    $state.repositoryState | ConvertTo-Json -Depth 8
     $choice = (Read-Host '云端任务操作：P 暂停 / R 恢复 / 回车返回').Trim().ToUpperInvariant()
     if ($choice -in @('P','R')) {
         $jobs = @($state.jobs.PSObject.Properties.Value)

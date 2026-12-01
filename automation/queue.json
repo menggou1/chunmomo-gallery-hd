@@ -388,10 +388,14 @@
       "retryAfter": 1796081120.904401
     },
     "74156bed76d2564dd233f93e70434a2cee503046": {
-      "status": "dispatched",
+      "status": "deployed",
       "targetSHA": "74156bed76d2564dd233f93e70434a2cee503046",
       "at": 1796092842.2114604,
-      "runNotBefore": 1796092838.9221427
+      "runNotBefore": 1796092838.9221427,
+      "run": 46562882611,
+      "conclusion": "success",
+      "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46562882611",
+      "retryAfter": 1796094060.1532001
     }
   },
   "queueCASProbe": {

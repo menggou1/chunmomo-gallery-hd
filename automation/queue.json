@@ -497,12 +497,13 @@
         "draft": true,
         "tag": "source-017-f340489fc94f878c48830fe751ae966e2650b6be1aa7a58d55e3422635e434ce"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1796127510.580155,
-      "owner": "46622097972"
+      "retryAfter": 1796120453.0589688,
+      "failure": "过滤器无法读取图片：0005.jpg",
+      "leaseUntil": 0,
+      "owner": "46622097972",
+      "updated": 1796120333.6506052
     },
     "016-75bfc162de060a45d71b8c6f6000598e275957a739fc88906bb4392974b2b36a": {
       "id": "016-75bfc162de060a45d71b8c6f6000598e275957a739fc88906bb4392974b2b36a",

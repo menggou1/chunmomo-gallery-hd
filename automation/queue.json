@@ -296,14 +296,16 @@
         "draft": true,
         "tag": "source-011-2745b865c87df144953cd53a18b155cc98979adaef4ef9fdba116df12899752d"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1796099880.5201497,
+      "leaseUntil": 0,
       "owner": "46562513344",
       "targetTag": "album-011-hd-v1",
-      "updated": 1796092713.3146293
+      "updated": 1796092813.175709,
+      "candidate": "automation/candidates/011-2745b865c87df144953cd53a18b155cc98979adaef4ef9fdba116df12899752d.json",
+      "publicAcceptance": "pending_index"
     }
   },
   "deployments": {

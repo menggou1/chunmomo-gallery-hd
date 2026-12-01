@@ -296,7 +296,7 @@
         "draft": true,
         "tag": "source-011-2745b865c87df144953cd53a18b155cc98979adaef4ef9fdba116df12899752d"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -305,7 +305,8 @@
       "targetTag": "album-011-hd-v1",
       "updated": 1796092813.175709,
       "candidate": "automation/candidates/011-2745b865c87df144953cd53a18b155cc98979adaef4ef9fdba116df12899752d.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "74156bed76d2564dd233f93e70434a2cee503046"
     }
   },
   "deployments": {
@@ -385,6 +386,9 @@
       "conclusion": "success",
       "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/46449805037",
       "retryAfter": 1796081120.904401
+    },
+    "74156bed76d2564dd233f93e70434a2cee503046": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

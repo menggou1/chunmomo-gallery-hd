@@ -500,7 +500,7 @@
         "draft": true,
         "tag": "source-017-f340489fc94f878c48830fe751ae966e2650b6be1aa7a58d55e3422635e434ce"
       },
-      "status": "failed",
+      "status": "paused",
       "attempts": 2,
       "retryAfter": 1796121050.260214,
       "failure": "过滤器无法读取图片：0005.jpg",

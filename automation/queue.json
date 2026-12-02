@@ -1120,7 +1120,7 @@
         "draft": true,
         "tag": "source-040-6486af62fb0d384b810fe0042151e43ec071e48efe3fd58ce018b7f78f65bd3d"
       },
-      "status": "failed",
+      "status": "paused",
       "attempts": 2,
       "retryAfter": 1796213693.3372965,
       "failure": "过滤器无法读取图片：DSC05782.jpg",

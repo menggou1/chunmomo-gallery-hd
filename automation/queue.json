@@ -1136,10 +1136,12 @@
         "draft": true,
         "tag": "source-038-0fad7a2e9647a70b743a6aa703fe5e3da0636eafc1f4037823bc87d45df34193"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1796219215.80297,
+      "owner": "46868420211"
     },
     "039-c59c62d2f95c73c089ef5b922b217e2d0fc4bb3eea5895a520ac3ef8f665c038": {
       "id": "039-c59c62d2f95c73c089ef5b922b217e2d0fc4bb3eea5895a520ac3ef8f665c038",

@@ -703,6 +703,21 @@
       ],
       "evidence": "public",
       "reviewer": "a"
+    },
+    "037": {
+      "label": "public",
+      "processingAllowed": true,
+      "privateUploadAllowed": true,
+      "redistributionVerified": true,
+      "maintainerApproved": true,
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
+      "evidence": "public",
+      "reviewer": "a"
     }
   }
 }

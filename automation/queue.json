@@ -938,10 +938,12 @@
         "draft": true,
         "tag": "source-046-3f56571184123104855502d5aabcd6305fc172b92df2c66408981c5f91d1d5e2"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1796216828.6167812,
+      "owner": "46867944281"
     }
   },
   "deployments": {

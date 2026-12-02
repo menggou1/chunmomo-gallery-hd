@@ -801,14 +801,16 @@
         "draft": true,
         "tag": "source-025-c745c5fbd3d893d3e1cdf6c378d802cd265e333fc98a7e5a2f1e4d9008ebbe5b"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1796201363.2745585,
+      "leaseUntil": 0,
       "owner": "46819509994",
       "targetTag": "album-025-hd-v1",
-      "updated": 1796194274.2361343
+      "updated": 1796194536.7443497,
+      "candidate": "automation/candidates/025-c745c5fbd3d893d3e1cdf6c378d802cd265e333fc98a7e5a2f1e4d9008ebbe5b.json",
+      "publicAcceptance": "pending_index"
     },
     "024-91578511d217b13733615ac3d15eac1f1c833bce1ca25614ff4c6ceb86e5c352": {
       "id": "024-91578511d217b13733615ac3d15eac1f1c833bce1ca25614ff4c6ceb86e5c352",

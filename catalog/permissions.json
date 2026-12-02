@@ -718,6 +718,21 @@
       ],
       "evidence": "public",
       "reviewer": "a"
+    },
+    "036": {
+      "label": "public",
+      "processingAllowed": true,
+      "privateUploadAllowed": true,
+      "redistributionVerified": true,
+      "maintainerApproved": true,
+      "scope": [
+        "original",
+        "preview",
+        "thumbnail",
+        "archive"
+      ],
+      "evidence": "public",
+      "reviewer": "a"
     }
   }
 }

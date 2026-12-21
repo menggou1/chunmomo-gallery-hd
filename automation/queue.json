@@ -121,14 +121,16 @@
         "draft": true,
         "tag": "source-007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 3,
       "retryAfter": 1796042069.260364,
-      "failure": "过滤器只支持静态图片。",
-      "leaseUntil": 1797846267.1398091,
+      "failure": null,
+      "leaseUntil": 0,
       "owner": "50752807741",
-      "updated": 1797839167.0342364,
-      "targetTag": "album-007-hd-v1"
+      "updated": 1797839465.828517,
+      "targetTag": "album-007-hd-v1",
+      "candidate": "automation/candidates/007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f.json",
+      "publicAcceptance": "pending_index"
     },
     "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73": {
       "id": "004-73961a1a26706ecd5d12bc450fe24afc9d1e8bdd7a551141e8b4a785ea3dcf73",

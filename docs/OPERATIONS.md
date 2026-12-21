@@ -314,7 +314,7 @@ Copy-Item -Path 'site/*' -Destination dist/layout-review-new -Force
 & $py -m tests.automation_browser --site-root dist/layout-review-new --report work/layout-review-new.json --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 ```
 
-预期 `passed=True`、`threeVersionsHTTP200=True`、`titleLink=True`、`hoverLabelHidden=True`；`justifiedWidths` 记录桌面和手机视口，完整行应等高并两端对齐，末行自然收尾，页面无横向溢出。图片在列表仅请求缩略图，查看器按需实际加载预览和原图。失败时保留报告，检查真实图片资源、浏览器路径、响应和布局，再用新报告重试。没有许可样本时标记待验收。可直接打开报告同名 PNG 查看浏览器实际截图。
+预期 `passed=True`、`threeVersionsHTTP200=True`、`titleLink=True`、`hoverLabelHidden=True`；`justifiedWidths` 记录桌面和手机视口，完整行应等高并两端对齐；全册统一计算分行，尽量填满末行，避免横图被压得过小。`allPhotosDecoded=True` 表示真实图片已经逐张滚动加载，截图不会遗漏尚未进入视口的图片。页面无横向溢出。图片在列表仅请求缩略图，查看器按需实际加载预览和原图。失败时保留报告，检查真实图片资源、浏览器路径、响应和布局，再用新报告重试。没有许可样本时标记待验收。可直接打开报告同名 PNG 查看浏览器实际截图。
 
 历史逐像素对照保存于 [当时的验收记录](acceptance/ui-parity-resource-filter.md)。旧版布局与当前响应式优化存在预期差异，当前验收以上述真实页面和布局断言为准。
 

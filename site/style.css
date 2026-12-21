@@ -321,7 +321,7 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: start;
-  gap: 8px;
+  gap: 5px;
 }
 .photo {
   position: relative;

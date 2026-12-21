@@ -50,7 +50,7 @@ def main():
             expect(image).to_have_js_property("complete", True)
             assert image.evaluate("img => img.naturalWidth") > 0
             layouts = []
-            for width in (1280, 900, 760, 390, 320, 1280):
+            for width in (1920, 1280, 900, 760, 390, 320, 1280):
                 page.set_viewport_size({"width": width, "height": 900})
                 page.wait_for_function("""() => {
                     const grid = document.querySelector('.photo-grid');
@@ -69,6 +69,14 @@ def main():
                             Math.abs(row.at(-1).right - bounds.right) < 1));
                 }""")
                 assert page.evaluate("document.documentElement.scrollWidth") == width
+                if width in (1920, 1280, 390):
+                    grid = page.locator('.photo-grid').bounding_box()
+                    last = page.locator('.photo').last.bounding_box()
+                    assert abs(last['x'] + last['width'] - grid['x'] - grid['width']) < 1
+                    wide_widths = page.locator('.photo').evaluate_all("""tiles => tiles
+                        .filter(tile => { const img = tile.querySelector('img'); return img.width > img.height; })
+                        .map(tile => tile.getBoundingClientRect().width)""")
+                    assert min(wide_widths) >= {1920: 500, 1280: 480, 390: 220}[width]
                 layouts.append(width)
             opener = page.locator('.photo .open-photo').first
             opener.hover()
@@ -92,11 +100,17 @@ def main():
             assert any(r["url"] == origin + first["original"]["url"] and r["status"] == 200 for r in responses)
             page.keyboard.press("Escape")
             expect(page.get_by_role("dialog")).not_to_be_visible()
+            # Scroll through all real lazy-loaded images before producing visual evidence.
+            for tile in page.locator('.photo').all():
+                tile.scroll_into_view_if_needed()
+                tile.locator('.image-frame:not(.loading):not(.failed)').wait_for(timeout=30000)
+            assert page.locator('.photo .image-frame:not(.loading):not(.failed)').count() == 47
+            page.evaluate('window.scrollTo(0, 0)')
             assert not errors, errors
             assert not [r for r in responses if r["status"] >= 400], responses
             result.update(requests=responses, pageErrors=errors, threeVersionsHTTP200=True,
                           thumbnailOnlyBeforeOpening=True, justifiedWidths=layouts, titleLink=True,
-                          hoverLabelHidden=True, passed=True)
+                          hoverLabelHidden=True, allPhotosDecoded=True, passed=True)
             page.screenshot(path=str(args.report.with_suffix(".png")), full_page=True)
             browser.close()
     finally:

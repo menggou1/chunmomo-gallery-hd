@@ -188,28 +188,42 @@ async function renderAlbum(id, current) {
             if (!width)
                 return;
             const gap = parseFloat(getComputedStyle(grid).columnGap);
-            const targetHeight = Math.max(120, Math.min(240, width / 5));
-            let start = 0;
-            while (start < ratios.length) {
-                let end = start + 1;
-                let ratio = ratios[start];
-                const height = (sum, count) => (width - gap * (count - 1)) / sum;
-                // Choose the row whose natural height comes closest to the target.
-                while (end < ratios.length) {
-                    const currentHeight = height(ratio, end - start);
-                    const nextHeight = height(ratio + ratios[end], end - start + 1);
-                    if (Math.abs(currentHeight - targetHeight) <= Math.abs(nextHeight - targetHeight))
+            const targetHeight = Math.max(200, Math.min(440, width / 3.4));
+            const count = ratios.length;
+            const costs = new Array(count + 1).fill(Infinity);
+            const rowEnds = new Array(count);
+            const rowHeights = new Array(count);
+            costs[count] = 0;
+            // Balance the whole album before placing rows, including the last one.
+            // This avoids leaving one or two tiny photos on an otherwise empty row.
+            for (let start = count - 1; start >= 0; start--) {
+                let ratio = 0;
+                for (let end = start + 1; end <= count; end++) {
+                    ratio += ratios[end - 1];
+                    const rowHeight = (width - gap * (end - start - 1)) / ratio;
+                    if (rowHeight <= 0)
                         break;
-                    ratio += ratios[end++];
+                    const deviation = (rowHeight - targetHeight) / targetHeight;
+                    const cost = deviation ** 2 * (end - start) + costs[end];
+                    if (cost < costs[start]) {
+                        costs[start] = cost;
+                        rowEnds[start] = end;
+                        rowHeights[start] = rowHeight;
+                    }
+                    // Adding further images can only shrink this row.
+                    if (rowHeight < targetHeight * 0.55)
+                        break;
                 }
-                const rowHeight = height(ratio, end - start);
-                const displayHeight = end === ratios.length ? Math.min(rowHeight, targetHeight) : rowHeight;
+            }
+            for (let start = 0; start < count; start = rowEnds[start]) {
+                const end = rowEnds[start];
+                const rowHeight = rowHeights[start];
+                const displayHeight = end === count ? Math.min(rowHeight, targetHeight * 1.25) : rowHeight;
                 for (let i = start; i < end; i++) {
                     // Round down so fractional CSS pixels cannot wrap the final tile.
                     figures[i].style.width = `${Math.floor(ratios[i] * displayHeight * 64) / 64}px`;
                     figures[i].style.height = `${displayHeight}px`;
                 }
-                start = end;
             }
         }
         layout();

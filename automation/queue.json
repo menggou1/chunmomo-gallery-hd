@@ -1422,12 +1422,12 @@
         "draft": true,
         "tag": "source-058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1797869140.1536934,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "50836790666",
+      "leaseUntil": 1797878529.4866805,
+      "owner": "50843612859",
       "targetTag": "album-058-hd-v1",
       "updated": 1797869020.6135192
     },

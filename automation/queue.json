@@ -1422,14 +1422,14 @@
         "draft": true,
         "tag": "source-058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 2,
-      "retryAfter": 1797869140.1536934,
-      "failure": null,
-      "leaseUntil": 1797878529.4866805,
+      "retryAfter": 1797871802.528641,
+      "failure": "远端附件 015-original.jpg 的状态、大小、SHA-256 或 URL 不符合回执。",
+      "leaseUntil": 0,
       "owner": "50843612859",
       "targetTag": "album-058-hd-v1",
-      "updated": 1797869020.6135192
+      "updated": 1797871563.3465695
     },
     "054-9a08a2020dc672195fc79ffccd7c996377be1472e30e4c428cb6c55991f752b0": {
       "id": "054-9a08a2020dc672195fc79ffccd7c996377be1472e30e4c428cb6c55991f752b0",

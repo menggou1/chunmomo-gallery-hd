@@ -36,6 +36,7 @@ app.append(skip, header, main, footer);
 let catalog;
 let generation = 0;
 let closePreview;
+let photoLayout;
 let query = '', tag = '', sort = 'oldest';
 function failure(error, retry) {
     const box = element('div', 'message');
@@ -122,8 +123,12 @@ function renderCatalog(mode) {
             const overlay = element('div', 'cover-overlay');
             overlay.append(element('span', 'album-number', album.id), element('span', 'picture-count', `${album.imageCount} 张`));
             const info = element('div', 'card-info');
+            const title = element('a', 'album-title', album.name);
+            title.href = `#album/${album.id}`;
             const text = element('div');
-            text.append(element('h3', '', album.name));
+            const heading = element('h3');
+            heading.append(title);
+            text.append(heading);
             info.append(text, favoriteButton(album, mode === 'favorites' ? update : undefined));
             card.append(link, overlay, info);
             grid.append(card);
@@ -166,20 +171,50 @@ async function renderAlbum(id, current) {
         heading.append(back, element('span', 'album-number', album.id), element('h1', '', album.name), element('span', 'muted', `${album.imageCount} 张图片`));
         const grid = element('div', 'photo-grid');
         grid.setAttribute('aria-label', '相册图片');
-        let shown = 0;
-        function append() {
-            const end = album.images.length;
-            for (; shown < end; shown++) {
-                const index = shown, picture = album.images[index];
-                const figure = element('figure', 'photo');
-                const frame = imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.thumbnail), `${album.name} · ${picture.filename}`, picture.width, picture.height);
-                const open = button(`预览 ${picture.filename}`, () => preview(album, index, open), 'open-photo');
-                figure.append(frame, open);
-                grid.append(figure);
+        const figures = album.images.map((picture, index) => {
+            const figure = element('figure', 'photo');
+            const thumbnail = picture.variants.thumbnail;
+            const frame = imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.thumbnail), `${album.name} · ${picture.filename}`, thumbnail.width, thumbnail.height);
+            const open = button('', () => preview(album, index, open), 'open-photo');
+            open.setAttribute('aria-label', `预览 ${picture.filename}`);
+            figure.append(frame, open);
+            grid.append(figure);
+            return figure;
+        });
+        main.replaceChildren(heading, grid);
+        const ratios = album.images.map(({ variants }) => variants.thumbnail.width / variants.thumbnail.height);
+        function layout() {
+            const width = grid.getBoundingClientRect().width;
+            if (!width)
+                return;
+            const gap = parseFloat(getComputedStyle(grid).columnGap);
+            const targetHeight = Math.max(120, Math.min(240, width / 5));
+            let start = 0;
+            while (start < ratios.length) {
+                let end = start + 1;
+                let ratio = ratios[start];
+                const height = (sum, count) => (width - gap * (count - 1)) / sum;
+                // Choose the row whose natural height comes closest to the target.
+                while (end < ratios.length) {
+                    const currentHeight = height(ratio, end - start);
+                    const nextHeight = height(ratio + ratios[end], end - start + 1);
+                    if (Math.abs(currentHeight - targetHeight) <= Math.abs(nextHeight - targetHeight))
+                        break;
+                    ratio += ratios[end++];
+                }
+                const rowHeight = height(ratio, end - start);
+                const displayHeight = end === ratios.length ? Math.min(rowHeight, targetHeight) : rowHeight;
+                for (let i = start; i < end; i++) {
+                    // Round down so fractional CSS pixels cannot wrap the final tile.
+                    figures[i].style.width = `${Math.floor(ratios[i] * displayHeight * 64) / 64}px`;
+                    figures[i].style.height = `${displayHeight}px`;
+                }
+                start = end;
             }
         }
-        append();
-        main.replaceChildren(heading, grid);
+        layout();
+        photoLayout = new ResizeObserver(layout);
+        photoLayout.observe(grid);
     }
     catch (error) {
         if (current === generation)
@@ -261,6 +296,8 @@ function preview(album, start, opener) {
 }
 async function route() {
     closePreview?.();
+    photoLayout?.disconnect();
+    photoLayout = undefined;
     const current = ++generation;
     main.replaceChildren();
     pruneImages();

@@ -24,7 +24,7 @@ def check_pages(browser, site, catalog, *, local):
     requests = []
     page.on("request", lambda request: requests.append(request.url))
     page.goto(site)
-    page.locator('a[href="#album/002"]').click()
+    page.locator('.album-title[href="#album/002"]').click()
     tiles = page.locator(".photo")
     expect(tiles).to_have_count(len(assets))
     for index in range(2):

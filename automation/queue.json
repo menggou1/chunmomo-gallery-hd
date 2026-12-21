@@ -1344,7 +1344,7 @@
         "draft": true,
         "tag": "source-051-ce155ef3dcdd471b3a6416b85ce6a9daa8d9ebf74554de91e82c00d180c655c6"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -1353,7 +1353,8 @@
       "targetTag": "album-051-hd-v1",
       "updated": 1797843551.0043452,
       "candidate": "automation/candidates/051-ce155ef3dcdd471b3a6416b85ce6a9daa8d9ebf74554de91e82c00d180c655c6.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "1db639daa1603b74403e04a967c6988d4876e3dc"
     }
   },
   "deployments": {
@@ -1559,6 +1560,9 @@
       "targetSHA": "ec69faa52172244f1616069478f1b9d165006cf4",
       "at": 1797842322.013505,
       "runNotBefore": 1797842319.1752098
+    },
+    "1db639daa1603b74403e04a967c6988d4876e3dc": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

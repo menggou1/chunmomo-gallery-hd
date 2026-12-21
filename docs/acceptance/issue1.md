@@ -48,4 +48,4 @@ Windows PowerShell 5.1.26100.8875 实测 Status 正常显示中文，管道重�
 
 普通 Python 单元测试 5 项通过，002 样本组因未配置样本目录跳过。pip check、actionlint、TypeScript 检查及编译通过，前端生成文件无内容变化。此前历史验收记录见 [自动化](automation.md)、[命名迁移](release-naming.md)、[前端复刻与内容过滤](ui-parity-resource-filter.md)。
 
-新草稿导入工作流 [50741717817](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50741717817) 的两次 runner 准备均失败，原因是无法解析 checkout v7 固定提交，同一提交经官方 GitHub API 核对存在，CI、修复、Pages 的同一固定版本实际成功。新工作流单独改用经官方 API 核实的 checkout 和 setup-python v6 固定提交后待复测。
+新草稿导入工作流 [50741717817](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50741717817) 的两次 runner 准备均失败，原因是无法解析 checkout v7 固定提交，同一提交经官方 GitHub API 核对存在，CI、修复、Pages 的同一固定版本实际成功。新工作流第一次调整时仅 setup-python 引用实际变更，运行 [50742409269](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50742409269) 仍因原 checkout 引用在准备阶段失败。进一步确认新工作流原 checkout 引用抄写时缺少字符，现已核对 checkout 与 setup-python 的官方 v6 完整固定提交，待复测。

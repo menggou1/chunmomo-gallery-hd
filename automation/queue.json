@@ -509,12 +509,12 @@
         "draft": true,
         "tag": "source-017-f340489fc94f878c48830fe751ae966e2650b6be1aa7a58d55e3422635e434ce"
       },
-      "status": "queued",
-      "attempts": 2,
+      "status": "processing",
+      "attempts": 3,
       "retryAfter": 1796121050.260214,
       "failure": "过滤器无法读取图片：0005.jpg",
-      "leaseUntil": 0,
-      "owner": "46622467835",
+      "leaseUntil": 1797847161.2109175,
+      "owner": "50752807741",
       "updated": 1796120810.867278
     },
     "016-75bfc162de060a45d71b8c6f6000598e275957a739fc88906bb4392974b2b36a": {

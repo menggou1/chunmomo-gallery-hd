@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -18,6 +19,10 @@ class RemoteError(GalleryError):
     def __init__(self, code, delay=0):
         self.code, self.delay = code, delay
         super().__init__(f"GitHub HTTP {code}；" + (f"至少等待 {delay} 秒后恢复。" if delay else "请检查权限、网络或并发更新。"))
+
+
+class StageMismatch(GalleryError):
+    pass
 
 
 class ProgressStream(UploadStream):
@@ -164,36 +169,84 @@ class GitHub:
         return self.request("releases", "POST", {"tag_name": tag, "target_commitish": target,
                             "name": title or tag, "draft": draft, "make_latest": "false"})
 
-    def stage(self, path, album_id, size, digest, progress):
-        release = self.ensure_release(f"source-{album_id}-{digest}", draft=True)
-        name = "source.7z"
-        asset = self.assets(release).get(name)
-        if asset and asset.get("state") == "starter":
-            # Preserve abandoned remote uploads; a fresh private attempt is recoverable.
-            base = f"source-{album_id}-{digest}-retry-"
-            attempts = [int(r["tag_name"][len(base):]) for r in self.releases()
-                        if r["tag_name"].startswith(base) and r["tag_name"][len(base):].isdigit()]
-            release = self.ensure_release(base + str(max(attempts, default=0) + 1), draft=True)
-            asset = self.assets(release).get(name)
-        if not asset:
-            url = release["upload_url"].split("{")[0] + "?" + urlencode({"name": name})
+    def stage_candidates(self, album_id, digest):
+        base = f"source-{album_id}-{digest}"
+        pattern = re.compile(re.escape(base) + r"(?:-retry-([1-9][0-9]*))?")
+        candidates = []
+        for release in self.releases():
+            match = pattern.fullmatch(release["tag_name"])
+            if match:
+                candidates.append((int(match[1] or 0), release, self.assets(release).get("source.7z")))
+        return sorted(candidates, key=lambda row: (row[0], row[1]["id"]))
+
+    def stage(self, path, album_id, size, digest, progress, *, receipt=None, on_action=None):
+        def make_receipt(release, asset):
+            return {"releaseId": release["id"], "assetId": asset["id"], "size": size,
+                    "sha256": digest, "draft": True, "tag": release["tag_name"]}
+
+        invalid_receipt = None
+        if receipt:
+            try:
+                if (receipt["size"], receipt["sha256"]) != (size, digest):
+                    raise StageMismatch("旧回执与任务摘要不一致。")
+                self.verify_stage(receipt)
+                if on_action:
+                    on_action("reused")
+                return receipt
+            except StageMismatch as error:
+                invalid_receipt = error
+            except RemoteError as error:
+                if error.code != 404:
+                    raise
+                invalid_receipt = error
+        candidates = self.stage_candidates(album_id, digest)
+        for _, release, asset in candidates:
+            if release["draft"] and asset and asset.get("state") == "uploaded" and (
+                    asset.get("size"), asset.get("digest")) == (size, "sha256:" + digest):
+                result = make_receipt(release, asset)
+                self.verify_stage(result)
+                if on_action:
+                    on_action("reused")
+                return result
+        if invalid_receipt:
+            raise invalid_receipt
+        if any(not release["draft"] or (asset and asset.get("state") != "starter")
+               for _, release, asset in candidates):
+            raise GalleryError("历史源包草稿公开性或附件摘要异常；请先诊断。")
+        available = next((release for _, release, asset in candidates if not asset), None)
+        if available is None:
+            base = f"source-{album_id}-{digest}"
+            tag = base if not candidates else base + "-retry-" + str(candidates[-1][0] + 1)
+            available = self.ensure_release(tag, draft=True)
+        # Re-read after selecting an empty draft; another process may have uploaded.
+        asset = self.assets(available).get("source.7z")
+        if asset:
+            self.check_asset(asset, size, digest)
+            if on_action:
+                on_action("reused")
+        else:
+            if not path or file_digest(path, self.budget) != (size, digest):
+                raise GalleryError("源文件不存在或已变化；保留原任务，不上传。")
+            if on_action:
+                on_action("transferred")
+            url = available["upload_url"].split("{")[0] + "?" + urlencode({"name": "source.7z"})
             asset = self.request(url, "POST", path=path, progress=progress)
-        self.check_asset(asset, size, digest)
-        return {"releaseId": release["id"], "assetId": asset["id"], "size": size, "sha256": digest,
-                "draft": True, "tag": release["tag_name"]}
+        result = make_receipt(available, asset)
+        self.verify_stage(result)
+        return result
 
     @staticmethod
     def check_asset(asset, size, digest):
         if asset.get("state") != "uploaded" or asset.get("size") != size or asset.get("digest") != "sha256:" + digest:
-            raise GalleryError("远端源包状态、大小或 SHA-256 不一致；禁止清理或处理。")
+            raise StageMismatch("远端源包状态、大小或 SHA-256 不一致；禁止清理或处理。")
 
     def verify_stage(self, receipt):
         release = self.request(f"releases/{int(receipt['releaseId'])}")
         if not release["draft"] or release["tag_name"] != receipt["tag"]:
-            raise GalleryError("原包暂存不再是预期私有草稿，停止。")
+            raise StageMismatch("原包暂存不再是预期私有草稿，停止。")
         asset = self.request(f"releases/assets/{int(receipt['assetId'])}")
-        if not any(a["id"] == asset["id"] for a in self.assets(release).values()):
-            raise GalleryError("暂存附件不属于原回执 Release。")
+        if self.assets(release).get("source.7z", {}).get("id") != asset["id"]:
+            raise StageMismatch("暂存附件不属于原回执 Release。")
         self.check_asset(asset, receipt["size"], receipt["sha256"])
         return asset
 

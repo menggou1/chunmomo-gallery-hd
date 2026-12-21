@@ -1,10 +1,16 @@
 import os
+import re
 import shutil
+import tempfile
 import time
 
+from .archives import MAGIC, prefix
 from .github import GitHub
 from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
                     local_process, refresh_deployments, retry, upload_pending)
+from pathlib import Path
+
+from .metadata import registration
 from .storage import GalleryError, process_lock
 
 
@@ -54,8 +60,53 @@ def run_queue(args, work, budget):
     if op == "local":
         return local_process(queue, budget, work, args.password_file)
     if op == "upload":
-        return upload_pending(queue, budget)
+        return upload_pending(queue, budget, selected=args.upload_jobs or ([args.job] if args.job else None))
     github = GitHub(budget)
+    if op in ("draft-diagnose", "draft-import"):
+        cloud = CloudQueue(github)
+        jobs = cloud.read()[0]["jobs"]
+        if op == "draft-import":
+            match = re.fullmatch(r"source-([0-9]{3,})-([0-9a-f]{64})(?:-retry-[1-9][0-9]*)?", args.tag or "")
+            if not match or not args.size or args.size >= 2**31:
+                raise GalleryError("导入须提供规范草稿 Tag 和真实源包字节数。")
+            album, digest = match.groups()
+            job_id = f"{album}-{digest}"
+            if job_id in jobs:
+                if jobs[job_id]["size"] != args.size:
+                    raise GalleryError("已登记任务大小不一致。")
+                github.verify_stage(jobs[job_id]["staging"])
+                return {"existing": True, "job": jobs[job_id]}
+            candidates = github.stage_candidates(album, digest)
+            exact = next(((release, asset) for _, release, asset in candidates
+                          if release["tag_name"] == args.tag), None)
+            if not exact or not exact[0]["draft"] or not exact[1]:
+                raise GalleryError("指定草稿不存在、已公开或缺少 source.7z。")
+            release, asset = exact
+            github.check_asset(asset, args.size, digest)
+            receipt = {"releaseId": release["id"], "assetId": asset["id"], "tag": args.tag,
+                       "size": args.size, "sha256": digest, "draft": True}
+            github.verify_stage(receipt)
+            with tempfile.TemporaryDirectory(dir=work) as temporary:
+                source = Path(temporary) / "source.7z"
+                github.download_stage(receipt, source)
+                if prefix(source, len(MAGIC)) != MAGIC:
+                    raise GalleryError("草稿附件不是支持的 7z 源包。")
+            return {"existing": False, "job": cloud.register({"id": job_id, "album": album,
+                    "label": registration(album), "size": args.size, "sha256": digest, "staging": receipt})}
+        references = {j["staging"]["assetId"]: j["id"] for j in jobs.values()}
+        release_references = {j["staging"]["releaseId"]: j["id"] for j in jobs.values()}
+        rows = []
+        for release in github.releases():
+            match = re.fullmatch(r"source-([0-9]{3,})-([0-9a-f]{64})(?:-retry-[1-9][0-9]*)?", release["tag_name"])
+            if not match or (args.album and args.album != match[1]):
+                continue
+            asset = github.assets(release).get("source.7z") or {}
+            rows.append({"tag": release["tag_name"], "draft": release["draft"], "releaseId": release["id"],
+                         "assetId": asset.get("id"), "state": asset.get("state", "empty"), "size": asset.get("size"),
+                         "digest": asset.get("digest"), "referencedBy": references.get(asset.get("id")),
+                         "releaseReferencedBy": release_references.get(release["id"]),
+                         "digestMatchesTag": asset.get("digest") == "sha256:" + match[2]})
+        return {"drafts": rows}
     if op == "cloud-status":
         remote = refresh_deployments(github)
         # Pull remote completion into the local outbox without losing paths/receipts.
@@ -64,9 +115,14 @@ def run_queue(args, work, budget):
                 for job in queue.list():
                     if job["id"] in remote["jobs"]:
                         cloud = remote["jobs"][job["id"]]
-                        if job.get("cloud") != cloud or job.get("status") != cloud["status"]:
-                            job["cloud"] = cloud
-                            job["status"] = cloud["status"]
+                        if (job["size"], job["sha256"]) != (cloud["size"], cloud["sha256"]):
+                            continue
+                        if (job.get("cloud") != cloud or job.get("status") != cloud["status"]
+                                or job.get("staging") != cloud["staging"]):
+                            if job.get("staging") != cloud["staging"]:
+                                job.pop("remoteVerifiedAt", None)
+                            job.update(cloud=cloud, status=cloud["status"], staging=cloud["staging"],
+                                       failure=cloud.get("failure"), retryAfter=cloud.get("retryAfter", 0))
                             queue.put(job)
         except GalleryError:
             pass  # The active local writer owns its progress; remote reads remain available.

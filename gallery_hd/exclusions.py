@@ -1,11 +1,11 @@
 """Content exclusions. Only fingerprints are committed; source samples stay private."""
 import math
 import re
-import warnings
 from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from .image_policy import static_image
 from .adjacent import compare, expected_count, resolve
 from .catalog import ROOT
 from .storage import GalleryError, exclusive, file_digest, read_json, write_json
@@ -14,32 +14,27 @@ DEFAULT_RULES = ROOT / "filters/exclusions.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
-def fingerprint(path, budget=None, snapshots=None):
+def fingerprint(path, budget=None, snapshots=None, relative_path=None):
     size, sha = file_digest(path, budget)
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(path, formats=("JPEG", "PNG", "WEBP")) as source:
-                if getattr(source, "is_animated", False):
-                    raise GalleryError("过滤器只支持静态图片。")
-                image = ImageOps.exif_transpose(source).convert("RGB")
-                if snapshots is not None:
-                    snapshot = image.convert("L").resize((256, 256), Image.Resampling.LANCZOS)
-                    snapshot.info["aspect"] = image.width / image.height
-                    snapshots.append(snapshot)
-                gray = image.convert("L").resize((17, 16), Image.Resampling.LANCZOS)
-                values = list(gray.get_flattened_data())
-                difference = [values[y * 17 + x] > values[y * 17 + x + 1] for y in range(16) for x in range(16)]
-                values = list(image.convert("L").resize((16, 16), Image.Resampling.LANCZOS).get_flattened_data())
-                mean = sum(values) / len(values)
-                average = [value > mean for value in values]
-                colors = list(image.resize((4, 4), Image.Resampling.LANCZOS).get_flattened_data())
-                def bits(items):
-                    return f"{int(''.join('1' if bit else '0' for bit in items), 2):064x}"
-                return {"sha256": sha, "bytes": size, "dhash": bits(difference), "ahash": bits(average),
-                        "colors": [v for pixel in colors for v in pixel]}
-    except (OSError, Image.DecompressionBombWarning, Image.DecompressionBombError):
-        raise GalleryError(f"过滤器无法读取图片：{path.name}") from None
+    with static_image(path, relative_path or path.name) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB")
+        if snapshots is not None:
+            snapshot = image.convert("L").resize((256, 256), Image.Resampling.LANCZOS)
+            snapshot.info["aspect"] = image.width / image.height
+            snapshots.append(snapshot)
+        gray = image.convert("L").resize((17, 16), Image.Resampling.LANCZOS)
+        values = list(gray.get_flattened_data())
+        difference = [values[y * 17 + x] > values[y * 17 + x + 1] for y in range(16) for x in range(16)]
+        values = list(image.convert("L").resize((16, 16), Image.Resampling.LANCZOS).get_flattened_data())
+        mean = sum(values) / len(values)
+        average = [value > mean for value in values]
+        colors = list(image.resize((4, 4), Image.Resampling.LANCZOS).get_flattened_data())
+        def bits(items):
+            return f"{int(''.join('1' if bit else '0' for bit in items), 2):064x}"
+        return {"sha256": sha, "bytes": size, "dhash": bits(difference), "ahash": bits(average),
+                "format": source.format, "width": source.width, "height": source.height,
+                "frames": getattr(source, "n_frames", 1),
+                "colors": [v for pixel in colors for v in pixel]}
 
 
 class Exclusions:
@@ -103,8 +98,9 @@ class Exclusions:
             parts, path, _ = entry
             if budget:
                 budget.check()
-            feature = fingerprint(path, budget, snapshots if adjacent else None)
-            result = {"path": str(path), "relativePath": "/".join(parts), "sha256": feature["sha256"], **self.match(feature)}
+            feature = fingerprint(path, budget, snapshots if adjacent else None, "/".join(parts))
+            result = {"path": str(path), "relativePath": "/".join(parts), "sha256": feature["sha256"],
+                      **{key: feature[key] for key in ("format", "width", "height", "frames")}, **self.match(feature)}
             records.append(result)
             if adjacent and len(snapshots) == 2:
                 if records[-2]["action"] == result["action"] == "keep":

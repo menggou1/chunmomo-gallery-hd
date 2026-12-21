@@ -1,8 +1,42 @@
 # 人工操作手册
 
+## 源包传输与草稿诊断
+
+菜单 01/02 仅处理本次选中的任务，05 专用于恢复失败或中断任务。上传入口先读取云端队列并核验已有回执，若云端查询异常则停止领取。已有完整草稿时补登记，不重复传输。同一源包未登记时通过云端 CAS 租约互斥，普通失败释放租约，硬中断后同一本地队列凭持久所有者恢复，其他进程等待租约到期或登记完成。菜单默认给本地传输 21600 秒，云端 Actions 仍为 3300 秒处理预算及 60 分钟硬超时。可在本地 CLI 单独调整传输预算（1 至 86400 秒）。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+# 先由 01/02 或 queue add 登记真实资源；选择需要发送的任务。
+$job = Read-Host '本次选定的完整任务 ID'
+& $py -m gallery_hd queue upload --transfer-seconds 21600 --job $job
+# 显式恢复失败任务。结果包括 outcomes 和远端重排任务。
+& $py -m gallery_hd queue retry --summary --transfer-seconds 21600
+# 只读草稿诊断。省略 --album 查询全部。
+& $py -m gallery_hd queue draft-diagnose --album 005
+```
+
+仅完整源包的状态、字节数与 SHA-256 均一致时复用。outcomes 中 reused 是复用附件并登记，registered 是同步已有远端登记，transferred 表示实际传输，cooldown 表示等待期未到，deferred 表示核验阻断，failed 表示当前尝试失败。预算到期后未领取任务保持原状态；保留原文件、历史草稿并在恢复网络后重新执行选定任务或 05。
+
+网页草稿导入已实现。先由维护者确认资源身份与分发授权，在 GitHub Release 网页创建非公开草稿，Tag 为 source-<三位以上相册编号>-<源包SHA256>，附件名为 source.7z，记录实际原包字节数。
+
+```powershell
+$tag = Read-Host '规范草稿 Tag'
+$size = Read-Host '原始源包字节数'
+& $py -m gallery_hd --max-seconds 3300 queue draft-import --tag $tag --size $size
+# 或在 GitHub Actions 手动执行：
+gh workflow run import-draft.yml --ref main -f "tag=$tag" -f "size=$size"
+```
+
+导入验证私有草稿、附件状态、归属、大小及摘要，首次登记实际下载核验原包；已登记直接核验现有回执并返回状态。成功后普通调度可能处理并公开图片，源包保留为草稿。失败时查看错误或 Actions 日志，保持远端附件，纠正实际输入后重试。诊断输出 releaseId、assetId、state、digestMatchesTag、referencedBy 和 releaseReferencedBy，历史草稿的删除仍需维护者独立确认并核验恢复来源。
+
+只读真实队列回归可运行 `& $py -m tests.issue1_acceptance --database .gallery/queue.sqlite3 --work work/issue1-retry-check`。预期 passed=True，输出报告包含 005 历史附件和 007/008 暂停状态；失败记录在同一工作目录，检查实际远端元数据后使用新工作目录重跑。仅复制实际本地队列用于状态故障注入，不写远端队列或上传。
+
+图片过滤与生成共用静态主帧策略。MPO 使用首帧计算指纹并制作预览和缩略图，原件字节完整保留。其他多帧动画报错。默认 105000000 像素，可在本地使用 `$env:GALLERY_MAX_IMAGE_PIXELS = '90000000'` 降低阈值，允许的最大配置为 110000000。内存按每像素 16 字节估计，默认 2048 MiB，可通过 `$env:GALLERY_IMAGE_MEMORY_MIB = '1536'` 配置 256 至 2048 MiB 的估计预算；两个限制取较小值。超限或无法解码时输出相对路径及可读取的实际格式、尺寸和帧数。真实 007/008 验收见 [专项记录](acceptance/issue1.md)。
+
+
 ## 队列概览、诊断与规模
 
-菜单 **03** 显示总数、各状态数量及按本地登记顺序最近 10 项。输入 `S` 和状态代码（例如 `done` 或 `failed`）筛选，`A` 输入相册编号，`P` 查看全部；结果按登记顺序倒序，每页 20 条，`N`/`B` 翻页或输入页码，回车返回。无匹配时显示 0 条。菜单 **07** 显示当前 main、最新 CI、最新 Pages 和未完成部署；菜单 **04** 可通过任务 ID 暂停或恢复。菜单 **10** 的 1/2 分别输出完整本地或云端 JSON，含历史和回执，请妥善保管输出。
+菜单 **03** 显示总数、各状态数量及按本地登记顺序最近 10 项。输入 `S` 和状态代码（例如 `done` 或 `failed`）筛选，`A` 输入相册编号，`P` 查看全部；结果按登记顺序倒序，每页 20 条，`N`/`B` 翻页或输入页码，回车返回。无匹配时显示 0 条。菜单 **07** 显示当前 main、最新 CI、最新 Pages 和未完成部署；菜单 **04** 可通过相册编号或 #列表序号暂停或恢复，列表显示完整任务 ID。菜单 **10** 的 1/2/3 分别输出完整本地、云端或草稿诊断 JSON，含历史和回执，请妥善保管输出。
 
 ```powershell
 .\manage.ps1 -Action Status
@@ -67,14 +101,14 @@ $passwordFile = 'D:\Downloads\baidunetdisk\chunmomo\解压码.txt'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Install
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Check
 & $py -m gallery_hd --max-seconds 3600 queue add $source
-& $py -m gallery_hd --max-seconds 3600 queue upload
+& $py -m gallery_hd queue upload --transfer-seconds 21600
 & $py -m gallery_hd queue status
 & $py -m gallery_hd queue cloud-status
 & $py -m gallery_hd queue retry
 & $py -m gallery_hd queue disk
 ```
 
-`Install` 预期 pip check 无冲突，`Check` 显示容量；依赖安装失败恢复网络后重复 Install，不删除已有环境。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。若此后工作流触发失败，metadata.dispatch持久化原因，不能把它误报为源包上传失败或重新上传原包。新queue.yml尚未进入main时404属于初始化阻断；保留队列，代码上线后由调度或05恢复。上传中断重跑会复用已核验附件；单附件不支持字节续传，未完成附件保留并新建非公开重试位置。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。同名摘要冲突均停止并保留原件。
+`Install` 预期 pip check 无冲突，`Check` 显示容量；依赖安装失败恢复网络后重复 Install，不删除已有环境。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。若此后工作流触发失败，metadata.dispatch持久化原因，不能把它误报为源包上传失败或重新上传原包。新queue.yml尚未进入main时404属于初始化阻断；保留队列，代码上线后由调度或05恢复。上传中断重跑会复用已核验附件；单附件不支持字节续传。先核对云端登记，再搜索原始草稿及所有 retry-N；有效回执优先，否则按重试序号选择第一个完整副本。仅无有效副本时才上传，未完成附件保留。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。01/02 只处理本次选定任务，05 恢复已失败、上传中断或已暂存未登记的任务；云端 paused/done 状态保留。同名摘要冲突均停止并保留原件。
 
 状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或普通任务进入 `pending_index`→`done`。已完成的私有任务不会自动转公开。失败为 failed（记录原因、尝试次数及 retryAfter），拒绝登记的原因也保存在本地。运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
 

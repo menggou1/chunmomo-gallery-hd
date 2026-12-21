@@ -7,6 +7,8 @@ $GalleryRoot = $PSScriptRoot
 $VenvPython = Join-Path $GalleryRoot '.gallery/venv/Scripts/python.exe'
 $env:PYTHONUTF8 = '1'
 $OutputEncoding = [Text.UTF8Encoding]::new($false)
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+$env:PYTHONIOENCODING = 'utf-8'
 if ([Console]::IsInputRedirected) { [Console]::InputEncoding = [Text.UTF8Encoding]::new($false) }
 
 function Initialize-Environment {
@@ -29,6 +31,10 @@ function Invoke-Gallery([string[]] $Arguments) {
     & $VenvPython -m gallery_hd @Arguments | ForEach-Object {
         $line = $_
         try { $result = $line | ConvertFrom-Json -ErrorAction Stop } catch { Write-Host $line; return }
+        if ($result.outcomes) {
+            $result.outcomes | Group-Object action | ForEach-Object { Write-Host ("{0}：{1} 项" -f $_.Name, $_.Count) }
+            $result.outcomes | Select-Object album,action,status,reason,retryAfter,transferAttempted | Format-Table -Wrap | Out-Host
+        }
         if ($result.PSObject.Properties.Name -contains 'retried') {
             Write-Host ("本次重试 {0} 个任务。" -f @($result.retried).Count)
             Show-TaskTable @($result.retried)
@@ -92,7 +98,7 @@ function Select-Archives([bool] $Multiple) {
 function Upload-Archives([bool] $Multiple) {
     $files = @(Select-Archives $Multiple)
     if ($files.Count -eq 0) { return }
-    $ready = $false
+    $selectedJobs = @()
     foreach ($file in $files) {
         try {
             $fullPath = [IO.Path]::GetFullPath($file)
@@ -122,13 +128,13 @@ function Upload-Archives([bool] $Multiple) {
                 continue
             }
             Write-Host ("相册 {0} 已加入本地上传队列。" -f $album) -ForegroundColor Green
-            $ready = $true
+            $selectedJobs += $entry.job.id
         } catch {
             Write-Host ('当前文件未完成，原文件保留；继续下一文件：' + $_.Exception.Message) -ForegroundColor Yellow
         }
     }
-    if ($ready) {
-        Invoke-Gallery @('--max-seconds', '3600', 'queue', 'upload')
+    if ($selectedJobs.Count -gt 0) {
+        Invoke-Gallery (@('queue', 'upload', '--transfer-seconds', '21600', '--upload-jobs') + $selectedJobs)
         Write-Host 'queued 且存在 remoteVerifiedAt 表示源包核验及队列登记成功。失败项请保留原件。'
     }
 }
@@ -191,15 +197,28 @@ function Show-Cloud([bool] $Manage = $true) {
     if (-not $Manage) { return }
     $choice = (Read-Host '云端任务：P 暂停 / R 恢复 / 回车返回').Trim().ToUpperInvariant()
     if ($choice -in @('P','R')) {
-        $job = (Read-Host '输入完整任务 ID（可通过高级诊断查询）').Trim()
+        $jobs = @($state.jobs.PSObject.Properties | ForEach-Object { $_.Value })
+        for ($i = 0; $i -lt $jobs.Count; $i++) { Write-Host ('{0}: {1} {2} {3}' -f ($i+1), $jobs[$i].album, $jobs[$i].status, $jobs[$i].id) }
+        $selection = (Read-Host '输入相册编号，或 #列表序号').Trim()
+        $job = $null
+        if ($selection -match '^#([0-9]+)$' -and [long]$Matches[1] -ge 1 -and [long]$Matches[1] -le $jobs.Count) { $job = $jobs[[int]$Matches[1]-1].id }
+        else { $matchesByAlbum = @($jobs | Where-Object album -eq (ConvertTo-AlbumId $selection)); if ($matchesByAlbum.Count -eq 1) { $job = $matchesByAlbum[0].id } else { Write-Host '编号不存在或对应多个任务，请使用 #列表序号。' } }
         if ($job) { $operation = if ($choice -eq 'P') { 'pause' } else { 'resume' }; Invoke-Gallery @('queue', $operation, '--job', $job) }
     }
 }
 function Show-Diagnostics {
-    $choice = (Read-Host '完整 JSON：1 本地队列 / 2 云端与部署 / 回车返回').Trim()
+    $choice = (Read-Host '完整 JSON：1 本地队列 / 2 云端与部署 / 3 历史草稿 / 回车返回').Trim()
     if ($choice -eq '1') { & $VenvPython -m gallery_hd queue status }
     elseif ($choice -eq '2') { & $VenvPython -m gallery_hd queue cloud-status }
-    if ($choice -in @('1','2') -and $LASTEXITCODE -ne 0) { throw '诊断读取失败。' }
+    elseif ($choice -eq '3') {
+        $rawAlbum = (Read-Host '输入相册编号，回车查询全部').Trim()
+        if ($rawAlbum) {
+            $album = ConvertTo-AlbumId $rawAlbum
+            if (-not $album) { Write-Host '编号无效。'; return }
+            & $VenvPython -m gallery_hd queue draft-diagnose --album $album
+        } else { & $VenvPython -m gallery_hd queue draft-diagnose }
+    }
+    if ($choice -in @('1','2','3') -and $LASTEXITCODE -ne 0) { throw '诊断读取失败。' }
 }
 function Show-Cleanup {
     Invoke-Gallery @('queue', 'disk')
@@ -252,8 +271,7 @@ Chunmomo Gallery HD
                 { $_ -in '03','3' } { Show-Queue }
                 { $_ -in '04','4' } { Show-Cloud }
                 { $_ -in '05','5' } {
-                    Invoke-Gallery @('queue', 'retry', '--summary')
-                    Invoke-Gallery @('--max-seconds', '3600', 'queue', 'upload')
+                    Invoke-Gallery @('queue', 'retry', '--summary', '--transfer-seconds', '21600')
                 }
                 { $_ -in '06','6' } {
                     Invoke-Gallery @('queue', 'disk')

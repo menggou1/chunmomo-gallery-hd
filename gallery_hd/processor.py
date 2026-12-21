@@ -4,12 +4,12 @@ import os
 import re
 import stat
 import tempfile
-import warnings
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageOps
 
+from .image_policy import static_image
 from .exclusions import Exclusions, check_index
 from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_parts
 from .catalog import asset_name, natural_key, validate_index
@@ -18,7 +18,6 @@ from .storage import ASSET_LIMIT, CHUNK, GalleryError, exclusive, file_digest, i
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 STATES = ("pending", "staged", "processing", "uploaded", "verified", "indexed", "cleaned")
 RESOLUTIONS = {"preview": 1800, "thumbnail": 360}
-Image.MAX_IMAGE_PIXELS = 90_000_000
 
 
 def password_value(path):
@@ -68,7 +67,7 @@ def find_images(root, stage, password, budget, max_depth, depth=0):
         elif header.startswith(MAGIC):
             archives.append(path)
         elif suffix in IMAGE_SUFFIXES:
-            raise GalleryError("图片签名无效或格式不支持。")
+            raise GalleryError(f"图片签名无效或格式不支持：{path.name}")
     if images:
         # Common wrapper directories do not change album identity.
         common = list(images[0][0][:-1])
@@ -126,25 +125,18 @@ def make_photo(entry, output, position, budget):
         original_asset = save_bytes(stream, os.fstat(stream.fileno()).st_size, extension, output, budget, f"{position:03d}-original.{extension}")
     variants = {"original": original_asset}
     # Decode the exact bytes that will be published as the original.
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(output / asset_name(original_asset), formats=("JPEG", "PNG", "WEBP")) as original:
-                if getattr(original, "is_animated", False):
-                    raise GalleryError("目前只支持静态图片。")
-                with ImageOps.exif_transpose(original) as oriented:
-                    original_asset.update(width=oriented.width, height=oriented.height)
-                    mode = "RGBA" if oriented.has_transparency_data else "RGB"
-                    for variant, limit in RESOLUTIONS.items():
-                        with oriented.convert(mode) as resized, io.BytesIO() as encoded:
-                            resized.thumbnail((limit, limit), Image.Resampling.LANCZOS)
-                            resized.save(encoded, format="WEBP", quality=82)
-                            size = encoded.tell()
-                            encoded.seek(0)
-                            asset = save_bytes(encoded, size, "webp", output, budget, f"{position:03d}-{variant}.webp")
-                            variants[variant] = {**asset, "width": resized.width, "height": resized.height}
-    except (OSError, Image.DecompressionBombError, Image.DecompressionBombWarning):
-        raise GalleryError(f"第 {position} 张图片无法解码或超出像素上限。") from None
+    with static_image(output / asset_name(original_asset), "/".join(parts)) as original:
+        with ImageOps.exif_transpose(original) as oriented:
+            original_asset.update(width=oriented.width, height=oriented.height)
+            mode = "RGBA" if oriented.has_transparency_data else "RGB"
+            for variant, limit in RESOLUTIONS.items():
+                with oriented.convert(mode) as resized, io.BytesIO() as encoded:
+                    resized.thumbnail((limit, limit), Image.Resampling.LANCZOS)
+                    resized.save(encoded, format="WEBP", quality=82)
+                    size = encoded.tell()
+                    encoded.seek(0)
+                    asset = save_bytes(encoded, size, "webp", output, budget, f"{position:03d}-{variant}.webp")
+                    variants[variant] = {**asset, "width": resized.width, "height": resized.height}
     identity = "/".join(canonical(parts)) + "\x00" + original_asset["sha256"]
     return {
         "id": hashlib.sha256(identity.encode("utf-8")).hexdigest(),

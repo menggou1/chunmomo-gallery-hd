@@ -1,0 +1,44 @@
+name: Import verified source draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing private source-ALBUM-SHA256 draft tag
+        required: true
+        type: string
+      size:
+        description: Exact source archive bytes
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-resource-mutations
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Verify existing private draft and register source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_TAG: ${{ inputs.tag }}
+          SOURCE_SIZE: ${{ inputs.size }}
+        run: python -m gallery_hd --max-seconds 3300 queue draft-import --tag "$SOURCE_TAG" --size "$SOURCE_SIZE"

@@ -73,13 +73,17 @@ def parser():
     task.add_argument("--source-label", choices=LABELS, required=True)
     task = commands.add_parser("queue", help="持久化队列及自动化入口")
     task.add_argument("operation", choices=("add", "upload", "local", "status", "cloud-status", "retry", "cloud",
-                                            "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check"))
+                                            "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check", "draft-diagnose", "draft-import"))
     task.add_argument("files", nargs="*", type=Path)
     task.add_argument("--database", type=Path)
     task.add_argument("--password-file", type=Path)
     task.add_argument("--private-only", action="store_true")
     task.add_argument("--summary", action="store_true", help="仅输出本次云端处理摘要")
     task.add_argument("--job")
+    task.add_argument("--upload-jobs", nargs="+")
+    task.add_argument("--tag")
+    task.add_argument("--size", type=bounded(1, 2**31 - 1))
+    task.add_argument("--transfer-seconds", type=bounded(1, 86400), help="本地上传/重试时间预算")
     task.add_argument("--recovery", type=Path)
     task.add_argument("--confirm")
     task.add_argument("--album")
@@ -108,6 +112,10 @@ def run(args):
     budget_root.mkdir(parents=True, exist_ok=True)
     budget = Budget(budget_root, args.max_write_gib * GIB, args.max_seconds)
     if args.command == "queue":
+        if args.transfer_seconds is not None:
+            if args.operation not in ("upload", "retry"):
+                raise GalleryError("传输预算仅用于本地上传和重试。")
+            budget = Budget(budget_root, args.max_write_gib * GIB, args.transfer_seconds)
         from .automation import run_queue
         return run_queue(args, work, budget)
     if args.command == "filter-add":

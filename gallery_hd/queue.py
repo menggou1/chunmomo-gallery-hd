@@ -142,7 +142,10 @@ class CloudQueue:
             for key, job in value["jobs"].items():
                 if key != job["id"] or key != job["album"] + "-" + job["sha256"] or not re.fullmatch(r"[0-9]{3,}-[0-9a-f]{64}", key):
                     raise GalleryError("云端任务身份无效。")
-                if job["sha256"] != job["staging"]["sha256"] or job["size"] != job["staging"]["size"]:
+                receipt = job["staging"]
+                expected = re.escape("source-" + key) + r"(?:-retry-[1-9][0-9]*)?"
+                if (job["sha256"] != receipt["sha256"] or job["size"] != receipt["size"]
+                        or receipt.get("draft") is not True or not re.fullmatch(expected, receipt["tag"])):
                     raise GalleryError("源包回执与队列身份不一致。")
             return value, sha
         except RemoteError as error:

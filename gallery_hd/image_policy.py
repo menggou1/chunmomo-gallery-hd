@@ -40,5 +40,5 @@ def static_image(path, relative_path):
                 image.load()
                 yield image
     except (OSError, ValueError, Image.DecompressionBombError, GalleryError) as error:
-        reason = str(error) if isinstance(error, GalleryError) else type(error).__name__
+        reason = str(error) if isinstance(error, (GalleryError, Image.DecompressionBombError)) else type(error).__name__
         raise GalleryError(f"{relative_path}: {details}; {reason}") from None

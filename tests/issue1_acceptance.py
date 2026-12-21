@@ -1,10 +1,12 @@
 """Read-only GitHub acceptance using real persisted source receipts and a copied queue."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import sqlite3
 import time
+import uuid
 from pathlib import Path
 
-from gallery_hd.github import GitHub
+from gallery_hd.github import GitHub, StageMismatch
 from gallery_hd.queue import CloudQueue, LocalQueue, upload_pending
 from gallery_hd.storage import Budget, GIB, GalleryError, write_json
 
@@ -30,6 +32,29 @@ def run(database, work):
     historical = github.stage(None, "005", complete["size"], complete["sha256"], None)
     assert preferred == remote[complete["id"]]["staging"]
     assert github.stage(None, "005", complete["size"], complete["sha256"], None) == historical
+    # The real abandoned 005 starter must never be mistaken for a complete source.
+    starter = next((release, asset) for _, release, asset in github.stage_candidates("005", complete["sha256"])
+                   if asset and asset["state"] == "starter")
+    abandoned = {"releaseId": starter[0]["id"], "assetId": starter[1]["id"],
+                 "tag": starter[0]["tag_name"], "draft": True,
+                 "size": complete["size"], "sha256": complete["sha256"]}
+    try:
+        github.verify_stage(abandoned)
+    except StageMismatch:
+        pass
+    else:
+        raise AssertionError("Abandoned starter was accepted")
+    assert github.stage(None, "005", complete["size"], complete["sha256"], None,
+                        receipt=abandoned) == historical
+
+    # Concurrent registration checks on a real, already registered identity.
+    # No source is transferred and neither call creates a new claim.
+    def check_registered(_):
+        client = GitHub(Budget(work, GIB, 900))
+        return CloudQueue(client).reserve_source(complete["id"], uuid.uuid4().hex)
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        concurrent = list(executor.map(check_registered, range(2)))
+    assert concurrent == [remote[complete["id"]], remote[complete["id"]]]
     # Inject stale local status only into the copied real database; HTTP is real.
     for job in local.values():
         job.update(status="failed", retryAfter=0)
@@ -53,7 +78,8 @@ def run(database, work):
     assert queue.list() == before
     assert expired_result["outcomes"][0]["action"] == "deferred"
     return {"passed": True, "preferredAssetId": preferred["assetId"],
-            "historicalAssetId": historical["assetId"], "selected": result["outcomes"],
+            "historicalAssetId": historical["assetId"], "starterAssetId": abandoned["assetId"],
+            "concurrentRegisteredReuse": True, "selected": result["outcomes"],
             "completed": result_done["outcomes"], "expired": expired_result["outcomes"]}
 
 

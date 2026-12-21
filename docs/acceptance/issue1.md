@@ -11,7 +11,7 @@
 | 013 | 既有回执 releaseId 464271203、assetId 815722213，记录 390652498 字节。实际 Release 查询返回 HTTP 404，完整历史草稿列表无匹配。 |
 | 007、008 | 私有草稿的附件状态、大小、SHA-256、归属均核验通过，实际原包下载通过，远端 paused 状态持续保留。 |
 
-用实际本地 SQLite 快照及实际 GitHub API 执行 `tests.issue1_acceptance`。仅在快照内注入过时失败状态，005 无回执及带回执复用均通过，重复扫描选择一致，选中 007/008 未处理未选中的 005，远端 paused/done 同步通过，过期预算后全部任务内容保持不变。无源包上传、无远端任务状态变化。最终版本回归首轮 GitHub 网络中断（保留 `work/issue1-real-retry-regression-final/failure.json`），第二轮同一验收通过。另在实际队列快照中对 005、007、008、012、013 注入过时本地 failed，调用真实 retry 协调接口，远端队列前后完全一致，前三册分别同步 done/paused/paused，012、013 实际 HTTP 404 后保留并返回 deferred；报告 `work/issue1-real-retry-summary/report.json`。诊断 CLI 的 005 三个草稿及引用均正确。导入 CLI 对 005 现有登记返回 existing=true，保留原回执和 done。远端全量查找无尚未登记的完整草稿；维护者未能提供新的原包，首次上传、首次草稿导入、上传响应丢失后的补登记与实际跨数据库传输争用继续待验收。
+用实际本地 SQLite 快照及实际 GitHub API 执行 `tests.issue1_acceptance`。仅在快照内注入过时失败状态，005 无回执及带回执复用均通过，重复扫描选择一致，选中 007/008 未处理未选中的 005，远端 paused/done 同步通过，过期预算后全部任务内容保持不变。无源包上传、无远端任务状态变化。实际 starter 回执不通过核验，随后稳定选择 retry-1；两个并发客户端查询实际已登记身份均复用原登记，未创建新租约或上传。报告 `work/issue1-real-concurrent-reuse/report.json`。最终版本回归首轮 GitHub 网络中断（保留 `work/issue1-real-retry-regression-final/failure.json`），第二轮同一验收通过。另在实际队列快照中对 005、007、008、012、013 注入过时本地 failed，调用真实 retry 协调接口，远端队列前后完全一致，前三册分别同步 done/paused/paused，012、013 实际 HTTP 404 后保留并返回 deferred；报告 `work/issue1-real-retry-summary/report.json`。诊断 CLI 的 005 三个草稿及引用均正确。导入 CLI 对 005 现有登记返回 existing=true，保留原回执和 done。远端全量查找无尚未登记的完整草稿；维护者未能提供新的原包，首次上传、首次草稿导入、上传响应丢失后的补登记与实际跨数据库传输争用继续待验收。
 
 Windows PowerShell 5.1.26100.8875 实测 Status 正常显示中文，管道重定向菜单可读取完整 JSON、显示完整任务 ID，编号 008 及 #5（007）重复暂停实际返回 paused，未改变原状态；无匹配编号提示正确。
 
@@ -48,4 +48,18 @@ Windows PowerShell 5.1.26100.8875 实测 Status 正常显示中文，管道重�
 
 普通 Python 单元测试 5 项通过，002 样本组因未配置样本目录跳过。pip check、actionlint、TypeScript 检查及编译通过，前端生成文件无内容变化。此前历史验收记录见 [自动化](automation.md)、[命名迁移](release-naming.md)、[前端复刻与内容过滤](ui-parity-resource-filter.md)。
 
-新草稿导入工作流 [50741717817](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50741717817) 的两次 runner 准备均失败，原因是无法解析 checkout v7 固定提交，同一提交经官方 GitHub API 核对存在，CI、修复、Pages 的同一固定版本实际成功。新工作流第一次调整时仅 setup-python 引用实际变更，运行 [50742409269](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50742409269) 仍因原 checkout 引用在准备阶段失败。进一步确认新工作流原 checkout 引用抄写时缺少字符，现已核对 checkout 与 setup-python 的官方 v6 完整固定提交，待复测。
+新草稿导入工作流 [50741717817](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50741717817) 的两次 runner 准备均失败，原因是无法解析新工作流中的 checkout v7 引用。CI、修复、Pages 使用的官方完整 v7 固定提交经 GitHub API 核对有效并实际成功。新工作流第一次调整时仅 setup-python 引用实际变更，运行 [50742409269](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50742409269) 仍因原 checkout 引用在准备阶段失败。进一步确认新工作流原 checkout 引用抄写时缺少字符，现已核对 checkout 与 setup-python 的官方 v6 完整固定提交。远端 [50742625460](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50742625460) 完成全部步骤，真实返回 existing=true、assetId=812641364、status=done，保留原登记。相同提交 9b83b25 的 [CI 50742614016](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/50742614016) 成功。
+
+## 追加真实原包验收
+
+维护者明确授权 022、028、045、046、047 现存私有草稿原包的本地处理。前三册实际下载并校验完整 SHA-256、解包、内容过滤、生成及验证全部附件；相邻过滤均将与线上展示规则同一摘要的 0018..jpg 排除，各保留原图摘要顺序逐项匹配线上展示索引。
+
+| 相册 | 扫描 | 排除 | 保留 | 核验附件 |
+| --- | ---: | ---: | ---: | ---: |
+| 022 | 36 | 2 | 34 | 102 |
+| 028 | 46 | 2 | 44 | 132 |
+| 045 | 42 | 2 | 40 | 120 |
+
+三册共 354 个附件通过校验。046 下载进行中时维护者要求核心验收成功即结束，当前零字节下载文件保留，047 尚未开始。其余四册 010、012、013、019 未发现现存原包草稿。完整工作结果和中止记录见 `work/issue1-real-overlay-archives/report.json`。本次仅执行实际原包下载及本地处理。
+
+最终身份校验已按实际云端全量 48 项回执检查，草稿标记、相册编号及摘要 Tag 全部符合规范；`tests.issue1_acceptance` 的实际并发已登记复用、starter 拒绝、历史回执替代和预算回归再次通过，报告 `work/issue1-real-identity-check/report.json`。

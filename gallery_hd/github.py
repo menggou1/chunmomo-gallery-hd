@@ -187,7 +187,8 @@ class GitHub:
         invalid_receipt = None
         if receipt:
             try:
-                if (receipt["size"], receipt["sha256"]) != (size, digest):
+                expected = re.escape(f"source-{album_id}-{digest}") + r"(?:-retry-[1-9][0-9]*)?"
+                if (receipt["size"], receipt["sha256"]) != (size, digest) or not re.fullmatch(expected, receipt["tag"]):
                     raise StageMismatch("旧回执与任务摘要不一致。")
                 self.verify_stage(receipt)
                 if on_action:
@@ -242,7 +243,7 @@ class GitHub:
 
     def verify_stage(self, receipt):
         release = self.request(f"releases/{int(receipt['releaseId'])}")
-        if not release["draft"] or release["tag_name"] != receipt["tag"]:
+        if receipt.get("draft") is not True or not release["draft"] or release["tag_name"] != receipt["tag"]:
             raise StageMismatch("原包暂存不再是预期私有草稿，停止。")
         asset = self.request(f"releases/assets/{int(receipt['assetId'])}")
         if self.assets(release).get("source.7z", {}).get("id") != asset["id"]:

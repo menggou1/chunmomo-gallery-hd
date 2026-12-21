@@ -15,7 +15,7 @@ from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_pa
 from .catalog import asset_name, natural_key, validate_index
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, exclusive, file_digest, is_reparse, read_json, regular_file, walk_files, write_json
 
-IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".mpo", ".gif"}
 STATES = ("pending", "staged", "processing", "uploaded", "verified", "indexed", "cleaned")
 RESOLUTIONS = {"preview": 1800, "thumbnail": 360}
 
@@ -61,13 +61,14 @@ def find_images(root, stage, password, budget, max_depth, depth=0):
             continue
         header = prefix(path, 12)
         extension = image_extension(header)
+        relative = path.name if path == root else path.relative_to(root).as_posix()
         if extension:
-            relative = path.name if path == root else path.relative_to(root).as_posix()
             images.append((safe_parts(relative), path, extension))
         elif header.startswith(MAGIC):
             archives.append(path)
-        elif suffix in IMAGE_SUFFIXES:
-            raise GalleryError(f"图片签名无效或格式不支持：{path.name}")
+        elif suffix in IMAGE_SUFFIXES or header.startswith((b"GIF87a", b"GIF89a")):
+            detected = "GIF" if header.startswith((b"GIF87a", b"GIF89a")) else "unknown"
+            raise GalleryError(f"{relative}: format={detected} size=unknown frames=unknown; 图片签名无效或格式不支持。")
     if images:
         # Common wrapper directories do not change album identity.
         common = list(images[0][0][:-1])

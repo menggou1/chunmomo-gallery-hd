@@ -1526,7 +1526,10 @@
       "runNotBefore": 1797841003.2858503
     },
     "ec69faa52172244f1616069478f1b9d165006cf4": {
-      "status": "pending"
+      "status": "dispatched",
+      "targetSHA": "ec69faa52172244f1616069478f1b9d165006cf4",
+      "at": 1797842322.013505,
+      "runNotBefore": 1797842319.1752098
     }
   },
   "queueCASProbe": {

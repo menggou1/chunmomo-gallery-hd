@@ -96,7 +96,7 @@
         "draft": true,
         "tag": "source-008-fb14d51f8524ce56ad0a4b128b9f370aaaab0ae5bad2475bd328bcb38f6216f9"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1796032417.803403,
       "failure": "过滤器无法读取图片：DSC06514.JPG",
@@ -118,7 +118,7 @@
         "draft": true,
         "tag": "source-007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 2,
       "retryAfter": 1796042069.260364,
       "failure": "过滤器只支持静态图片。",
@@ -400,7 +400,7 @@
         "draft": true,
         "tag": "source-015-75528bdf006388b227f67b4d2caafd8de4f30764a121c4ca93a16e8b5b7c27b4"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1796116095.8917608,
       "failure": "过滤器只支持静态图片。",
@@ -500,7 +500,7 @@
         "draft": true,
         "tag": "source-017-f340489fc94f878c48830fe751ae966e2650b6be1aa7a58d55e3422635e434ce"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 2,
       "retryAfter": 1796121050.260214,
       "failure": "过滤器无法读取图片：0005.jpg",

@@ -406,14 +406,16 @@
         "draft": true,
         "tag": "source-015-75528bdf006388b227f67b4d2caafd8de4f30764a121c4ca93a16e8b5b7c27b4"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 1796116095.8917608,
-      "failure": "过滤器只支持静态图片。",
-      "leaseUntil": 1797846667.5500267,
+      "failure": null,
+      "leaseUntil": 0,
       "owner": "50752807741",
-      "updated": 1797839593.3772871,
-      "targetTag": "album-015-hd-v1"
+      "updated": 1797839959.2457983,
+      "targetTag": "album-015-hd-v1",
+      "candidate": "automation/candidates/015-75528bdf006388b227f67b4d2caafd8de4f30764a121c4ca93a16e8b5b7c27b4.json",
+      "publicAcceptance": "pending_index"
     },
     "020-3af970dfbea3031a8120acec55a37872ec346fe1a4cbfa6f5f6c9ddcb9113680": {
       "id": "020-3af970dfbea3031a8120acec55a37872ec346fe1a4cbfa6f5f6c9ddcb9113680",

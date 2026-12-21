@@ -1266,10 +1266,12 @@
         "draft": true,
         "tag": "source-049-c4b22b13bfd5290d62dd75ef0866082602e54ebb9fb899951435602877d11a56"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1797847661.179862,
+      "owner": "50755441499"
     }
   },
   "deployments": {

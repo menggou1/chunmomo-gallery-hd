@@ -1422,10 +1422,10 @@
         "draft": true,
         "tag": "source-058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1797869140.1536934,
-      "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "50836790666",
       "targetTag": "album-058-hd-v1",

@@ -1430,5 +1430,11 @@
     "firstWriterCommittedAt": 1795998126.259125,
     "staleWriterHTTP": 409,
     "recoveredAt": 1795998129.6328335
+  },
+  "sourceClaims": {
+    "049-c4b22b13bfd5290d62dd75ef0866082602e54ebb9fb899951435602877d11a56": {
+      "owner": "b57a6c0a4994452995e9854cac830c32",
+      "expires": 1797861339.170358
+    }
   }
 }

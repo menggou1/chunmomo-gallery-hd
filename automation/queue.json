@@ -406,12 +406,12 @@
         "draft": true,
         "tag": "source-015-75528bdf006388b227f67b4d2caafd8de4f30764a121c4ca93a16e8b5b7c27b4"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1796116095.8917608,
       "failure": "过滤器只支持静态图片。",
-      "leaseUntil": 0,
-      "owner": "46612996837",
+      "leaseUntil": 1797846667.5500267,
+      "owner": "50752807741",
       "updated": 1796115976.5125082
     },
     "020-3af970dfbea3031a8120acec55a37872ec346fe1a4cbfa6f5f6c9ddcb9113680": {

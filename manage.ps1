@@ -74,112 +74,6 @@ function Read-AlbumId {
         Write-Host '编号必须是大于 0 的纯数字，请重新输入。' -ForegroundColor Yellow
     }
 }
-function Read-PermissionBoolean([string] $Prompt) {
-    while ($true) {
-        $value = (Read-Host $Prompt).Trim()
-        if ($value -in @('0','1')) { return $value }
-        Write-Host '请输入 0（否）或 1（是）。' -ForegroundColor Yellow
-    }
-}
-function Read-PermissionScope {
-    while ($true) {
-        $value = (Read-Host 'scope：0 无公开范围；1 original；2 preview；3 thumbnail；4 archive（可输入 123 或 1 2 3）').Trim()
-        if ($value -notmatch '^(?:[0-4]+|[0-4](?:\s+[0-4])*)$') {
-            Write-Host '请输入 0–4 的数字选项，可连续输入或用空格分隔。' -ForegroundColor Yellow
-            continue
-        }
-        $digits = $value -replace '\s', ''
-        if ($digits.Contains('0') -and $digits -match '[1-4]') {
-            Write-Host '0 不得与其他许可范围同时使用。' -ForegroundColor Yellow
-            continue
-        }
-        if ($digits -match '^0+$') { return '0' }
-        $selected = @()
-        foreach ($digit in @('1','2','3','4')) {
-            if ($digits.Contains($digit)) { $selected += $digit }
-        }
-        return ($selected -join '')
-    }
-}
-function Read-PermissionText([string] $Prompt, [bool] $Evidence = $false) {
-    while ($true) {
-        $value = Read-Host $Prompt
-        if (-not [string]::IsNullOrWhiteSpace($value) -and ($Evidence -or $value -match '\p{L}')) { return $value.Trim() }
-        Write-Host '请输入非空内容；核实人须包含文字。' -ForegroundColor Yellow
-    }
-}
-function Save-Permission([string] $Album, [string] $Reference, [hashtable] $Values) {
-    $arguments = @(
-        'permission-save', '--album', $Album, '--reference-album', $Reference,
-        '--input-stdin'
-    )
-    if ($Album -ne $Reference) { $arguments += '--confirm-identity' }
-    $payload = @{
-        processingAllowed = ($Values.processingAllowed -eq '1')
-        privateUploadAllowed = ($Values.privateUploadAllowed -eq '1')
-        redistributionVerified = ($Values.redistributionVerified -eq '1')
-        maintainerApproved = ($Values.maintainerApproved -eq '1')
-        scope = $Values.scope
-        evidence = $Values.evidence
-        reviewer = $Values.reviewer
-    } | ConvertTo-Json -Compress
-    while ($true) {
-        try {
-            $saved = Invoke-GalleryJson -Arguments $arguments -InputText $payload
-            Write-Host ("相册 {0} 许可记录已校验、保存并同步。" -f $saved.album) -ForegroundColor Green
-            return $true
-        } catch {
-            Write-Host ('保存或远端同步失败：' + $_.Exception.Message) -ForegroundColor Yellow
-            while ($true) {
-                $retry = (Read-Host '保留当前输入重试请输入 1；取消当前文件请输入 0').Trim()
-                if ($retry -eq '1') { break }
-                if ($retry -eq '0') { return $false }
-                Write-Host '请输入 0 或 1。' -ForegroundColor Yellow
-            }
-        }
-    }
-}
-function Ensure-Permission([string] $Album, [string] $Reference) {
-    $status = Invoke-GalleryJson @('permission-get', '--album', $Album, '--reference-album', $Reference)
-    if ($status.complete) {
-        Write-Host ("相册 {0} 的许可记录完整，跳过填写。" -f $Album)
-    } else {
-        Write-Host ("相册 {0} 来源标识：{1}。请仅填写已核实的真实许可信息。" -f $Album, $status.label)
-        :edit while ($true) {
-            $values = @{}
-            $values.processingAllowed = Read-PermissionBoolean 'processingAllowed：允许资源处理？0 否 / 1 是'
-            $values.privateUploadAllowed = Read-PermissionBoolean 'privateUploadAllowed：允许非公开暂存？0 否 / 1 是'
-            $values.redistributionVerified = Read-PermissionBoolean 'redistributionVerified：已核实公开再分发许可？0 否 / 1 是'
-            $values.maintainerApproved = Read-PermissionBoolean 'maintainerApproved：已获维护者批准？0 否 / 1 是'
-            $values.scope = Read-PermissionScope
-            $values.evidence = Read-PermissionText 'evidence：手动填写实际许可依据' $true
-            $values.reviewer = Read-PermissionText 'reviewer：手动填写核实人员'
-            Write-Host ''
-            Write-Host ("相册：{0}  来源标识：{1}" -f $Album, $status.label)
-            Write-Host ("processingAllowed={0}  privateUploadAllowed={1}" -f $values.processingAllowed, $values.privateUploadAllowed)
-            Write-Host ("redistributionVerified={0}  maintainerApproved={1}" -f $values.redistributionVerified, $values.maintainerApproved)
-            Write-Host ("scope={0}  evidence={1}  reviewer={2}" -f $values.scope, $values.evidence, $values.reviewer)
-            while ($true) {
-                $confirmation = (Read-Host '输入 1 确认保存，0 取消当前文件，2 重新编辑').Trim()
-                if ($confirmation -eq '1') {
-                    if (-not (Save-Permission $Album $Reference $values)) { return $false }
-                    break
-                }
-                if ($confirmation -eq '0') { return $false }
-                if ($confirmation -eq '2') { continue edit }
-                Write-Host '请输入 0、1 或 2。' -ForegroundColor Yellow
-            }
-            break
-        }
-    }
-    try {
-        Invoke-GalleryJson @('permission-check', '--album', $Album, '--operation', 'stage') | Out-Null
-        return $true
-    } catch {
-        Write-Host ('许可记录已保留，但当前权限不允许继续暂存：' + $_.Exception.Message) -ForegroundColor Yellow
-        return $false
-    }
-}
 function Select-Archives([bool] $Multiple) {
     try {
         Add-Type -AssemblyName System.Windows.Forms
@@ -216,10 +110,9 @@ function Upload-Archives([bool] $Multiple) {
             }
             if ($album -ne $reference) {
                 Write-Host ("手动编号 {0} 与文件名参考编号 {1} 不同。" -f $album, $reference) -ForegroundColor Yellow
-                $identity = (Read-Host '请核实此文件的真实资源身份；确认不是为规避编号权限后输入 1，取消输入 0').Trim()
+                $identity = (Read-Host '请核实此文件的真实资源身份；确认编号正确后输入 1，取消输入 0').Trim()
                 if ($identity -ne '1') { Write-Host '已取消当前文件；继续处理下一文件。'; continue }
             }
-            if (-not (Ensure-Permission $album $reference)) { continue }
             $arguments = @('--max-seconds', '3600', 'queue', 'add', $fullPath, '--album', $album)
             if ($album -ne $reference) { $arguments += '--confirm-identity' }
             $result = Invoke-GalleryJson $arguments
@@ -241,7 +134,7 @@ function Upload-Archives([bool] $Multiple) {
 }
 $TaskStates = @{
     registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='等待云端'
-    processing='正在处理'; prepared='本地核验通过'; failed='失败'; blocked='权限阻断'
+    processing='正在处理'; prepared='本地核验通过'; failed='失败'; blocked='已阻断'
     completed_private='非公开处理完成'; pending_index='等待索引'; done='索引已提交'
     oversize='超大包'; multipart='原始分卷'; paused='已暂停'
 }
@@ -332,7 +225,6 @@ try {
     if ($Action -eq 'Check') {
         & $VenvPython -m pip check
         Invoke-Gallery @('queue', 'disk')
-        Invoke-Gallery @('permission-audit')
         return
     }
     if ($Action -eq 'Status') { Show-Queue $false; return }
@@ -340,8 +232,8 @@ try {
         Write-Host @'
 
 Chunmomo Gallery HD
-01 上传源压缩包
-02 批量上传
+01 上传源压缩包（自动公开处理后的图片）
+02 批量上传（自动公开处理后的图片）
 03 队列概览与查询
 04 云端队列管理
 05 重试失败任务

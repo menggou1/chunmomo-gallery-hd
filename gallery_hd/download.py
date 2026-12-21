@@ -26,7 +26,10 @@ class HttpsRedirect(HTTPRedirectHandler):
 
 
 def fetch_source(output, expected, budget):
-    url = os.environ.get("GALLERY_SOURCE_URL", "")
+    return fetch_url(os.environ.get("GALLERY_SOURCE_URL", ""), output, expected, budget)
+
+
+def fetch_url(url, output, expected, budget):
     if not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
         raise GalleryError("请输入完整的 SHA-256。")
     try:

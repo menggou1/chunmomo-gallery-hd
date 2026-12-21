@@ -26,8 +26,8 @@ $py = '.\.gallery\venv\Scripts\python.exe'
 ## 日常操作（当前入口）
 
 1. 下载保持原文件名的源压缩包，例如 `001.gz`。不要改标识、编号或重打包。
-2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在现有文件选择器中选择文件；多册选 **02 批量上传**。程序展示文件名、完整路径和文件名编号参考，随后要求手动输入实际相册编号。输入 `35` 会规范为 `035`；参考编号不同时，必须先核实真实资源身份并明确确认。不得通过改编号规避编号否决、保留区或隔离区限制。
-3. 程序按确认编号读取来源登记及独立许可记录。记录完整时跳过许可询问；缺失或不完整时，依次以 `0`/`1` 输入四个布尔字段、以数字输入 `scope`、手动填写真实 `evidence` 和 `reviewer`，最后检查汇总并选择 `1` 保存、`0` 取消或 `2` 重新编辑。保存先做 Schema 和编号/来源检查，再以远端文件 SHA 同步；只有同步成功且 `stage` 权限通过，才加入原上传队列。无效输入只重问当前项。
+2. 打开本仓库的 `manage.ps1`，选 **01 上传源压缩包**，在现有文件选择器中选择文件；多册选 **02 批量上传**。程序展示文件名、完整路径和文件名编号参考，随后要求手动输入实际相册编号。输入 `35` 会规范为 `035`；参考编号不同时，必须先核实真实资源身份并明确确认。
+3. 编号确认后直接入队。来源登记缺失或冲突时记录为 `unknown`。
 4. 程序检查大小及磁盘、计算 SHA-256、上传非公开草稿、核验并登记队列。
 5. 从 **03 队列概览与查询** 确认源包已远端核验且状态为 `queued` 或后续状态。上传进度显示字节数和 bytesPerSecond。`failed`、`blocked`、`oversize`、`multipart` 均不能视为上传成功。队列登记成功但触发失败时，任务仍保留，自动调度或 **05** 可恢复。
 6. 从 **08 磁盘空间及安全清理** 选列表序号，程序实际下载保留的远端原包并核验其可恢复性，再明确确认仅删除那个下载副本。保留的远端原包是独立恢复来源，无须另复制本地备份；核验失败就保留下载文件。不要删除原始资料目录或历史附件。继续下载下一册。
@@ -37,67 +37,24 @@ Set-Location 'D:\document\projects\chunmomo-gallery-hd'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 ```
 
-常规操作不需要逐册创建 Release、填 Actions 参数、计算摘要、取 Artifact 或合并索引。获准公开的任务由云端自动处理、核验、合并并集中部署；未启用公开运行范围的任务完成非公开处理。按维护者已有登记使用，来源标识与实际许可范围分别管理，不能靠点菜单改变范围。保存许可记录只同步维护者实际填写的依据，不代表程序独立核实权利人许可。本轮001采用非公开验收模式；历史002仍有索引标识迁移冲突，后续公开部署会被阻止。新工作流现已进入main，正常重试入口实际触发成功；这不等同于公开发布或Pages验收。验收结果见 [专题记录](acceptance/automation.md)。
+资源授权和分发许可由上传者或维护者负责。菜单 01、02 的普通云端任务会自动公开原图、预览图和缩略图，源压缩包仍在非公开草稿中。编号和来源标识仅用于识别资源，程序不读取或同步历史许可记录。升级前检查尚未完成的云端任务，调度和重试也会走普通发布流程。仅做私有验收时不要通过普通队列上传。
 
 | 菜单 | 用途与恢复 |
 | --- | --- |
-| 01 上传源压缩包 | 逐文件确认实际编号；缺少许可记录时数字交互登记，失败保留输入及原包 |
+| 01 上传源压缩包 | 逐文件确认实际编号；失败保留输入及原包 |
 | 02 批量上传 | 多选，每个文件独立确认编号；取消当前文件后继续下一项，同编号同摘要复用任务 |
 | 03 查看全部任务进度 | 本地持久化状态；重开工具不丢任务 |
 | 04 云端队列管理 | 同步云端状态，选P/R及列表序号暂停/恢复未领取任务 |
 | 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
 | 06 超大压缩包处理 | 查看超限及原始分卷队列，选择密码文件后本地处理，不分割规避限制 |
-| 07 索引与部署状态 | 显示许可阻断、索引提交及部署派发状态；dispatched 不等于部署成功 |
+| 07 索引与部署状态 | 显示索引提交及部署派发状态；dispatched 不等于部署成功 |
 | 08 磁盘空间及安全清理 | 自动核验远端独立恢复来源，再逐文件确认；本轮不清理001 |
 | 09 操作手册 / 00 退出 | 打开本文件 / 退出，队列保留 |
 
-## 一次性设置与许可登记
+## 一次性设置
 
 需要 Python 3.11、GitHub CLI 已登录，首次启动会创建项目虚拟环境。云端代码须进入 main，`gallery-publish` 环境需要 `ARCHIVE_PASSWORD` Secret，密码只在本地文件或 Secret 中保存。环境审批如已配置仍由维护者完成，不绕过。队列分支和草稿由程序创建；仓库需允许 Actions 写 contents/actions，受保护 main 不允许写入时保留候选并报告失败，不绕过保护。
 
-`docs/RESOURCES.md` 的001–487 public登记保持原样。`catalog/permissions.json` 是独立记录：`evidence` 记可核实依据，`reviewer` 记核实人，`processingAllowed`/`privateUploadAllowed` 分别控制本地处理及非公开暂存。public/authorized 的 `redistributionVerified` 只能在核实相应公开再分发许可后设为 true；`scope` 明确 `original`、`preview`、`thumbnail`，公开原包还需 `archive`；authorized/synthetic 需 `maintainerApproved=true`，synthetic 仍不得用作本项目测试数据。不得填写虚构许可或因改标识扩大范围。任何编号 denied=true 均否决；501–900保留，901以上禁止修改/公开。
-
-菜单交互只在许可记录缺失或不完整时出现；完整记录不会重复询问。布尔字段按 `processingAllowed`、`privateUploadAllowed`、`redistributionVerified`、`maintainerApproved` 顺序输入 `0`（否）或 `1`（是）。`scope` 输入 `0`（无公开范围）、`1`（original）、`2`（preview）、`3`（thumbnail）、`4`（archive），可输入 `123` 或 `1 2 3`，会去重；`0` 不可和其他选项混用。`evidence` 和 `reviewer` 均须人工填写，程序不会代写许可理由；`evidence` 只要求非空，`reviewer` 须包含文字。确认时输入 `1` 保存、`0` 取消当前文件、`2` 重新编辑。批量任务取消单个文件后会继续下一项。
-
-### 已实现：交互许可状态及保存 CLI
-
-这些命令是菜单的诊断/恢复入口，不增加菜单。仅使用已核实、适用于所选相册的真实信息；不要复制下例中的布尔值或范围作为实际许可判断。许可 JSON 通过 UTF-8 标准输入传递，不将依据文本暴露在进程参数中。`permission-save` 需要 GitHub CLI 已登录且仓库允许写 `main`。
-
-```powershell
-Set-Location 'D:\document\projects\chunmomo-gallery-hd'
-$py = '.gallery/venv/Scripts/python.exe'
-$OutputEncoding = [Text.UTF8Encoding]::new($false)
-$album = Read-Host '实际相册编号'
-$referenceAlbum = Read-Host '文件名提取的参考编号'
-if ($album -ne $referenceAlbum) {
-    if ((Read-Host '已核实真实资源身份且非为规避编号权限？输入 1 确认') -ne '1') { throw '已取消，不保存许可记录。' }
-    $identityArgs = @('--confirm-identity')
-} else { $identityArgs = @() }
-& $py -m gallery_hd permission-get --album $album --reference-album $referenceAlbum
-# 仅在菜单报告记录缺失/不完整时使用下列保存命令；各值须由维护者依实际许可核实后填写。
-$processingAllowed = Read-Host 'processingAllowed：0 或 1'
-$privateUploadAllowed = Read-Host 'privateUploadAllowed：0 或 1'
-$redistributionVerified = Read-Host 'redistributionVerified：0 或 1'
-$maintainerApproved = Read-Host 'maintainerApproved：0 或 1'
-$scope = Read-Host 'scope：0、123 或 1 2 3 等数字输入'
-$evidence = Read-Host '实际许可依据'
-$reviewer = Read-Host '核实人员'
-$permissionInput = @{
-    processingAllowed = ($processingAllowed -eq '1')
-    privateUploadAllowed = ($privateUploadAllowed -eq '1')
-    redistributionVerified = ($redistributionVerified -eq '1')
-    maintainerApproved = ($maintainerApproved -eq '1')
-    scope = $scope
-    evidence = $evidence
-    reviewer = $reviewer
-} | ConvertTo-Json -Compress
-$permissionInput | & $py -m gallery_hd permission-save --album $album `
-  --reference-album $referenceAlbum --input-stdin @identityArgs
-```
-
-完整记录的预期状态输出形如 `{"album":"001","label":"public","complete":true}`；保存同步成功输出 `{"album":"...","label":"...","saved":true,"synced":true}`。若输入无效，命令会返回错误且不覆盖记录；菜单会重问当前字段。远端 SHA 冲突会重读最新记录并最多重试四次，保留其他相册配置；同一相册被并发修改、远端来源标识变化或本地/远端已有差异时会停止，不强行覆盖。网络恢复且远端该相册未被另行修改后，可使用保留的原输入重试菜单保存；若提示并发变更，先检查 `catalog/permissions.json` 和来源登记，确认真实许可后再重新录入。保存后但本地写入失败时，使用相同输入重试是安全的；远端已是相同记录时按幂等同步本地副本。
-
-不公开测试无需公开许可，但仍须有真实样本和相应处理授权；本轮仅登记维护者明确提供的001。其余册即使登记 public，没有独立依据也会拒绝。历史002的 third_party_leakage 索引既不被自动重标记，也不被删除；维护者必须依法审查历史记录，才能解除后续公开门禁。程序不把此次登记当成实际权利核实。
 
 ## 附录 A：当前已实现命令、预期结果及恢复
 
@@ -105,12 +62,10 @@ $permissionInput | & $py -m gallery_hd permission-save --album $album `
 
 ```powershell
 $py = '.gallery/venv/Scripts/python.exe'
-$source = 'D:\Downloads\baidunetdisk\chunmomo\001.gz'
+$source = Read-Host '请输入准备公开图片的源包路径'
 $passwordFile = 'D:\Downloads\baidunetdisk\chunmomo\解压码.txt'
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Install
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Check
-& $py -m gallery_hd permission-audit
-& $py -m gallery_hd permission-check --album 001 --source-label public --operation process
 & $py -m gallery_hd --max-seconds 3600 queue add $source
 & $py -m gallery_hd --max-seconds 3600 queue upload
 & $py -m gallery_hd queue status
@@ -119,9 +74,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Che
 & $py -m gallery_hd queue disk
 ```
 
-`Install` 预期 pip check 无冲突，`Check` 显示容量及权限审查；依赖安装失败恢复网络后重复 Install，不删除已有环境。`permission-audit` 显示阻断原因；001 process 通过，publish/ archive 在许可不足时退出1。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。若此后工作流触发失败，metadata.dispatch持久化原因，不能把它误报为源包上传失败或重新上传原包。新queue.yml尚未进入main时404属于初始化阻断；保留队列，代码上线后由调度或05恢复。上传中断重跑会复用已核验附件；单附件不支持字节续传，未完成附件保留并新建非公开重试位置。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。未知编号/标识、许可不足、同名摘要冲突均停止并保留原件。
+`Install` 预期 pip check 无冲突，`Check` 显示容量；依赖安装失败恢复网络后重复 Install，不删除已有环境。`add` 返回实际摘要和 duplicate；upload 显示进度，远端回执后 queued。若此后工作流触发失败，metadata.dispatch持久化原因，不能把它误报为源包上传失败或重新上传原包。新queue.yml尚未进入main时404属于初始化阻断；保留队列，代码上线后由调度或05恢复。上传中断重跑会复用已核验附件；单附件不支持字节续传，未完成附件保留并新建非公开重试位置。API 403/429 时按 Retry-After 或 reset 等待，05/ retry 不提前解除等待期。同名摘要冲突均停止并保留原件。
 
-状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或获准公开后 `pending_index`→`done`。真正许可补齐并进入main后，调度可自动继续已有非公开任务，无须再次上传或逐册批准。失败为 failed（记录原因、尝试次数及 retryAfter），拒绝登记的原因也保存在本地。运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
+状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或普通任务进入 `pending_index`→`done`。已完成的私有任务不会自动转公开。失败为 failed（记录原因、尝试次数及 retryAfter），拒绝登记的原因也保存在本地。运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
 
 ```powershell
 # 用本地队列处理真实原包；密码从文件读取而非命令行内容。
@@ -158,19 +113,19 @@ check 预期 remoteVerified=true, deleted=false，默认恢复证据还须 actua
 ```powershell
 # 高级云端诊断；常规操作无需执行。private-only绝不发布或合并。
 & $py -m gallery_hd --max-write-gib 16 --max-seconds 3300 queue cloud --private-only
-# 以下只供获准公开的自动工作流恢复；仍执行完整许可、远端及并发门禁。
+# 以下只供获准公开的自动工作流恢复；仍执行远端及并发门禁。
 & $py -m gallery_hd --max-seconds 3300 queue finalize
 & $py -m gallery_hd --max-seconds 600 queue deploy-check
 & $py -m gallery_hd build --review --output dist/historical-review
 ```
 
-cloud 预期 completed_private 或按许可 pending_index；finalize 在全部索引许可及附件核验成功后提交 main 并集中派发 CI/Pages，受保护分支或许可阻断会停止、保留候选，不强推。deploy-check 只能在 Pages 内取得 GITHUB_SHA，等待同一 main SHA 的真实 CI；本地调用退出1是预期。review 仅生成本地历史索引审查站点，不能作为部署许可。dispatched 仅表示调用成功，需看实际 CI/Pages 结果；失败保留队列 outbox 和运行日志，维护者解决阻断后恢复。
+cloud 预期 completed_private 或普通模式 pending_index；finalize 在索引格式及附件核验成功后提交 main 并集中派发 CI/Pages，受保护分支或并发冲突会停止、保留候选，不强推。deploy-check 只能在 Pages 内取得 GITHUB_SHA，等待同一 main SHA 的真实 CI；本地调用退出1是预期。review 仅生成本地历史索引审查站点，不能作为部署许可。dispatched 仅表示调用成功，需看实际 CI/Pages 结果；失败保留队列 outbox 和运行日志，维护者解决阻断后恢复。
 
 真实验收复跑（不得缺样本时造替代包；输出选新目录）：
 
 ```powershell
 $env:PYTHONUTF8 = '1'
-& $py -m unittest tests.test_permissions tests.test_pipeline.ContractTest -v
+& $py -m unittest tests.test_catalog tests.test_pipeline.ContractTest -v
 & $py -m tests.automation_acceptance --source-root 'D:\Downloads\baidunetdisk\chunmomo' --output work/automation-001-new
 # 使用前述真实001本地构建，检查实际页面及HTTP三版本（不重跑像素专项）。
 & $py -m tests.automation_browser --site-root dist/review-001 --report work/automation-browser-new.json --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -182,7 +137,7 @@ $env:PYTHONUTF8 = '1'
 
 ## 附录 B：先前专项操作记录（历史命令）
 
-下文保留旧版人工操作与验收记录以供追溯。菜单号、手动 Release/Artifact 流程及旧 third_party_leakage 示例已经被当前入口替代；新权限会拒绝旧公开示例，不应直接执行。当前入口和命令以本手册首页及附录A为准。原有002扁平包拒绝说明继续保留。
+下文保留旧版人工操作与验收记录以供追溯。菜单号、手动 Release/Artifact 流程及旧 third_party_leakage 示例已经被当前入口替代；旧示例可能直接发布资源，不应直接执行。当前入口和命令以本手册首页及附录A为准。原有002扁平包拒绝说明继续保留。
 
 [项目首页](../README.md) · [开发进度](../PLAN.md) · [在线图库](https://menggou1.github.io/chunmomo-gallery-hd/)
 
@@ -575,6 +530,43 @@ $env:GALLERY_TEST_ROOT = 'D:\Downloads\baidunetdisk\chunmomo'
 **已实现**　所有 `prepare` 入口（包括管理菜单和云端）默认在复制原件、生成缩略图/预览和索引之前执行内容过滤。配置中已有维护者提供的真实 `297.jpg` 指纹，图片本身不提交、不公开。文件可以改名或不存在；不根据文件名、尺寸或大小排除。SHA-256 精确匹配优先；感知识别同时核验两个 256 位哈希和颜色指纹。高置信度自动排除，疑似匹配进入报告并阻止本批次生成，等待人工决定。无广告目录正常完成；全广告目录明确返回无可发布图片，不产生正式索引。源文件始终只读。
 
 **添加多个排除样本**　在本仓库 PowerShell 中执行。先由维护者指定真实样本，使用唯一规则 ID；重复 ID 会报错。只保存指纹，不复制样本。配置文件应保留在版本管理中；不要把样本路径或图片加入 Git。
+
+**相邻重复图**　扫描和导入时还会检查图包标题中的唯一标称张数（例如 `40P`）。常规过滤后恰好多一张、相邻文件同编号且前者多一个点（如 `0018..jpg` / `0018.JPG`）、画面宽高比一致且局部差异通过阈值、只有一组高置信候选时，排除前一张。人工决定优先。无标称数、多个候选、普通连拍或命名不符合条件时保留图片，检查报告中的 `expected`、`countMismatch`、`adjacentCandidates` 和 `duplicateOf`。新图包仍走正常上传和处理流程。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+$sample = Read-Host '真实图片目录（标题包含标称张数）'
+& $py -m gallery_hd filter-scan $sample --report work/overlay-scan.json
+$report = Get-Content work/overlay-scan.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$report | Select-Object scanned,expected,excluded,kept,countMismatch,adjacentCandidates
+$report.records | Where-Object method -eq 'adjacent-overlay'
+```
+
+045 真实预览预期 `scanned=41, expected=40, excluded=1, kept=40`，第 18 张排除、第 19 张保留。若结果不符，保留报告和原包，在 `decisions` 中按真实源图 SHA-256 确认后换新报告路径及工作目录重跑。
+
+已有公开相册使用 `hiddenOriginals` 按相册编号和原图 SHA-256 在站点构建时隐藏已确认的重复图。当前仅登记经过预览比对核验的 045。历史索引和 Release 附件保留。需要恢复展示时删除对应配置项并重新构建。若要重新生成编号连续的实际附件，应按新修订号重新导入原包。
+
+**GitHub 工作流批量修复已发布相册（已实现，待上线后云端验收）**　在 Actions 选择 **Repair duplicate overlay photos**，输入逗号分隔的编号或 `all`。默认 `apply=false` 仅扫描并输出报告；`apply=true` 重新下载核验候选，更新展示规则并触发正常 CI、Pages 流程。工作流只下载符合标称张数和唯一双点文件名候选条件的两张真实 Release 预览，核对大小、SHA-256 和局部差异，按索引中的第一张原图 SHA-256 生成规则。人工决定和已有生效的不同规则优先。扫描失败不会提交部分结果。
+
+```powershell
+$repo = 'menggou1/chunmomo-gallery-hd'
+# 工作流进入 main 后，先扫描指定的相册。
+gh workflow run repair-overlays.yml --repo $repo --ref main -f albums='010,012,013,019,022,028,045,046,047' -f apply=false
+gh run list --repo $repo --workflow repair-overlays.yml --limit 5
+# 查看扫描完成后的运行摘要。确认需要修复，再选择相册并实际应用。
+gh workflow run repair-overlays.yml --repo $repo --ref main -f albums='010,012,013,019,022,028,045,046,047' -f apply=true
+# 如需扫描所有已编入索引的相册，可将 albums 改为 all。
+```
+
+扫描报告中 `candidate` 表示符合自动修复条件，`already_hidden` 表示同一原图规则已存在，其余状态保留当前展示。应用时只提交 `filters/exclusions.json` 的变化。工作流使用普通非强制推送及与上传队列相同的并发组；并发提交导致推送失败时需重新运行。若提交成功但 CI/Pages 派发失败，可用相同参数重跑，已有规则不重复添加。恢复某一册展示时删除对应 `hiddenOriginals` 条目并按正常 CI/Pages 流程部署。实际显示以 Pages 部署成功及页面复验为准。
+
+本地只读诊断可直接执行：
+
+```powershell
+& '.gallery/venv/Scripts/python.exe' -m gallery_hd.repair --albums 045 --report work/repair-scan.json
+```
+
+此命令读取本地 `catalog/index.json`，下载真实公开 Release 预览并输出同样的报告。如果该相册尚未同步至本地索引，先获取最新索引快照，通过 `--index` 指定其路径进行只读扫描。报告已存在时使用新文件名；网络中断或摘要不符时检查报告后恢复网络再试。维护者可对当前仓库索引使用 `--apply` 更新本地规则，后续按常规 Git 提交及部署流程生效。
 
 ```powershell
 $py = '.gallery/venv/Scripts/python.exe'

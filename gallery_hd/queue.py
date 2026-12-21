@@ -13,8 +13,7 @@ from pathlib import Path
 from .archives import MAGIC, archive_parts, prefix, VOLUME
 from .catalog import INDEX, ROOT, empty_index, merge_album, validate_index
 from .github import GitHub, RemoteError
-from .permissions import (RECORDS, audit, canonical_album, check_public, decide, number_gate,
-                         registration, validate_records)
+from .metadata import canonical_album, registration
 from .processor import password_value, prepare, verify_prepared
 from .release import GitHubRelease, publish, verify_catalog
 from .storage import ASSET_LIMIT, CHUNK, GIB, Budget, GalleryError, file_digest, process_lock, read_json, regular_file, write_json
@@ -101,14 +100,10 @@ class LocalQueue:
         if not match:
             raise GalleryError("无法从原文件名提取编号；请保留原文件名并核查来源登记。")
         filename_id = canonical_album(match[1])
-        records = validate_records(read_json(RECORDS))
-        number_gate(filename_id, records)
         album_id = canonical_album(album_id) if album_id is not None else filename_id
         if album_id != filename_id and not confirm_identity:
             raise GalleryError("手动编号与文件名编号不同；须先在交互入口核实真实资源身份。")
-        number_gate(album_id, records)
         label = registration(album_id)
-        permission = decide(album_id, label, "process")
         if prefix(source, 6) != MAGIC:
             raise GalleryError("当前导入器仅支持签名为 7z 的原始图包，扩展名不决定格式。")
         if source.stat().st_size < ASSET_LIMIT:
@@ -118,7 +113,7 @@ class LocalQueue:
         status = "oversize" if size >= ASSET_LIMIT else "registered"
         if VOLUME.fullmatch(source.name):
             status = "multipart"
-        job = {"id": job_id, "album": album_id, "label": permission["label"], "source": str(source),
+        job = {"id": job_id, "album": album_id, "label": label, "source": str(source),
                "size": size, "sha256": digest, "status": status, "attempts": 0, "created": time.time(),
                "retryAfter": 0, "failure": None, "lane": status if status in ("oversize", "multipart") else "cloud"}
         with self.connect() as db:
@@ -168,7 +163,6 @@ class CloudQueue:
         raise GalleryError("云端队列并发冲突，请恢复后重试。")
 
     def register(self, job):
-        decide(job["album"], job["label"], "stage")
         def update(value):
             if job["id"] in value["jobs"]:
                 old = value["jobs"][job["id"]]
@@ -228,7 +222,6 @@ def upload_pending(queue, budget, progress=None):
             if job.get("retryAfter", 0) > time.time():
                 continue
             try:
-                decide(job["album"], job["label"], "stage")
                 source = Path(job["source"])
                 if file_digest(source, budget) != (job["size"], job["sha256"]):
                     raise GalleryError("源文件已变化；保留原任务，不上传。")
@@ -263,7 +256,6 @@ def local_process(queue, budget, work, password_file=None):
             if job["status"] in TERMINAL or job["status"] == "queued":
                 continue
             try:
-                decide(job["album"], job["label"], "process")
                 if source_digest(Path(job["source"]), budget) != (job["size"], job["sha256"]):
                     raise GalleryError("源文件已变化，停止本地处理。")
                 batch = work / job["id"] / job["album"]
@@ -292,43 +284,25 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
     for job_id, snapshot in snapshots.items():
         if selected and selected != job_id:
             continue
-        if snapshot["status"] == "completed_private" and not private_only:
-            try:
-                decide(snapshot["album"], snapshot["label"], "publish")
-            except GalleryError:
-                continue
-            # Once a genuine permission record is added, finish the existing task
-            # without requiring another upload or another per-album approval.
-            cloud.patch(job_id, status="queued")
-            snapshot = {**snapshot, "status": "queued"}
         if snapshot["status"] in TERMINAL | {"pending_index", "blocked", "paused"} or snapshot.get("retryAfter", 0) > time.time():
             continue
         if snapshot.get("leaseUntil", 0) > time.time():
             continue
         job = cloud.claim(job_id, owner)
         try:
-            decide(job["album"], job["label"], "stage")
             source = work / job_id / "source.7z"
             github.download_stage(job["staging"], source)
             batch = work / job_id / "processed" / job["album"]
             if not (batch / "prepared/index.json").exists():
                 prepare(source, batch, job["album"], None, job["label"], password_value(None), budget, 3)
             index, assets = verify_prepared(batch, budget)
-            try:
-                check_public(index)
-                publish_allowed = True
-            except GalleryError:
-                publish_allowed = False
-            if not publish_allowed or private_only:
+            if private_only:
                 cloud.patch(job_id, status="completed_private", leaseUntil=0, failure=None,
                             photos=len(index["albums"][0]["photos"]), assets=len(assets),
                             manifestSHA256=hashlib.sha256(json.dumps(index["albums"][0]["photos"], sort_keys=True,
                                 separators=(",", ":")).encode()).hexdigest(),
-                            publicAcceptance="pending_permission" if not publish_allowed else "private_only")
+                            publicAcceptance="private_only")
                 continue
-            live_records, _ = github.get_file("catalog/permissions.json")
-            live_registration, _ = github.get_text("docs/RESOURCES.md")
-            check_public(index, records=live_records["albums"], registrations=live_registration)
             # Reuse only a release owned by this exact source task; never overwrite revisions.
             tag = job.get("targetTag")
             if not tag:
@@ -364,8 +338,6 @@ def finalize(github, budget):
         for attempt in range(4):
             parent = github.request("git/ref/heads/main")["object"]["sha"]
             current, sha = github.get_file("catalog/index.json", parent)
-            records, _ = github.get_file("catalog/permissions.json", parent)
-            registrations, _ = github.get_text("docs/RESOURCES.md", parent)
             merged = copy.deepcopy(current)
             for job in pending:
                 candidate, _ = github.get_file(job["candidate"], BRANCH)
@@ -373,13 +345,9 @@ def finalize(github, budget):
                 if len(candidate["albums"]) != 1 or candidate["albums"][0]["id"] != job["album"]:
                     raise GalleryError("候选与任务编号不一致。")
                 album = candidate["albums"][0]
-                decide(album["id"], album["source"]["label"], "publish", records=records["albums"], registrations=registrations)
                 verify_catalog(candidate, budget)
                 merged = merge_album(merged, album)
             validate_index(merged)
-            for album in merged["albums"]:
-                decide(album["id"], album["source"]["label"], "publish", records=records["albums"], registrations=registrations)
-            check_public(merged)
             verify_catalog(merged, budget)
             if current == merged:
                 commit = github.request("git/ref/heads/main")["object"]["sha"]
@@ -495,7 +463,7 @@ def cleanup_check(queue, github, job_id, recovery=None):
     job = next((j for j in queue.list() if j["id"] == job_id), None)
     if not job or not job.get("staging"):
         raise GalleryError("缺少远端暂存核验回执；禁止清理。")
-    decide(job["album"], job["label"], "stage")
+
     source = Path(job["source"])
     remote = CloudQueue(github).read()[0]["jobs"].get(job_id)
     if not remote or remote["staging"] != job["staging"]:

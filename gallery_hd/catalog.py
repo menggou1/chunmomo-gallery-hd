@@ -13,8 +13,9 @@ INDEX = ROOT / "catalog/index.json"
 BATCH_ID = re.compile("[a-z0-9][a-z0-9_-]{0,63}")
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 FILE_NAME = re.compile(r"(?:[0-9a-f]{64}|[0-9]{3,}-(?:original|preview|thumbnail))\.(?:jpg|png|webp)")
-from .permissions import LABELS
-VALIDATOR = Draft202012Validator(read_json(ROOT / "catalog/index.schema.json"))
+SCHEMA = read_json(ROOT / "catalog/index.schema.json")
+LABELS = tuple(SCHEMA["$defs"]["album"]["properties"]["source"]["properties"]["label"]["enum"])
+VALIDATOR = Draft202012Validator(SCHEMA)
 
 
 def natural_key(value):

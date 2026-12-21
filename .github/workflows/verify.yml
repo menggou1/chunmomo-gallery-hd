@@ -33,8 +33,6 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m pip check
       - run: python -m unittest discover -v
-      # A local review build cannot authorize deployment of legacy catalog entries.
-      - run: python -m gallery_hd permission-audit
       - run: python -m gallery_hd build --review --output dist/ci
       - run: npm ci --ignore-scripts
       - run: npm run check:frontend

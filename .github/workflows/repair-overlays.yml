@@ -1,0 +1,73 @@
+name: Repair duplicate overlay photos
+
+on:
+  workflow_dispatch:
+    inputs:
+      albums:
+        description: 'Album IDs separated by commas (e.g. 010,045), or all'
+        required: true
+        default: '045'
+        type: string
+      apply:
+        description: Apply verified display exclusions and trigger CI / Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: gallery-resource-mutations
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Verify published preview pairs
+        env:
+          ALBUMS: ${{ inputs.albums }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          args=(--albums "$ALBUMS" --report work/overlay-repair.json)
+          if [[ "$APPLY" == true ]]; then args+=(--apply); fi
+          python -m gallery_hd.repair "${args[@]}"
+      - name: Record scan report
+        if: always()
+        run: |
+          if [[ -f work/overlay-repair.json ]]; then
+            echo '### Duplicate overlay scan' >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat work/overlay-repair.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Commit exclusions and trigger normal deployment
+        if: inputs.apply
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git diff --quiet -- filters/exclusions.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add filters/exclusions.json
+            git commit -m "fix: hide verified duplicate overlay photos"
+            git push origin HEAD:main
+          else
+            # Refuse to deploy stale scans, including retry runs with no changes.
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          fi
+          gh workflow run verify.yml --ref main
+          gh workflow run pages.yml --ref main

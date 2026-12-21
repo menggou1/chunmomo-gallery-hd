@@ -4,7 +4,6 @@ import time
 from pathlib import Path
 
 from gallery_hd.github import GitHub, RemoteError
-from gallery_hd.permissions import decide
 from gallery_hd.queue import BRANCH, QUEUE_FILE, CloudQueue, LocalQueue
 from gallery_hd.storage import GIB, Budget, GalleryError, write_json
 
@@ -16,7 +15,6 @@ def main():
     if args.report.exists():
         raise GalleryError("报告已存在，请换新路径。")
     job = next(j for j in LocalQueue().list() if j["album"] == "001")
-    decide(job["album"], job["label"], "stage")
     github = GitHub(Budget(Path("work"), GIB, 120))
     cloud = CloudQueue(github)
     def begin(value):

@@ -125,11 +125,9 @@ def run_queue(args, work, budget):
         return cleanup_check(queue, github, args.job, args.recovery)
     if op == "restore":
         from pathlib import Path
-        from .permissions import decide
         job = next((j for j in queue.list() if j["id"] == args.job), None)
         if not job or not job.get("staging"):
             raise GalleryError("缺少可恢复的远端原包回执。")
-        decide(job["album"], job["label"], "stage")
         with process_lock(queue.path.with_suffix(".worker")):
             github.download_stage(job["staging"], Path(job["source"]))
             job["restoredAt"] = time.time()

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from gallery_hd.archives import MAGIC, prefix
 from gallery_hd.catalog import empty_index, merge_album, validate_index
-from gallery_hd.permissions import audit, decide
 from gallery_hd.processor import password_value, prepare, verify_prepared
 from gallery_hd.queue import LocalQueue, local_process
 from gallery_hd.storage import GIB, Budget, GalleryError, file_digest, read_json, write_json
@@ -74,7 +73,6 @@ def main():
     assert merged == candidate
     write_json(output / "private-candidate.json", candidate)
     write_json(output / "private-merged.json", merged)
-    assert not audit(candidate)[0]["publishAllowed"]
     result = {"realOriginal": True, "sourceSize": original_digest[0], "sourceSHA256": original_digest[1],
               "sourceKind": "7z", "equivalentInputs": ["outer", "original_split", "original_directory"],
               "photos": 47, "assets": 141, "filter": {k: report[k] for k in ("scanned", "excluded", "review", "kept")},
@@ -82,7 +80,7 @@ def main():
               "manifestSHA256": hashlib.sha256(json.dumps(album["photos"], sort_keys=True,
                                                 separators=(",", ":")).encode()).hexdigest(),
               "queueRestart": True, "duplicateDetected": True, "actualFailureRecovered": True,
-              "privateCandidateMerged": True, "publicAcceptance": "pending_permission"}
+              "privateCandidateMerged": True, "publicAcceptance": "not_tested"}
     write_json(output / "result.json", result)
     print(result)
 

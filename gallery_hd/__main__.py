@@ -11,8 +11,6 @@ from .processor import find_images, password_value, prepare, verify_prepared
 from .release import GitHubRelease, apply_candidate, publish, verify_catalog
 from .site import build_site
 from .storage import GIB, Budget, GalleryError, exclusive, read_json, write_json
-from .permissions import (audit, check_public, decide, parse_permission_input, permission_status,
-                         save_and_sync)
 
 
 def batch_id(value):
@@ -68,24 +66,11 @@ def parser():
     task.add_argument("--batch", type=batch_id, help="使用本地批次生成预览")
     task.add_argument("--output", type=Path, default=Path("dist"))
     task.add_argument("--review", action="store_true", help="仅本地审查历史索引，不可用于 Pages 部署")
-    commands.add_parser("permission-audit", help="只读显示现有索引的发布阻断")
     task = commands.add_parser("fetch", help="从环境变量中的 HTTPS 地址流式下载并校验 SHA-256")
     task.add_argument("--sha256", required=True)
     task.add_argument("--output", type=Path, required=True)
     task.add_argument("--album", type=batch_id, required=True)
     task.add_argument("--source-label", choices=LABELS, required=True)
-    task = commands.add_parser("permission-check", help="在下载或处理之前检查统一权限")
-    task.add_argument("--album", required=True)
-    task.add_argument("--source-label", choices=LABELS)
-    task.add_argument("--operation", choices=("process", "stage", "publish", "archive"), default="process")
-    task = commands.add_parser("permission-get", help="读取相册来源登记及独立许可记录状态")
-    task.add_argument("--album", required=True)
-    task.add_argument("--reference-album")
-    task = commands.add_parser("permission-save", help="校验并同步交互登记的许可记录")
-    task.add_argument("--album", required=True)
-    task.add_argument("--reference-album", required=True)
-    task.add_argument("--confirm-identity", action="store_true")
-    task.add_argument("--input-stdin", action="store_true", help="从标准输入读取完整许可 JSON")
     task = commands.add_parser("queue", help="持久化队列及自动化入口")
     task.add_argument("operation", choices=("add", "upload", "local", "status", "cloud-status", "retry", "cloud",
                                             "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check"))
@@ -114,12 +99,6 @@ def parser():
 
 
 def run(args):
-    if args.command == "permission-check":
-        return decide(args.album, args.source_label, args.operation)
-    if args.command == "permission-get":
-        return permission_status(args.album, args.reference_album)
-    if args.command == "permission-audit":
-        return {"albums": audit(read_json(INDEX))}
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     batch = work / args.batch if getattr(args, "batch", None) else None
@@ -131,16 +110,6 @@ def run(args):
     if args.command == "queue":
         from .automation import run_queue
         return run_queue(args, work, budget)
-    if args.command == "permission-save":
-        if not args.input_stdin:
-            raise GalleryError("许可信息必须通过 --input-stdin 提交，避免空格和特殊字符被拆分。")
-        try:
-            values = parse_permission_input(json.loads(sys.stdin.read()))
-        except json.JSONDecodeError:
-            raise GalleryError("许可登记输入不是有效 JSON；当前输入未保存。") from None
-        from .github import GitHub
-        return save_and_sync(GitHub(Budget(work, GIB, args.max_seconds, reserve=0)), args.album, values,
-                             args.reference_album, args.confirm_identity)
     if args.command == "filter-add":
         return add_rule(args.sample, args.id, args.exclusions)
     if args.command == "filter-scan":
@@ -166,7 +135,6 @@ def run(args):
             index, assets = verify_prepared(batch, budget)
         return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
     if args.command in ("publish", "index-release"):
-        check_public(read_json(batch / "prepared/index.json"))
         release = GitHubRelease(args.release, budget)
         if args.index.resolve().is_relative_to(batch):
             raise GalleryError("公开索引必须位于批次工作目录之外。")
@@ -175,7 +143,6 @@ def run(args):
     if args.command == "apply-index":
         return apply_candidate(args.candidate, args.index, args.album, budget)
     if args.command == "fetch":
-        decide(args.album, args.source_label, "process")
         fetch_source(args.output.resolve(), args.sha256, budget)
         return {"downloaded": True, "sha256": args.sha256.lower()}
     if args.command == "build" and batch:
@@ -186,7 +153,6 @@ def run(args):
     index = read_json(args.index)
     validate_index(index)
     if args.command == "check-index":
-        check_public(index)
         status = {"valid": True, "albums": len(index["albums"])}
         if args.remote:
             status["verifiedAssets"] = verify_catalog(index, budget)

@@ -19,7 +19,7 @@ on:
         description: Source label
         required: true
         type: choice
-        options: [public, authorized, synthetic, third_party_leakage]
+        options: [public, authorized, synthetic, third_party_leakage, unknown]
       release_tag:
         description: Target Release tag, e.g. album-002-hd-v1
         required: false
@@ -68,15 +68,6 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - name: Enforce resource permissions before downloading
-        env:
-          SOURCE_LABEL: ${{ inputs.source_label }}
-          PUBLISH_ASSETS: ${{ inputs.publish_assets }}
-        run: |
-          python -m gallery_hd permission-check --album "$BATCH_ID" --source-label "$SOURCE_LABEL"
-          if [[ "$PUBLISH_ASSETS" == true ]]; then
-            python -m gallery_hd permission-check --album "$BATCH_ID" --source-label "$SOURCE_LABEL" --operation publish
-          fi
       - name: Download input and verify SHA-256
         env:
           GALLERY_SOURCE_URL: ${{ secrets.GALLERY_SOURCE_URL }}

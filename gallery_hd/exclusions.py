@@ -6,6 +6,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from .adjacent import compare, expected_count, resolve
 from .catalog import ROOT
 from .storage import GalleryError, exclusive, file_digest, read_json, write_json
 
@@ -13,7 +14,7 @@ DEFAULT_RULES = ROOT / "filters/exclusions.json"
 HEX = re.compile(r"[0-9a-f]{64}")
 
 
-def fingerprint(path, budget=None):
+def fingerprint(path, budget=None, snapshots=None):
     size, sha = file_digest(path, budget)
     try:
         with warnings.catch_warnings():
@@ -22,6 +23,10 @@ def fingerprint(path, budget=None):
                 if getattr(source, "is_animated", False):
                     raise GalleryError("过滤器只支持静态图片。")
                 image = ImageOps.exif_transpose(source).convert("RGB")
+                if snapshots is not None:
+                    snapshot = image.convert("L").resize((256, 256), Image.Resampling.LANCZOS)
+                    snapshot.info["aspect"] = image.width / image.height
+                    snapshots.append(snapshot)
                 gray = image.convert("L").resize((17, 16), Image.Resampling.LANCZOS)
                 values = list(gray.get_flattened_data())
                 difference = [values[y * 17 + x] > values[y * 17 + x + 1] for y in range(16) for x in range(16)]
@@ -58,6 +63,12 @@ class Exclusions:
                 raise GalleryError("排除规则颜色指纹无效。")
         if any(not HEX.fullmatch(key) or value not in ("include", "exclude") for key, value in decisions.items()):
             raise GalleryError("人工决定须以 SHA-256 为键，值为 include 或 exclude。")
+        hidden = self.config.get("hiddenOriginals", {})
+        if not isinstance(hidden, dict) or any(
+            not re.fullmatch(r"[0-9]{3,}", album) or not isinstance(sha, str) or not HEX.fullmatch(sha)
+            for album, sha in hidden.items()
+        ):
+            raise GalleryError("历史展示排除须使用相册编号和原图 SHA-256。")
         self.rules, self.decisions = rules, decisions
 
     def match(self, feature):
@@ -84,20 +95,33 @@ class Exclusions:
                     review = candidate
         return review or {"action": "keep", "method": "no-match", "confidence": 0.0}
 
-    def scan(self, entries, budget=None):
-        kept, records = [], []
+    def scan(self, entries, budget=None, *, adjacent=True):
+        entries = list(entries)
+        expected = expected_count(entries) if adjacent else None
+        records, candidates, snapshots = [], [], []
         for entry in entries:
             parts, path, _ = entry
             if budget:
                 budget.check()
-            feature = fingerprint(path, budget)
+            feature = fingerprint(path, budget, snapshots if adjacent else None)
             result = {"path": str(path), "relativePath": "/".join(parts), "sha256": feature["sha256"], **self.match(feature)}
             records.append(result)
-            if result["action"] == "keep":
-                kept.append(entry)
+            if adjacent and len(snapshots) == 2:
+                if records[-2]["action"] == result["action"] == "keep":
+                    pair = compare(snapshots[0], snapshots[1], records[-2]["relativePath"], result["relativePath"])
+                    if pair is not None:
+                        candidates.append({"first": len(records) - 1, "second": len(records), **pair})
+                snapshots.pop(0).close()
+        if snapshots:
+            snapshots[0].close()
+        if adjacent:
+            resolve(records, expected, candidates)
+        kept = [entry for entry, record in zip(entries, records, strict=True) if record["action"] == "keep"]
         report = {"schemaVersion": 1, "rulesSHA256": self.rules_digest, "scanned": len(records),
                   "excluded": sum(r["action"] == "exclude" for r in records),
-                  "review": sum(r["action"] == "review" for r in records), "kept": len(kept), "records": records}
+                  "review": sum(r["action"] == "review" for r in records), "kept": len(kept), "records": records,
+                  "expected": expected, "countMismatch": expected is not None and expected != len(kept),
+                  "adjacentCandidates": candidates}
         return kept, report
 
 

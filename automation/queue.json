@@ -96,12 +96,12 @@
         "draft": true,
         "tag": "source-008-fb14d51f8524ce56ad0a4b128b9f370aaaab0ae5bad2475bd328bcb38f6216f9"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1796032417.803403,
       "failure": "过滤器无法读取图片：DSC06514.JPG",
-      "leaseUntil": 0,
-      "owner": "46394420441",
+      "leaseUntil": 1797845864.6017148,
+      "owner": "50752807741",
       "updated": 1796032298.3871715
     },
     "007-eab982e73f13b69c332184cb2bbd642d02c53410c159482af22b65cf80f5ae4f": {

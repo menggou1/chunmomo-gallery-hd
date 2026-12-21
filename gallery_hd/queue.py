@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .archives import MAGIC, archive_parts, prefix, VOLUME
 from .catalog import INDEX, ROOT, empty_index, merge_album, validate_index
-from .github import GitHub, RemoteError
+from .github import GitHub, RemoteError, StageMismatch
 from .metadata import canonical_album, registration
 from .processor import password_value, prepare, verify_prepared
 from .release import GitHubRelease, publish, verify_catalog
@@ -250,7 +250,7 @@ def dispatch_queue(queue, github):
 
 def sync_remote_job(queue, github, job, remote):
     if (job["size"], job["sha256"]) != (remote["size"], remote["sha256"]):
-        raise GalleryError("本地任务与云端源包身份不一致。")
+        raise StageMismatch("本地任务与云端源包身份不一致。")
     github.verify_stage(remote["staging"])
     job.update(status=remote["status"], cloud=remote, staging=remote["staging"],
                remoteVerifiedAt=time.time(), failure=remote.get("failure"),
@@ -290,15 +290,22 @@ def upload_pending(queue, budget, progress=None, *, selected=None, failed_only=F
             try:
                 budget.check()
                 remote = cloud.read()[0]["jobs"].get(job["id"])
-                if remote:
-                    sync_remote_job(queue, github, job, remote)
-                    outcomes.append({"album": job["album"], "action": "registered", "status": remote["status"]})
-                    dispatch |= remote["status"] == "queued"
-                    continue
             except (GalleryError, OSError, ValueError, KeyError) as error:
                 remember_remote_cooldown(queue, error)
                 outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
                 break
+            if remote:
+                try:
+                    sync_remote_job(queue, github, job, remote)
+                except (GalleryError, OSError, ValueError, KeyError) as error:
+                    remember_remote_cooldown(queue, error)
+                    outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
+                    if isinstance(error, StageMismatch) or getattr(error, "code", None) == 404:
+                        continue
+                    break
+                outcomes.append({"album": job["album"], "action": "registered", "status": remote["status"]})
+                dispatch |= remote["status"] == "queued"
+                continue
             if job["status"] not in ("registered", "uploading", "staged", "failed"):
                 continue
             if job.get("retryAfter", 0) > time.time():
@@ -545,33 +552,79 @@ def finalize_recorded(github, budget):
     return result
 
 
-def retry(queue, github=None, *, summary=False):
+def retry(queue, github=None, *, summary=False, dispatch_after=True):
     retried = []
     outcomes = []
     if github:
-        # A remote read must succeed before local retry decisions are made.
         check_remote_cooldown(queue)
+        cloud = CloudQueue(github)
         try:
-            remote = CloudQueue(github).read()[0]
+            remote = cloud.read()[0]["jobs"]
         except GalleryError as error:
             remember_remote_cooldown(queue, error)
             raise
+        local_ids = []
+        verified = {}
+        deferred_ids = set()
         with process_lock(queue.path.with_suffix(".worker")):
             for job in queue.list():
-                if job["id"] in remote["jobs"] and job["status"] in ("failed", "uploading", "staged"):
-                    sync_remote_job(queue, github, job, remote["jobs"][job["id"]])
+                if job["status"] not in ("failed", "uploading", "staged"):
+                    continue
+                if job["id"] not in remote:
+                    local_ids.append(job["id"])
+                    continue
+                registered = remote[job["id"]]
+                try:
+                    sync_remote_job(queue, github, job, registered)
+                except GalleryError as error:
+                    deferred_ids.add(job["id"])
+                    outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
+                    if not isinstance(error, StageMismatch) and getattr(error, "code", None) != 404:
+                        remember_remote_cooldown(queue, error)
+                        raise
+                    continue
+                verified[job["id"]] = registered["staging"]
+                outcomes.append({"album": job["album"], "action": "registered", "status": registered["status"]})
+        for job_id, job in remote.items():
+            if job["status"] != "failed" or job_id in deferred_ids:
+                continue
+            if job.get("retryAfter", 0) > time.time():
+                outcomes.append({"album": job["album"], "action": "cooldown", "retryAfter": job["retryAfter"]})
+                continue
+            if job_id not in verified:
+                try:
+                    github.verify_stage(job["staging"])
+                except GalleryError as error:
+                    outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
+                    if not isinstance(error, StageMismatch) and getattr(error, "code", None) != 404:
+                        remember_remote_cooldown(queue, error)
+                        raise
+                    continue
+                verified[job_id] = job["staging"]
         def update(value):
             retried.clear()
             for job in value["jobs"].values():
-                if job["status"] == "failed" and job.get("retryAfter", 0) <= time.time():
+                if (job["status"] == "failed" and job.get("retryAfter", 0) <= time.time()
+                        and job.get("leaseUntil", 0) <= time.time()
+                        and verified.get(job["id"]) == job["staging"]):
                     job.update(status="queued", failure=None, leaseUntil=0)
                     retried.append({"id": job["id"], "album": job["album"], "status": job["status"]})
             for deployment in value["deployments"].values():
                 if deployment["status"] == "failed" and deployment.get("retryAfter", 0) <= time.time():
                     deployment["status"] = "pending"
-        CloudQueue(github).change(update)
-        outcomes = upload_pending(queue, github.budget, failed_only=True, dispatch_after=False)["outcomes"]
-        dispatch_queue(queue, github)
+        updated = cloud.change(update)["jobs"]
+        if retried:
+            retried_ids = {item["id"] for item in retried}
+            with process_lock(queue.path.with_suffix(".worker")):
+                for job in queue.list():
+                    if job["id"] in retried_ids:
+                        sync_remote_job(queue, github, job, updated[job["id"]])
+        if local_ids:
+            outcomes.extend(upload_pending(queue, github.budget, selected=local_ids, failed_only=True,
+                                           dispatch_after=False)["outcomes"])
+        queue.set_meta("lastRetry", {"at": time.time(), "outcomes": outcomes, "retried": retried})
+        if dispatch_after:
+            dispatch_queue(queue, github)
     else:
         with process_lock(queue.path.with_suffix(".worker")):
             for job in queue.list():

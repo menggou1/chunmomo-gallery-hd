@@ -1890,14 +1890,14 @@
         "draft": true,
         "tag": "source-071-2dece9e63578c84a48ef8b6478aab18dc3949f8f2908a9008c6a867618841b03"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1797952445.7282484,
+      "retryAfter": 1797945744.7077045,
+      "failure": "远端附件 017-thumbnail.webp 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "leaseUntil": 0,
       "owner": "51066513412",
       "targetTag": "album-071-hd-v1",
-      "updated": 1797945415.509384
+      "updated": 1797945625.4343112
     }
   },
   "deployments": {

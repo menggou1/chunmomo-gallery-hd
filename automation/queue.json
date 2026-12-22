@@ -2241,7 +2241,12 @@
     "staleWriterHTTP": 409,
     "recoveredAt": 1795998129.6328335
   },
-  "sourceClaims": {},
+  "sourceClaims": {
+    "074-13d7ea9960db25ffa03605c1546b98f36a66610afffeb06bae55f97ef0c30b9d": {
+      "owner": "6331fe8e22724d8289550b3975746da2",
+      "expires": 1797979471.4608667
+    }
+  },
   "mergeFailure": {
     "reason": "GitHub 返回 HTTP 503，请检查权限、Release 和同名附件。",
     "at": 1797955215.3183823

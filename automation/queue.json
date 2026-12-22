@@ -1422,7 +1422,7 @@
         "draft": true,
         "tag": "source-058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 3,
       "retryAfter": 1797871802.528641,
       "failure": null,
@@ -1431,7 +1431,8 @@
       "targetTag": "album-058-hd-v1",
       "updated": 1797925868.1110985,
       "candidate": "automation/candidates/058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c94aaf3b6b98043dbd967d839aa689832f5c2ef3"
     },
     "054-9a08a2020dc672195fc79ffccd7c996377be1472e30e4c428cb6c55991f752b0": {
       "id": "054-9a08a2020dc672195fc79ffccd7c996377be1472e30e4c428cb6c55991f752b0",
@@ -1551,7 +1552,7 @@
         "draft": true,
         "tag": "source-057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 1797871312.2940278,
       "failure": null,
@@ -1560,7 +1561,8 @@
       "targetTag": "album-057-hd-v1",
       "updated": 1797926003.757,
       "candidate": "automation/candidates/057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c94aaf3b6b98043dbd967d839aa689832f5c2ef3"
     },
     "067-930fc7b48de8ec7d4dd17723d37d96efc5f74479c3c3415f2c0b9a6eb9911393": {
       "id": "067-930fc7b48de8ec7d4dd17723d37d96efc5f74479c3c3415f2c0b9a6eb9911393",
@@ -1781,7 +1783,7 @@
         "draft": true,
         "tag": "source-065-757e32738fea1fb89b38f473ed531b63af5d0b4fd39aa3084b5c51e066f58419"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -1790,7 +1792,8 @@
       "targetTag": "album-065-hd-v1",
       "updated": 1797926311.3803964,
       "candidate": "automation/candidates/065-757e32738fea1fb89b38f473ed531b63af5d0b4fd39aa3084b5c51e066f58419.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c94aaf3b6b98043dbd967d839aa689832f5c2ef3"
     },
     "059-4b307fda7c6872656ef4458808a4a1c6b5e370d9c61343714d94700529857afe": {
       "id": "059-4b307fda7c6872656ef4458808a4a1c6b5e370d9c61343714d94700529857afe",
@@ -1806,7 +1809,7 @@
         "draft": true,
         "tag": "source-059-4b307fda7c6872656ef4458808a4a1c6b5e370d9c61343714d94700529857afe"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -1815,7 +1818,8 @@
       "targetTag": "album-059-hd-v1",
       "updated": 1797926775.8642483,
       "candidate": "automation/candidates/059-4b307fda7c6872656ef4458808a4a1c6b5e370d9c61343714d94700529857afe.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c94aaf3b6b98043dbd967d839aa689832f5c2ef3"
     },
     "070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60": {
       "id": "070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60",
@@ -1831,7 +1835,7 @@
         "draft": true,
         "tag": "source-070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -1840,7 +1844,8 @@
       "targetTag": "album-070-hd-v1",
       "updated": 1797927217.8519778,
       "candidate": "automation/candidates/070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c94aaf3b6b98043dbd967d839aa689832f5c2ef3"
     }
   },
   "deployments": {
@@ -2100,6 +2105,9 @@
       "conclusion": "success",
       "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51002111640",
       "retryAfter": 1797926291.3168354
+    },
+    "c94aaf3b6b98043dbd967d839aa689832f5c2ef3": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

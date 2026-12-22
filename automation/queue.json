@@ -1732,10 +1732,10 @@
         "draft": true,
         "tag": "source-068-025ec32bab062cef3287ee61c5ea8950c624c078050d916159dfd050c89615d1"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1797924636.7292957,
-      "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "50999611559",
       "targetTag": "album-068-hd-v1",

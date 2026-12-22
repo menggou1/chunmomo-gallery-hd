@@ -1806,10 +1806,12 @@
         "draft": true,
         "tag": "source-059-4b307fda7c6872656ef4458808a4a1c6b5e370d9c61343714d94700529857afe"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1797933513.2883763,
+      "owner": "51000462543"
     },
     "070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60": {
       "id": "070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60",

@@ -1965,10 +1965,12 @@
         "draft": true,
         "tag": "source-074-13d7ea9960db25ffa03605c1546b98f36a66610afffeb06bae55f97ef0c30b9d"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1797966173.1674778,
+      "owner": "51113336003"
     }
   },
   "deployments": {

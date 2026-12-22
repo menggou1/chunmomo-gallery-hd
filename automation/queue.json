@@ -1890,10 +1890,10 @@
         "draft": true,
         "tag": "source-071-2dece9e63578c84a48ef8b6478aab18dc3949f8f2908a9008c6a867618841b03"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1797945744.7077045,
-      "failure": "远端附件 017-thumbnail.webp 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "51066513412",
       "targetTag": "album-071-hd-v1",

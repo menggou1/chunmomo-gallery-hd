@@ -1,10 +1,12 @@
 import json
+import logging
 import os
 import re
 import shutil
 import subprocess
 import time
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -16,6 +18,15 @@ from .storage import GalleryError, exclusive, read_json, write_json
 
 API = f"https://api.github.com/repos/{REPOSITORY}"
 MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+UPLOAD_ATTEMPTS = 3
+
+
+class UploadInterrupted(GalleryError):
+    pass
+
+
+def empty_starter(asset):
+    return asset.get("state") == "starter" and type(asset.get("size")) is int and asset["size"] == 0
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -91,16 +102,16 @@ class GitHubRelease:
         self.assets_url = f"{API}/releases/{release_id}/assets"
         self.upload_url = f"https://uploads.github.com/repos/{REPOSITORY}/releases/{release_id}/assets"
 
-    def request(self, url, path=None):
-        attempts = 2 if path is None else 1
+    def request(self, url, path=None, *, method="GET"):
+        attempts = 2 if path is None and method == "GET" else 1
         for attempt in range(attempts):
             self.budget.check()
             try:
                 if path is None:
-                    return self.open_json(url)
+                    return self.open_json(url, method=method)
                 with path.open("rb") as source:
                     stream = UploadStream(source, self.budget)
-                    return self.open_json(url, stream, os.fstat(source.fileno()).st_size, MIME[path.suffix])
+                    return self.open_json(url, stream, os.fstat(source.fileno()).st_size, MIME[path.suffix], method="POST")
             except HTTPError as error:
                 with error:
                     delay = retry_delay(error)
@@ -110,11 +121,14 @@ class GitHubRelease:
                             time.sleep(delay)
                             continue
                         raise GalleryError(f"GitHub 限流，请至少等待 {delay} 秒后重试。") from None
+                    if path is not None and error.code in (502, 503, 504):
+                        raise UploadInterrupted(f"GitHub 上传返回 HTTP {error.code}。") from None
                     raise GalleryError(f"GitHub 返回 HTTP {error.code}，请检查权限、Release 和同名附件。") from None
-            except (OSError, URLError, ValueError):
-                raise GalleryError("GitHub 请求中断或返回无效数据；请检查网络后重试核对。") from None
+            except (OSError, URLError, ValueError, HTTPException):
+                error_type = UploadInterrupted if path is not None else GalleryError
+                raise error_type("GitHub 请求中断或返回无效数据；请检查网络后重试核对。") from None
 
-    def open_json(self, url, source=None, length=None, mime=None):
+    def open_json(self, url, source=None, length=None, mime=None, *, method="GET"):
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self.token}",
@@ -123,10 +137,15 @@ class GitHubRelease:
         }
         if source is not None:
             headers.update({"Content-Length": str(length), "Content-Type": mime})
-        request = Request(url, data=source, headers=headers)
+        request = Request(url, data=source, headers=headers, method=method)
         timeout = max(1, min(30, self.budget.deadline - time.monotonic()))
         with self.opener.open(request, timeout=timeout) as response:
-            return json.loads(response.read(8 * 1024 ** 2))
+            raw = response.read(8 * 1024 ** 2)
+            if method == "DELETE":
+                if response.status != 204:
+                    raise GalleryError("GitHub 未确认删除占位项，停止并重新核查。")
+                return None
+            return json.loads(raw)
 
     def list_assets(self):
         found = {}
@@ -144,11 +163,25 @@ class GitHubRelease:
     def upload(self, path):
         if self.last_upload is not None:
             time.sleep(max(0, 1 - (time.monotonic() - self.last_upload)))
-        self.request(f"{self.upload_url}?{urlencode({'name': path.name})}", path)
-        self.last_upload = time.monotonic()
+        try:
+            self.request(f"{self.upload_url}?{urlencode({'name': path.name})}", path)
+        finally:
+            self.last_upload = time.monotonic()
+
+    def delete_empty_starter(self, name, asset):
+        if not empty_starter(asset):
+            raise GalleryError(f"远端附件 {name} 不是零字节 starter，保留并停止。")
+        endpoint = f"{API}/releases/assets/{int(asset['id'])}"
+        current = self.request(endpoint)
+        if current.get("id") != asset["id"] or current.get("name") != name or not empty_starter(current):
+            raise GalleryError(f"远端附件 {name} 已变化，保留并停止。")
+        logging.warning("清理远端零字节 starter 附件 %s（ID %s）", name, asset["id"])
+        self.request(endpoint, method="DELETE")
 
 
 def verified_url(tag, name, actual, expected):
+    if actual and actual.get("state") == "starter" and not empty_starter(actual):
+        raise GalleryError(f"远端附件 {name} 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。")
     if (
         not actual
         or actual.get("state") != "uploaded"
@@ -164,6 +197,27 @@ def verified_url(tag, name, actual, expected):
 def verify_remote(release, assets):
     remote = release.list_assets()
     return {name: verified_url(release.tag, name, remote.get(name), asset) for name, asset in assets.items()}
+
+
+def upload_with_recovery(release, path, expected, existing):
+    for attempt in range(1, UPLOAD_ATTEMPTS + 1):
+        if existing is not None:
+            if not empty_starter(existing):
+                verified_url(release.tag, path.name, existing, expected)
+                return
+            release.delete_empty_starter(path.name, existing)
+        try:
+            release.upload(path)
+            return
+        except UploadInterrupted as error:
+            logging.warning("附件 %s 第 %s/%s 次上传失败：%s", path.name, attempt, UPLOAD_ATTEMPTS, error)
+            # A lost response may still have committed the asset. Query before retrying.
+            existing = release.list_assets().get(path.name)
+            if existing is not None and not empty_starter(existing):
+                verified_url(release.tag, path.name, existing, expected)
+                return
+            if attempt == UPLOAD_ATTEMPTS:
+                raise
 
 
 def publish(batch, index_path, release, budget, *, upload_missing=True):
@@ -186,10 +240,13 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
                 record_state(batch, release=release.tag)
                 existing = release.list_assets()
                 for name in assets.keys() & existing.keys():
-                    verified_url(release.tag, name, existing[name], assets[name])
-                for name in sorted(assets.keys() - existing.keys()):
+                    if not empty_starter(existing[name]):
+                        verified_url(release.tag, name, existing[name], assets[name])
+                for name in sorted(assets):
+                    if name in existing and not empty_starter(existing[name]):
+                        continue
                     budget.check()
-                    release.upload(batch / "prepared/assets" / name)
+                    upload_with_recovery(release, batch / "prepared/assets" / name, assets[name], existing.get(name))
                 record_state(batch, "uploaded")
             urls = verify_remote(release, assets)
             record_state(batch, "verified", release=release.tag)

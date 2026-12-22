@@ -1422,7 +1422,7 @@
         "draft": true,
         "tag": "source-058-d502b331b984e34c3089b38b1c303db26ced4ddb39581db64b3ffee504bd5025"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 2,
       "retryAfter": 1797871802.528641,
       "failure": "远端附件 015-original.jpg 的状态、大小、SHA-256 或 URL 不符合回执。",
@@ -1549,7 +1549,7 @@
         "draft": true,
         "tag": "source-057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1797871312.2940278,
       "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",

@@ -1728,14 +1728,14 @@
         "draft": true,
         "tag": "source-068-025ec32bab062cef3287ee61c5ea8950c624c078050d916159dfd050c89615d1"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1797931416.7719302,
+      "retryAfter": 1797924636.7292957,
+      "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",
+      "leaseUntil": 0,
       "owner": "50999611559",
       "targetTag": "album-068-hd-v1",
-      "updated": 1797924316.261136
+      "updated": 1797924517.135298
     },
     "069-c9f073d9b39b984228082662af975a5ae2879c0549164558f902c5156371747b": {
       "id": "069-c9f073d9b39b984228082662af975a5ae2879c0549164558f902c5156371747b",

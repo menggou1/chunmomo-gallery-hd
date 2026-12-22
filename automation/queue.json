@@ -1551,14 +1551,16 @@
         "draft": true,
         "tag": "source-057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 1797871312.2940278,
-      "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",
-      "leaseUntil": 1797933070.0483222,
+      "failure": null,
+      "leaseUntil": 0,
       "owner": "51000462543",
       "targetTag": "album-057-hd-v1",
-      "updated": 1797871192.8698196
+      "updated": 1797926003.757,
+      "candidate": "automation/candidates/057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b.json",
+      "publicAcceptance": "pending_index"
     },
     "067-930fc7b48de8ec7d4dd17723d37d96efc5f74479c3c3415f2c0b9a6eb9911393": {
       "id": "067-930fc7b48de8ec7d4dd17723d37d96efc5f74479c3c3415f2c0b9a6eb9911393",

@@ -1734,12 +1734,12 @@
         "draft": true,
         "tag": "source-068-025ec32bab062cef3287ee61c5ea8950c624c078050d916159dfd050c89615d1"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1797924636.7292957,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "50999611559",
+      "leaseUntil": 1797934585.5862653,
+      "owner": "51004961914",
       "targetTag": "album-068-hd-v1",
       "updated": 1797924517.135298
     },

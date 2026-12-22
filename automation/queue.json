@@ -1702,7 +1702,9 @@
       "retryAfter": 0,
       "failure": null,
       "leaseUntil": 1797921437.7668452,
-      "owner": "50968235405"
+      "owner": "50968235405",
+      "targetTag": "album-060-hd-v1",
+      "updated": 1797914328.455663
     }
   },
   "deployments": {

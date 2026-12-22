@@ -1549,7 +1549,7 @@
         "draft": true,
         "tag": "source-057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b"
       },
-      "status": "failed",
+      "status": "paused",
       "attempts": 1,
       "retryAfter": 1797871312.2940278,
       "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",

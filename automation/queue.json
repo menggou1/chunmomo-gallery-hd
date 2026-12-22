@@ -1831,10 +1831,12 @@
         "draft": true,
         "tag": "source-070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1797933977.959309,
+      "owner": "51000462543"
     }
   },
   "deployments": {

@@ -1551,12 +1551,12 @@
         "draft": true,
         "tag": "source-057-51d808feaf74fa1d3695c51d205caff8282a2c3cd174e6333d69788cd5bb303b"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1797871312.2940278,
       "failure": "GitHub 请求中断或返回无效数据；请检查网络后重试核对。",
-      "leaseUntil": 0,
-      "owner": "50842146729",
+      "leaseUntil": 1797933070.0483222,
+      "owner": "51000462543",
       "targetTag": "album-057-hd-v1",
       "updated": 1797871192.8698196
     },

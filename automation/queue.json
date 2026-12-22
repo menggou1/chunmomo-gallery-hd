@@ -2052,5 +2052,10 @@
     "staleWriterHTTP": 409,
     "recoveredAt": 1795998129.6328335
   },
-  "sourceClaims": {}
+  "sourceClaims": {
+    "070-9a9ab68d29691350c573f43dee594975f9cb87d4fecc9f23ac8e3296d6864e60": {
+      "owner": "e172b44b19454a5eb38f2be55fb8f1f6",
+      "expires": 1797946103.5721402
+    }
+  }
 }

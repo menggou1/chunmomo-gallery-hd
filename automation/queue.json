@@ -2146,14 +2146,16 @@
         "draft": true,
         "tag": "source-078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798013227.0235324,
+      "leaseUntil": 0,
       "owner": "51258376527",
       "targetTag": "album-078-hd-v1",
-      "updated": 1798006113.527923
+      "updated": 1798006402.618655,
+      "candidate": "automation/candidates/078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911.json",
+      "publicAcceptance": "pending_index"
     }
   },
   "deployments": {

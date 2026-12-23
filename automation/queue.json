@@ -2046,7 +2046,7 @@
         "draft": true,
         "tag": "source-083-359bc8ff10309cb18e54c9a25a52e0c3aedbbad05f3808f833ed078397c27f29"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2055,7 +2055,8 @@
       "targetTag": "album-083-hd-v1",
       "updated": 1798004850.1199214,
       "candidate": "automation/candidates/083-359bc8ff10309cb18e54c9a25a52e0c3aedbbad05f3808f833ed078397c27f29.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "79e8ff05499b221ff7c3d9f548b472b733dc0a3a"
     },
     "079-6e3ddffe0a3e0963b01852e91e5afbdbfe54b6a5ca913b0afb346879aa549931": {
       "id": "079-6e3ddffe0a3e0963b01852e91e5afbdbfe54b6a5ca913b0afb346879aa549931",
@@ -2071,7 +2072,7 @@
         "draft": true,
         "tag": "source-079-6e3ddffe0a3e0963b01852e91e5afbdbfe54b6a5ca913b0afb346879aa549931"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2080,7 +2081,8 @@
       "targetTag": "album-079-hd-v1",
       "updated": 1798005237.6763148,
       "candidate": "automation/candidates/079-6e3ddffe0a3e0963b01852e91e5afbdbfe54b6a5ca913b0afb346879aa549931.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "79e8ff05499b221ff7c3d9f548b472b733dc0a3a"
     },
     "081-b2ac1351b3c199cce0e5c4bbbb360f398f12274fe4b518332896936a79446848": {
       "id": "081-b2ac1351b3c199cce0e5c4bbbb360f398f12274fe4b518332896936a79446848",
@@ -2096,7 +2098,7 @@
         "draft": true,
         "tag": "source-081-b2ac1351b3c199cce0e5c4bbbb360f398f12274fe4b518332896936a79446848"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2105,7 +2107,8 @@
       "targetTag": "album-081-hd-v1",
       "updated": 1798005624.4329138,
       "candidate": "automation/candidates/081-b2ac1351b3c199cce0e5c4bbbb360f398f12274fe4b518332896936a79446848.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "79e8ff05499b221ff7c3d9f548b472b733dc0a3a"
     },
     "080-f3e4320f2da5a20134bfe91bb8da559118528dc9a1e1b646a9373130774fda36": {
       "id": "080-f3e4320f2da5a20134bfe91bb8da559118528dc9a1e1b646a9373130774fda36",
@@ -2121,7 +2124,7 @@
         "draft": true,
         "tag": "source-080-f3e4320f2da5a20134bfe91bb8da559118528dc9a1e1b646a9373130774fda36"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2130,7 +2133,8 @@
       "targetTag": "album-080-hd-v1",
       "updated": 1798006025.32529,
       "candidate": "automation/candidates/080-f3e4320f2da5a20134bfe91bb8da559118528dc9a1e1b646a9373130774fda36.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "79e8ff05499b221ff7c3d9f548b472b733dc0a3a"
     },
     "078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911": {
       "id": "078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911",
@@ -2146,7 +2150,7 @@
         "draft": true,
         "tag": "source-078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2155,7 +2159,8 @@
       "targetTag": "album-078-hd-v1",
       "updated": 1798006402.618655,
       "candidate": "automation/candidates/078-508f2c7ecdb9e0f203299cc27dc4883028b4703352d23c6fced943224a86e911.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "79e8ff05499b221ff7c3d9f548b472b733dc0a3a"
     }
   },
   "deployments": {
@@ -2461,6 +2466,9 @@
       "targetSHA": "34ccbf0c702363d2538b67d321ed82947fba7444",
       "at": 1797998753.630722,
       "runNotBefore": 1797998751.0183673
+    },
+    "79e8ff05499b221ff7c3d9f548b472b733dc0a3a": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

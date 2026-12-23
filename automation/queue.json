@@ -2019,14 +2019,16 @@
         "draft": true,
         "tag": "source-077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798005413.317135,
+      "leaseUntil": 0,
       "owner": "51241224590",
       "targetTag": "album-077-hd-v1",
-      "updated": 1797998316.2453177
+      "updated": 1797998625.704914,
+      "candidate": "automation/candidates/077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a.json",
+      "publicAcceptance": "pending_index"
     }
   },
   "deployments": {

@@ -1994,14 +1994,16 @@
         "draft": true,
         "tag": "source-076-22d310503953bf160176e34c9a62a6b42215c88766be191dd3cca70d72758dfe"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798005000.2067847,
+      "leaseUntil": 0,
       "owner": "51241224590",
       "targetTag": "album-076-hd-v1",
-      "updated": 1797997912.9457576
+      "updated": 1797998211.5400684,
+      "candidate": "automation/candidates/076-22d310503953bf160176e34c9a62a6b42215c88766be191dd3cca70d72758dfe.json",
+      "publicAcceptance": "pending_index"
     },
     "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a": {
       "id": "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a",

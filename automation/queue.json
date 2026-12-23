@@ -1994,10 +1994,12 @@
         "draft": true,
         "tag": "source-076-22d310503953bf160176e34c9a62a6b42215c88766be191dd3cca70d72758dfe"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798005000.2067847,
+      "owner": "51241224590"
     },
     "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a": {
       "id": "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a",

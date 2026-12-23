@@ -1994,7 +1994,7 @@
         "draft": true,
         "tag": "source-076-22d310503953bf160176e34c9a62a6b42215c88766be191dd3cca70d72758dfe"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2003,7 +2003,8 @@
       "targetTag": "album-076-hd-v1",
       "updated": 1797998211.5400684,
       "candidate": "automation/candidates/076-22d310503953bf160176e34c9a62a6b42215c88766be191dd3cca70d72758dfe.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "34ccbf0c702363d2538b67d321ed82947fba7444"
     },
     "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a": {
       "id": "077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a",
@@ -2019,7 +2020,7 @@
         "draft": true,
         "tag": "source-077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2028,7 +2029,8 @@
       "targetTag": "album-077-hd-v1",
       "updated": 1797998625.704914,
       "candidate": "automation/candidates/077-5d450cbb96da06ca13511a1a50126731ae958f734fd942b4a166654734fade3a.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "34ccbf0c702363d2538b67d321ed82947fba7444"
     }
   },
   "deployments": {
@@ -2328,6 +2330,9 @@
       "conclusion": "success",
       "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51120262291",
       "retryAfter": 1797972772.2037585
+    },
+    "34ccbf0c702363d2538b67d321ed82947fba7444": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

@@ -2332,7 +2332,10 @@
       "retryAfter": 1797972772.2037585
     },
     "34ccbf0c702363d2538b67d321ed82947fba7444": {
-      "status": "pending"
+      "status": "dispatched",
+      "targetSHA": "34ccbf0c702363d2538b67d321ed82947fba7444",
+      "at": 1797998753.630722,
+      "runNotBefore": 1797998751.0183673
     }
   },
   "queueCASProbe": {

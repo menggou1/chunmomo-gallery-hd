@@ -2410,7 +2410,7 @@
         "draft": true,
         "tag": "source-091-4a9abf6ccb2381d3261ae1398863709eb163de47759c2f9f3767f7daeb157e7f"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 1798130268.4136822,
       "failure": null,
@@ -2419,7 +2419,8 @@
       "targetTag": "album-091-hd-v1",
       "updated": 1798175562.919386,
       "candidate": "automation/candidates/091-4a9abf6ccb2381d3261ae1398863709eb163de47759c2f9f3767f7daeb157e7f.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c92334ef2d616445f3266a6ddfff712cfb876390"
     },
     "093-d3926ff343a96ac7a157a7e4e9ffa1ff4914a497656bc7188932abec07a6efb6": {
       "id": "093-d3926ff343a96ac7a157a7e4e9ffa1ff4914a497656bc7188932abec07a6efb6",
@@ -2565,7 +2566,7 @@
         "draft": true,
         "tag": "source-094-23d4e7237b75f12083f5463480a8f0dcdb3d0ef9788ba07a61658ee1852961c9"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2574,7 +2575,8 @@
       "targetTag": "album-094-hd-v1",
       "updated": 1798176511.4139187,
       "candidate": "automation/candidates/094-23d4e7237b75f12083f5463480a8f0dcdb3d0ef9788ba07a61658ee1852961c9.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c92334ef2d616445f3266a6ddfff712cfb876390"
     },
     "097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b": {
       "id": "097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b",
@@ -2590,7 +2592,7 @@
         "draft": true,
         "tag": "source-097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2599,7 +2601,8 @@
       "targetTag": "album-097-hd-v1",
       "updated": 1798177086.774397,
       "candidate": "automation/candidates/097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c92334ef2d616445f3266a6ddfff712cfb876390"
     },
     "096-19b9afc7dbf29f3271ddefead53fe213cc36ce9b7040093b4c857d26c87c25f0": {
       "id": "096-19b9afc7dbf29f3271ddefead53fe213cc36ce9b7040093b4c857d26c87c25f0",
@@ -2615,7 +2618,7 @@
         "draft": true,
         "tag": "source-096-19b9afc7dbf29f3271ddefead53fe213cc36ce9b7040093b4c857d26c87c25f0"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2624,7 +2627,8 @@
       "targetTag": "album-096-hd-v1",
       "updated": 1798177687.36765,
       "candidate": "automation/candidates/096-19b9afc7dbf29f3271ddefead53fe213cc36ce9b7040093b4c857d26c87c25f0.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "c92334ef2d616445f3266a6ddfff712cfb876390"
     },
     "104-d6ea44d43349181641b0dccc6fc528d45389a64d915c8e66aadc1f9b342cfb57": {
       "id": "104-d6ea44d43349181641b0dccc6fc528d45389a64d915c8e66aadc1f9b342cfb57",
@@ -3061,6 +3065,9 @@
       "conclusion": "success",
       "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51712562459",
       "retryAfter": 1798176149.0745275
+    },
+    "c92334ef2d616445f3266a6ddfff712cfb876390": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

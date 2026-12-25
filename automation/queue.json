@@ -2410,10 +2410,10 @@
         "draft": true,
         "tag": "source-091-4a9abf6ccb2381d3261ae1398863709eb163de47759c2f9f3767f7daeb157e7f"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798130268.4136822,
-      "failure": "远端附件 007-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "51625298862",
       "targetTag": "album-091-hd-v1",

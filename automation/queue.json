@@ -3025,10 +3025,12 @@
         "draft": true,
         "tag": "source-116-9c92c1297954a7517308fa3c197048b4db4570983aef4ec1b8f1f0fb760465e6"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798230301.1304598,
+      "owner": "51823330740"
     }
   },
   "deployments": {

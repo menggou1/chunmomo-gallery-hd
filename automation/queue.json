@@ -2822,7 +2822,7 @@
         "draft": true,
         "tag": "source-107-3cc211c316745b76d6b3b8f4de9c95948f60d6c78d1c3fbaa58372644c2c7ddb-retry-2"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2831,7 +2831,8 @@
       "targetTag": "album-107-hd-v1",
       "updated": 1798219306.3302977,
       "candidate": "automation/candidates/107-3cc211c316745b76d6b3b8f4de9c95948f60d6c78d1c3fbaa58372644c2c7ddb.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "5b6c23dc694103d39a48a5b4172e7f3062de3308"
     },
     "103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788": {
       "id": "103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788",
@@ -2847,7 +2848,7 @@
         "draft": true,
         "tag": "source-103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2856,7 +2857,8 @@
       "targetTag": "album-103-hd-v1",
       "updated": 1798219844.344557,
       "candidate": "automation/candidates/103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "5b6c23dc694103d39a48a5b4172e7f3062de3308"
     },
     "113-d5d78d3bfe622df6c69425b3932faff1a274eedce7909d1868ca8054e4689a7c": {
       "id": "113-d5d78d3bfe622df6c69425b3932faff1a274eedce7909d1868ca8054e4689a7c",
@@ -2872,7 +2874,7 @@
         "draft": true,
         "tag": "source-113-d5d78d3bfe622df6c69425b3932faff1a274eedce7909d1868ca8054e4689a7c"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -2881,7 +2883,8 @@
       "targetTag": "album-113-hd-v1",
       "updated": 1798220413.6025348,
       "candidate": "automation/candidates/113-d5d78d3bfe622df6c69425b3932faff1a274eedce7909d1868ca8054e4689a7c.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "5b6c23dc694103d39a48a5b4172e7f3062de3308"
     },
     "112-7fd3d0400e302060f4489d87f59c106be19f0449e72f2bd9462ed59fa1b38de1": {
       "id": "112-7fd3d0400e302060f4489d87f59c106be19f0449e72f2bd9462ed59fa1b38de1",
@@ -3411,6 +3414,9 @@
       "targetSHA": "9029492cbfe7f87c77abc57b081abe0263c23af0",
       "at": 1798218766.0337737,
       "runNotBefore": 1798218763.7698333
+    },
+    "5b6c23dc694103d39a48a5b4172e7f3062de3308": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

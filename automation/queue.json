@@ -2463,6 +2463,25 @@
       "attempts": 0,
       "retryAfter": 0,
       "failure": null
+    },
+    "099-f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0": {
+      "id": "099-f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0",
+      "album": "099",
+      "label": "public",
+      "size": 498927282,
+      "sha256": "f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0",
+      "staging": {
+        "releaseId": 496820407,
+        "assetId": 937903263,
+        "size": 498927282,
+        "sha256": "f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0",
+        "draft": true,
+        "tag": "source-099-f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0"
+      },
+      "status": "queued",
+      "attempts": 0,
+      "retryAfter": 0,
+      "failure": null
     }
   },
   "deployments": {
@@ -2842,10 +2861,5 @@
     "staleWriterHTTP": 409,
     "recoveredAt": 1795998129.6328335
   },
-  "sourceClaims": {
-    "099-f81f28705dcdf4aa2db7c1e3c9fcda6856b0ee420772dd65e728930d4adba8a0": {
-      "owner": "1507b2f50f76444083e1a3bf121d60a1",
-      "expires": 1798185165.388864
-    }
-  }
+  "sourceClaims": {}
 }

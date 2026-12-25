@@ -522,3 +522,25 @@ select {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.page-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+.page-navigation input {
+  width: 60px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .toolbar-right {
+    flex-wrap: wrap;
+  }
+}

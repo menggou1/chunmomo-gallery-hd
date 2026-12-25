@@ -38,6 +38,10 @@ let generation = 0;
 let closePreview;
 let photoLayout;
 let query = '', tag = '', sort = 'oldest';
+let displayMode = 'waterfall';
+const pageSize = 24;
+let page = 1;
+let previousMode = '';
 function failure(error, retry) {
     const box = element('div', 'message');
     box.setAttribute('role', 'alert');
@@ -60,6 +64,9 @@ function favoriteButton(album, onChange) {
     return control;
 }
 function renderCatalog(mode) {
+    if (mode !== previousMode)
+        page = 1;
+    previousMode = mode;
     const section = element('section', 'collection');
     section.setAttribute('aria-label', '相册列表');
     const total = element('span', 'muted');
@@ -83,19 +90,56 @@ function renderCatalog(mode) {
     }
     order.value = sort;
     sortLabel.append(order);
+    const displayLabel = element('label', 'select-label', '展示');
+    const display = element('select');
+    display.setAttribute('aria-label', '展示方式');
+    for (const [value, label] of [['waterfall', '瀑布流'], ['paged', '分页']]) {
+        const option = element('option', '', label);
+        option.value = value;
+        display.append(option);
+    }
+    display.value = displayMode;
+    displayLabel.append(display);
     const tools = element('div', 'toolbar-right');
-    tools.append(total, sortLabel);
+    tools.append(total, sortLabel, displayLabel);
     toolbar.append(searchLabel, tools);
     const filters = element('div', 'filters');
     filters.setAttribute('aria-label', '分类筛选');
     const grid = element('div', 'album-grid');
     const sentinel = element('div', 'sentinel');
-    let limit = 24;
+    let limit = pageSize;
+    let pageCount = 1;
+    const navigation = element('form', 'page-navigation');
+    navigation.setAttribute('aria-label', '相册分页');
+    const first = button('首页', () => moveToPage(1));
+    const previous = button('上一页', () => moveToPage(page - 1));
+    const next = button('下一页', () => moveToPage(page + 1));
+    const last = button('尾页', () => moveToPage(pageCount));
+    const pageInput = element('input');
+    pageInput.type = 'text';
+    pageInput.inputMode = 'numeric';
+    pageInput.setAttribute('aria-label', '页码');
+    const pageTotal = element('span', 'muted');
+    pageTotal.setAttribute('aria-live', 'polite');
+    const go = element('button', '', '跳转');
+    go.type = 'submit';
+    navigation.append(first, previous, pageInput, pageTotal, go, next, last);
+    navigation.onsubmit = event => {
+        event.preventDefault();
+        const value = pageInput.value.trim();
+        moveToPage(/^\d+$/.test(value) ? Number(value) : page);
+    };
+    function moveToPage(value) {
+        page = Math.max(1, Math.min(pageCount, value));
+        update();
+        window.scrollTo(0, 0);
+    }
     const tags = [...new Set(catalog.albums.flatMap(a => a.tags))];
     const filterButtons = tags.map(value => {
         const control = button(value, () => {
             tag = tag === value ? '' : value;
-            limit = 24;
+            limit = pageSize;
+            page = 1;
             update();
             filterButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(tags[i] === tag)));
         }, 'filter');
@@ -112,9 +156,19 @@ function renderCatalog(mode) {
             selected = selected.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
         }
         total.textContent = `${selected.length} 本相册 · ${selected.reduce((n, a) => n + a.imageCount, 0)} 张图片`;
+        const paged = displayMode === 'paged';
+        pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
+        page = Math.min(page, pageCount);
+        navigation.hidden = !paged || !selected.length;
+        first.disabled = previous.disabled = page === 1;
+        next.disabled = last.disabled = page === pageCount;
+        pageInput.value = String(page);
+        pageTotal.textContent = `/ ${pageCount}`;
+        const start = paged ? (page - 1) * pageSize : 0;
+        const end = paged ? start + pageSize : limit;
         grid.replaceChildren();
         pruneImages();
-        for (const album of selected.slice(0, limit)) {
+        for (const album of selected.slice(start, end)) {
             const card = element('article', 'album-card');
             const link = element('a', 'cover-link');
             link.href = `#album/${album.id}`;
@@ -135,20 +189,21 @@ function renderCatalog(mode) {
         }
         if (!selected.length)
             grid.append(element('p', 'empty', '暂无相册'));
-        sentinel.hidden = selected.length <= limit;
+        sentinel.hidden = paged || selected.length <= limit;
     }
     const pagination = new IntersectionObserver(entries => {
         if (sentinel.isConnected && entries.some(e => e.isIntersecting) && !sentinel.hidden) {
-            limit += 24;
+            limit += pageSize;
             update();
         }
         if (!sentinel.isConnected)
             pagination.disconnect();
     });
     pagination.observe(sentinel);
-    search.oninput = () => { query = search.value; limit = 24; update(); };
-    order.onchange = () => { sort = order.value; update(); };
-    section.append(toolbar, filters, grid, sentinel);
+    search.oninput = () => { query = search.value; limit = pageSize; page = 1; update(); };
+    order.onchange = () => { sort = order.value; page = 1; update(); };
+    display.onchange = () => { displayMode = display.value; limit = pageSize; page = 1; update(); };
+    section.append(toolbar, filters, grid, sentinel, navigation);
     filters.hidden = tags.length === 0;
     main.replaceChildren(section);
     update();

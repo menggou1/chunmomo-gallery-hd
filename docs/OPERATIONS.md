@@ -316,6 +316,17 @@ Copy-Item -Path 'site/*' -Destination dist/layout-review-new -Force
 
 预期 `passed=True`、`threeVersionsHTTP200=True`、`titleLink=True`、`hoverLabelHidden=True`；`justifiedWidths` 记录桌面和手机视口，完整行应等高并两端对齐；全册统一计算分行，尽量填满末行，避免横图被压得过小。`allPhotosDecoded=True` 表示真实图片已经逐张滚动加载，截图不会遗漏尚未进入视口的图片。页面无横向溢出。图片在列表仅请求缩略图，查看器按需实际加载预览和原图。失败时保留报告，检查真实图片资源、浏览器路径、响应和布局，再用新报告重试。没有许可样本时标记待验收。可直接打开报告同名 PNG 查看浏览器实际截图。
 
+主界面默认使用瀑布流，展示方式可切换为分页，每页 24 本相册。分页底部可前往首页、上一页、下一页、尾页，也可输入页码后点击跳转或按 Enter。搜索或修改排序时回到第一页。
+
+使用当前真实公开索引验收分页（至少 49 本已有相册）：
+
+```powershell
+& $py -m gallery_hd build --output dist/pagination-review-new
+& $py -m tests.pagination_browser --site-root dist/pagination-review-new --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+```
+
+预期输出 `passed=True`、实际相册和页数、`realCoverHTTP200=True`，以及手机视口宽度。失败时检查实际索引、封面请求、浏览器路径和错误堆栈，修复后使用新输出目录重试；真实相册不足三页时标记为待验收。
+
 历史逐像素对照保存于 [当时的验收记录](acceptance/ui-parity-resource-filter.md)。旧版布局与当前响应式优化存在预期差异，当前验收以上述真实页面和布局断言为准。
 
 ## 15 Release 命名规范与迁移

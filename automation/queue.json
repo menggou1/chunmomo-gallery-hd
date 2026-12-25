@@ -2410,12 +2410,12 @@
         "draft": true,
         "tag": "source-091-4a9abf6ccb2381d3261ae1398863709eb163de47759c2f9f3767f7daeb157e7f"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798130268.4136822,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "51625298862",
+      "leaseUntil": 1798182027.1602685,
+      "owner": "51728451856",
       "targetTag": "album-091-hd-v1",
       "updated": 1798130148.8107047
     },

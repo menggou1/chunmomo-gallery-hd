@@ -2748,10 +2748,10 @@
         "draft": true,
         "tag": "source-106-13d3393bf219038b40e29deb51044622807673b8d6e1310d1d6284d0f5a98f24"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798217698.7753966,
-      "failure": "过滤后无可发布图片；原始文件未改变，结果见 filter-report.json。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "51817559957",
       "updated": 1798217579.140693

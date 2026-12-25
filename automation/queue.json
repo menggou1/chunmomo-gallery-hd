@@ -2565,10 +2565,12 @@
         "draft": true,
         "tag": "source-094-23d4e7237b75f12083f5463480a8f0dcdb3d0ef9788ba07a61658ee1852961c9"
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798182765.1892226,
+      "owner": "51728451856"
     },
     "097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b": {
       "id": "097-7112634478118425b725a1ddf821eeda2149d69610586355a640e601b71b189b",

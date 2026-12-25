@@ -2822,14 +2822,16 @@
         "draft": true,
         "tag": "source-107-3cc211c316745b76d6b3b8f4de9c95948f60d6c78d1c3fbaa58372644c2c7ddb-retry-2"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798225996.917388,
+      "leaseUntil": 0,
       "owner": "51818998550",
       "targetTag": "album-107-hd-v1",
-      "updated": 1798218899.4447515
+      "updated": 1798219306.3302977,
+      "candidate": "automation/candidates/107-3cc211c316745b76d6b3b8f4de9c95948f60d6c78d1c3fbaa58372644c2c7ddb.json",
+      "publicAcceptance": "pending_index"
     },
     "103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788": {
       "id": "103-1394ad8f3d9892b40022e1757f8cc6080f2addcd88618427f712c62956d2a788",

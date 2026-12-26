@@ -115,7 +115,9 @@ function renderCatalog(mode: string) {
     if (mode === 'history' && sort === 'oldest') {
       const ids = history().map(h => h.id); selected = selected.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
     }
-    total.textContent = `${selected.length} 本相册 · ${selected.reduce((n, a) => n + a.imageCount, 0)} 张图片`;
+    const itemCount = selected.reduce((n, a) => n + a.imageCount, 0);
+    const videoCount = selected.reduce((n, a) => n + a.videoCount, 0);
+    total.textContent = `${selected.length} 本相册 · ${mediaCountLabel(itemCount, videoCount)}`;
     const paged = displayMode === 'paged';
     pageCount = Math.max(1, Math.ceil(selected.length / pageSize));
     page = Math.min(page, pageCount);
@@ -134,7 +136,7 @@ function renderCatalog(mode: string) {
       link.setAttribute('aria-label', `打开相册 ${album.name}`);
       link.append(imageFrame(assetUrl(catalog.repository, album.releaseTag, album.cover), album.name));
       const overlay = element('div', 'cover-overlay');
-      overlay.append(element('span', 'album-number', album.id), element('span', 'picture-count', `${album.imageCount} 张`));
+      overlay.append(element('span', 'album-number', album.id), element('span', 'picture-count', album.videoCount ? mediaCountLabel(album.imageCount, album.videoCount) : `${album.imageCount} 张`));
       const info = element('div', 'card-info');
       const title = element('a', 'album-title', album.name); title.href = `#album/${album.id}`;
       const text = element('div'); const heading = element('h3'); heading.append(title); text.append(heading);
@@ -157,6 +159,12 @@ function renderCatalog(mode: string) {
   main.replaceChildren(section); update();
 }
 
+function mediaCountLabel(count: number, videos: number): string {
+  if (!videos) return `${count} 张图片`;
+  if (videos === count) return `${videos} 段视频`;
+  return `${count - videos} 张图片 · ${videos} 段视频`;
+}
+
 async function renderAlbum(id: string, current: number) {
   const summary = catalog.albums.find(a => a.id === id);
   if (!summary) { failure(new Error('找不到这个相册'), () => { location.hash = ''; }); return; }
@@ -168,16 +176,19 @@ async function renderAlbum(id: string, current: number) {
     const heading = element('section', 'album-heading');
     const back = element('a', 'back-link', '返回全部相册'); back.href = '#';
     heading.append(back, element('span', 'album-number', album.id), element('h1', '', album.name),
-      element('span', 'muted', `${album.imageCount} 张图片`));
-    const grid = element('div', 'photo-grid'); grid.setAttribute('aria-label', '相册图片');
+      element('span', 'muted', mediaCountLabel(album.imageCount, album.videoCount)));
+    const grid = element('div', 'photo-grid'); grid.setAttribute('aria-label', album.videoCount ? '相册媒体' : '相册图片');
     const figures = album.images.map((picture, index) => {
       const figure = element('figure', 'photo');
       const thumbnail = picture.variants.thumbnail;
       const frame = imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.thumbnail),
         `${album.name} · ${picture.filename}`, thumbnail.width, thumbnail.height);
       const open = button('', () => preview(album, index, open), 'open-photo');
-      open.setAttribute('aria-label', `预览 ${picture.filename}`);
+      open.setAttribute('aria-label', `${picture.mediaType === 'video' ? '播放' : '预览'} ${picture.filename}`);
       figure.append(frame, open);
+      if (picture.mediaType === 'video') {
+        const marker = element('span', 'video-indicator', '▶'); marker.setAttribute('aria-hidden', 'true'); figure.append(marker);
+      }
       grid.append(figure);
       return figure;
     });
@@ -240,7 +251,8 @@ function preview(album: Album, start: number, opener: HTMLElement) {
   for (const [value, label] of [['preview', '预览图'], ['thumbnail', '缩略图'], ['original', '原图']]) {
     const option = element('option', '', label); option.value = value; quality.append(option);
   }
-  quality.onchange = () => update(); top.append(counter, quality, close);
+  const download = element('a', '', '下载高清'); download.download = '';
+  quality.onchange = () => update(); top.append(counter, quality, download, close);
   const stage = element('div', 'lightbox-stage');
   const controls = element('div', 'lightbox-controls');
   const previous = button('上一张', () => move(-1));
@@ -248,26 +260,42 @@ function preview(album: Album, start: number, opener: HTMLElement) {
   controls.append(previous, next); dialog.append(top, stage, controls);
   function update() {
     const picture = album.images[index];
+    download.href = assetUrl(catalog.repository, album.releaseTag, picture.variants.original.url);
+    stage.querySelector('video')?.pause();
+    quality.hidden = picture.mediaType === 'video';
+    download.textContent = picture.mediaType === 'video' ? '下载原视频' : picture.metadataChecked ? '下载高清（已净化）' : '下载高清（待扫描）';
     counter.textContent = `${album.name} · ${index + 1} / ${album.images.length}`;
     previous.disabled = index === 0; next.disabled = index === album.images.length - 1;
+    if (picture.mediaType === 'video') {
+      const video = element('video'); video.controls = true; video.preload = 'metadata'; video.playsInline = true;
+      video.poster = assetUrl(catalog.repository, album.releaseTag, picture.thumbnail);
+      video.setAttribute('aria-label', picture.filename);
+      const retry = button('视频未能加载，重试', () => { retry.hidden = true; video.load(); }, 'image-retry'); retry.hidden = true;
+      video.onerror = () => { retry.hidden = false; };
+      video.src = assetUrl(catalog.repository, album.releaseTag, picture.variants.preview.url);
+      stage.replaceChildren(video, retry);
+      return;
+    }
     stage.replaceChildren(imageFrame(assetUrl(catalog.repository, album.releaseTag, picture.variants[quality.value].url),
       `${album.name} · ${picture.filename}`, picture.width, picture.height, true));
   }
   function move(step: number) { index = Math.max(0, Math.min(album.images.length - 1, index + step)); quality.value = 'preview'; update(); }
   dialog.onkeydown = event => {
+    if (event.target instanceof HTMLVideoElement) return;
     if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
     if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
     if (event.key === 'Home') { event.preventDefault(); index = 0; quality.value = 'preview'; update(); }
     if (event.key === 'End') { event.preventDefault(); index = album.images.length - 1; quality.value = 'preview'; update(); }
   };
   let touchStart = 0;
-  stage.ontouchstart = event => { touchStart = event.changedTouches[0].clientX; };
+  stage.ontouchstart = event => { if (album.images[index].mediaType === 'video') return; touchStart = event.changedTouches[0].clientX; };
   stage.ontouchend = event => {
+    if (album.images[index].mediaType === 'video') return;
     const distance = event.changedTouches[0].clientX - touchStart;
     if (Math.abs(distance) > 50) move(distance > 0 ? -1 : 1);
   };
   dialog.onclick = event => { if (event.target === dialog) dialog.close(); };
-  dialog.onclose = () => { dialog.remove(); document.body.classList.remove('preview-open'); closePreview = undefined; opener?.focus(); };
+  dialog.onclose = () => { stage.querySelector('video')?.pause(); dialog.remove(); document.body.classList.remove('preview-open'); closePreview = undefined; opener?.focus(); };
   closePreview = () => dialog.close();
   document.body.append(dialog); document.body.classList.add('preview-open'); update(); dialog.showModal(); close.focus();
 }

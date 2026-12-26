@@ -344,3 +344,71 @@ Copy-Item -Path 'site/*' -Destination dist/layout-review-new -Force
 相册附件续传先核验本地准备回执及远端已有附件。仅当同名附件的 GitHub 状态为 `starter` 且大小精确为 0 字节，才按附件 ID 再次查询确认并清理该占位项。单附件每次发布最多上传 3 次；遇到网络中断或 HTTP 502/503/504，记录当次失败，重新查询远端状态后决定复用、清理占位项或补传。遇到限流、查询或清理失败、非零字节 starter、已上传但校验不符的附件时停止并保留失败信息。所有附件验证成功后才写入候选索引。使用[原队列重试入口](#源包传输与草稿诊断)恢复；远端清理及重传实测待有符合条件的真实样本后验收。
 
 需要恢复历史索引时，先从 Git 读取当时的完整索引至独立文件，再确认实际附件及格式，复核当前过滤规则，按 [高级操作与部署](#高级操作与部署) 处理。002 的具体迁移、下载验证及失败记录见 [命名迁移验收](acceptance/release-naming.md)。
+
+## 图片元数据净化与历史迁移
+
+新处理批次在高清暂存副本上使用 ExifTool 逐值检查 EXIF、IPTC、XMP，包括 Windows 属性页的 XPKeywords（标记）和 XPComment（备注）。确认的异常值为 `孔雀海：kongque.org` 和 `kongque.org`，允许首尾空白及大小写差异。完整字段或列表成员命中才删除命中项；与其他文字混合、重复字段、无法证明编码数据一致的图片进入人工复核。无命中时高清附件保留源图片字节。预览和缩略图照常生成。净化前后记录 `sourceSHA256`、`sourceBytes`、`metadataRemoved` 和 `variants.original.sha256`、`bytes`，索引 `original` 仍指向默认高清下载附件。源压缩包及历史版本长期保留。
+
+Windows 工具依赖：从 [ExifTool 官方安装说明](https://exiftool.sourceforge.net/install.html) 下载 64 位发行包，解压至本仓库 `.gallery/tools`，将 `exiftool(-k).exe` 重命名为 `exiftool.exe`，保留同目录的 `exiftool_files`。在本次 PowerShell 会话中设置 PATH 后检查版本。需要支持 `ImageDataHash` 和 SHA-256 的 ExifTool。
+
+```powershell
+$env:Path = "$PWD\.gallery\tools\exiftool-13.71_64;$env:Path"
+exiftool -ver
+.\.gallery\venv\Scripts\python.exe -m gallery_hd --max-write-gib 8 --max-seconds 1800 metadata-scan --albums 002 --report work/metadata-002-scan.json
+```
+
+预期输出为 JSON，含 `completed: true`、`scanned`、`matched`、`review`。报告按索引和各目标相册 SHA-256、相册号、图片 ID、实际 URL、附件大小及 SHA-256 记录每张图；只读取远端附件，下载临时副本完成后移除临时下载文件。可用逗号连接多个编号；`--albums all` 扫描当前索引全部相册，建议按写入与时间预算分批执行。网络或校验失败时保留未完成报告，停止当前批次；恢复网络、确认限流等待期及索引状态后用新报告路径重跑。缺少 ExifTool 时先恢复依赖。
+
+历史修复须先完成目标相册扫描、复核报告及确认源压缩包远端回执和独立恢复能力。按既有 `prepare`、`verify`、`publish`、`apply-index` 流程使用新的工作目录和新的相册 Release 版本（例如 `album-002-hd-v2`），核对扫描报告中原图片摘要、序号及文件名与新回执的 `sourceSHA256`；确认所有附件大小和摘要后合并索引。源包及旧 Release 附件保留，失败保留原索引并重试相同新版本。手工历史修复尚未完成端到端验收。106 持续暂停，待视频功能验收后方可恢复。
+
+### 历史修复准备命令
+
+已实现 `metadata-prepare-repair`，仅生成本地批次，不上传。要求完整扫描报告、同一历史索引、该相册云端任务的原始候选（或从原包实际解包核验图片名称和摘要）及源包草稿回执、独立保留的压缩包。以下以真实 022 为例：
+
+```powershell
+$py = '.\.gallery\venv\Scripts\python.exe'
+& $py -m gallery_hd --max-write-gib 8 --max-seconds 1800 metadata-scan --albums 022 --report work/metadata-022-scan.json
+& $py -m gallery_hd --work work/metadata-repair-022 --max-write-gib 8 --max-seconds 1800 metadata-prepare-repair --batch 022 --scan-report work/metadata-022-scan.json --source-archive work/issue1-real-overlay-archives/sources/022-attempt-1/source.7z --job 022-57142cb64b9c0b93df299b9279421d48fb0b510d75e97122e977bf5042996480
+& $py -m gallery_hd --work work/metadata-repair-022 verify --batch 022
+```
+
+预期准备输出 `prepared: true`、`photos` 和 `sourceArchiveSHA256`，验证输出 `verified: local`。程序实际校验历史候选、远端原包回执、本地独立压缩包、所有历史附件的 SHA-256 与字节数，按原顺序和 ID 保留原预览、缩略图，只净化高清副本。存在不一致时停止并保留失败记录；报告或索引变更重新扫描，源包缺失先恢复原档，不能借同编号其他压缩包替代。完成验证后使用新 Release 版本发布，发布前再次验证私有草稿源包；待新附件全部核验且索引候选匹配后合并正式索引。历史旧附件不删除。
+
+普通新原包使用持久化队列，源包经回执核验后保存在远端草稿。手工 ingest 公开发布模式要求指定已有归档源附件 `source_asset`，仅有临时 URL 时使用持久化队列完成原包归档后再公开发布。私有处理仍可使用临时 URL。
+
+早期相册没有云端候选回执时，可在已核验的草稿源包登记及独立压缩包齐备后使用同一命令，程序实际解包验证图片名称及摘要。密码通过 `--password-file` 或现有 `GALLERY_PASSWORD` 提供，错误时保留源包并修正密码后重新执行。
+
+修复候选包含目标历史相册指纹 `metadataRepairBaseSHA256`。其他相册并发入库不会使目标回执失效；若目标相册确实变更或被移除，正式索引合并会停止，重新扫描后再处理。
+## 混合媒体专项验收
+
+当前支持原包中的 MP4 视频与 JPEG、PNG、WebP 静态图片共同排序。视频原件逐字节保留，使用 FFmpeg 生成 H.264/AAC MP4 可播放预览与 WebP 封面；原件、预览、封面分别核验大小、SHA-256 和尺寸，记录视频时长。视频原件不进入图片广告指纹及图片元数据净化流程，图片继续采用现有过滤和净化机制。前端点击视频封面打开带原生控制条的播放器，默认下载原视频。其他视频容器待真实样本验收。
+
+Windows：从 [FFmpeg 下载页](https://ffmpeg.org/download.html) 选择链接的 Windows Essentials 发行版。核对发布的 SHA-256 后将工具完整解压在 `.gallery/tools/ffmpeg-<版本>`；本地管理工具自动发现其中的 `bin/ffmpeg.exe` 与 `bin/ffprobe.exe`。本次安装的 FFmpeg 9.1 目录为 `.gallery/tools/ffmpeg-9.1-verified`。
+
+```powershell
+$env:Path = "$PWD\.gallery\tools\ffmpeg-9.1-verified\bin;$PWD\.gallery\tools\exiftool-13.71_64;$env:Path"
+ffmpeg -version
+ffprobe -version
+$py = '.\.gallery\venv\Scripts\python.exe'
+& $py -m gallery_hd --work work/video-106-acceptance/prepared --max-write-gib 8 --max-seconds 1800 prepare work/video-106-acceptance/source.7z --batch 106 --source-label $sourceLabel --password-file $passwordFile
+& $py -m gallery_hd --work work/video-106-acceptance/prepared --max-write-gib 8 --max-seconds 1800 verify --batch 106
+& $py -m gallery_hd --work work/video-106-acceptance/prepared --max-write-gib 8 --max-seconds 1800 build --batch 106 --output work/video-106-acceptance/site
+```
+
+预期本地 `prepare` 生成包含视频时长、类型与三种附件的回执，`verify` 返回 `verified: local`，本地预览站点能够实际播放、暂停、定位并下载原视频，下载摘要匹配原件。`$sourceLabel` 使用原任务登记的来源标识，`$passwordFile` 使用本机保留的单行密码文件。密码、依赖、格式、解码或时间预算出现错误时，保留原包与失败记录，使用正确密码或恢复工具后重新准备，禁止公开发布失败批次。106 在本地真实视频验收通过及混合媒体代码共同发布前保持暂停；本地验收已实际通过，代码线上可用后按照正常 `queue resume` 入口恢复。
+
+真实浏览器验收入口（仅使用正常处理流程产生的已授权实际视频）如下。测试从本机 HTTP 服务读取真实视频字节并支持 HTTP Range，验证实际加载、播放进度、暂停、定位、320/390/1280 px 预览及原视频下载 SHA-256。网络、解码或下载失败保留真实结果，修复后使用新报告路径复跑。
+
+```powershell
+& $py -m tests.video_browser --site-root work/video-106-acceptance/site --album 106 --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' --report work/video-106-acceptance/browser.json
+```
+
+预期 `Real browser video acceptance passed: <视频数量>`；报告包含视频时长、实际定位位置、下载摘要、HTTP 请求及页面异常记录。线上 Release 浏览器网络验收随共同发布完成。
+
+上线后使用实际 Pages 地址和当时的正式索引复验视频，例：
+
+```powershell
+& $py -m tests.video_browser --site-url https://menggou1.github.io/chunmomo-gallery-hd/ --index catalog/index.json --album 106 --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' --report work/video-106-acceptance/online-browser.json
+```
+
+该报告对实际 Release 重定向和视频 Range 请求进行验收，记录的网络地址不包含签名查询参数。

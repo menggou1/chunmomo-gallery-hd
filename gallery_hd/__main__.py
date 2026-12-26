@@ -99,6 +99,17 @@ def parser():
     task = commands.add_parser("filter-check-index", help="依据过滤报告检查索引是否残留广告")
     task.add_argument("--report", type=Path, required=True)
     task.add_argument("--index", type=Path, default=INDEX)
+    task = commands.add_parser("metadata-scan", help="只读扫描已发布高清附件并核验索引摘要")
+    task.add_argument("--albums", required=True, help="逗号分隔的相册编号，或 all")
+    task.add_argument("--index", type=Path, default=INDEX)
+    task.add_argument("--report", required=True, type=Path)
+    task = commands.add_parser("metadata-prepare-repair", help="依据完成的只读报告和独立源包回执准备历史修复")
+    task.add_argument("--batch", required=True, type=batch_id)
+    task.add_argument("--scan-report", required=True, type=Path)
+    task.add_argument("--index", type=Path, default=INDEX)
+    task.add_argument("--source-archive", required=True, type=Path)
+    task.add_argument("--job", required=True)
+    task.add_argument("--password-file", type=Path)
     return cli
 
 
@@ -118,6 +129,13 @@ def run(args):
             budget = Budget(budget_root, args.max_write_gib * GIB, args.transfer_seconds)
         from .automation import run_queue
         return run_queue(args, work, budget)
+    if args.command == "metadata-prepare-repair":
+        from .sanitize import prepare_repair
+        return prepare_repair(args.index, args.scan_report, args.batch, args.source_archive,
+                              args.job, batch, budget, password_value(args.password_file))
+    if args.command == "metadata-scan":
+        from .sanitize import scan_catalog
+        return scan_catalog(args.index, args.albums, args.report, work, budget)
     if args.command == "filter-add":
         return add_rule(args.sample, args.id, args.exclusions)
     if args.command == "filter-scan":

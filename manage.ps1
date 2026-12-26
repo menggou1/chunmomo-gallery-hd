@@ -5,6 +5,20 @@
 $ErrorActionPreference = 'Stop'
 $GalleryRoot = $PSScriptRoot
 $VenvPython = Join-Path $GalleryRoot '.gallery/venv/Scripts/python.exe'
+# Prefer the local ExifTool installation when the system PATH has no copy.
+if (-not (Get-Command exiftool -ErrorAction SilentlyContinue)) {
+    $ExifToolDirectory = Get-ChildItem (Join-Path $GalleryRoot '.gallery/tools') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'exiftool.exe') } |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($ExifToolDirectory) { $env:Path = "$($ExifToolDirectory.FullName);$env:Path" }
+}
+if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+    $FFmpegDirectory = Get-ChildItem (Join-Path $GalleryRoot '.gallery/tools') -Directory -ErrorAction SilentlyContinue |
+        Where-Object { (Test-Path -LiteralPath (Join-Path $_.FullName 'bin/ffmpeg.exe')) -and
+                       (Test-Path -LiteralPath (Join-Path $_.FullName 'bin/ffprobe.exe')) } |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if ($FFmpegDirectory) { $env:Path = "$(Join-Path $FFmpegDirectory.FullName 'bin');$env:Path" }
+}
 $env:PYTHONUTF8 = '1'
 $OutputEncoding = [Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)

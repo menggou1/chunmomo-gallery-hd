@@ -10,6 +10,8 @@ from pathlib import Path, PurePosixPath
 from PIL import Image, ImageOps
 
 from .image_policy import static_image
+from .sanitize import inspect, plan, sanitize
+from .video import VIDEO_SUFFIXES, derivatives, verify_video
 from .exclusions import Exclusions, check_index
 from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_parts
 from .catalog import asset_name, natural_key, validate_index
@@ -47,7 +49,7 @@ def image_extension(header):
     return None
 
 
-def find_images(root, stage, password, budget, max_depth, depth=0):
+def find_images(root, stage, password, budget, max_depth, depth=0, *, include_video=False):
     files = [root] if root.is_file() else walk_files(root)
     images = []
     archives = []
@@ -64,6 +66,12 @@ def find_images(root, stage, password, budget, max_depth, depth=0):
         relative = path.name if path == root else path.relative_to(root).as_posix()
         if extension:
             images.append((safe_parts(relative), path, extension))
+        elif include_video and suffix in VIDEO_SUFFIXES:
+            if header[4:8] != b"ftyp":
+                raise GalleryError(f"{relative}: 视频容器签名无效。")
+            images.append((safe_parts(relative), path, "mp4"))
+        elif include_video and suffix in {".avi", ".mkv", ".webm", ".wmv", ".flv", ".mpeg", ".mpg", ".mts", ".m2ts", ".mov", ".m4v"}:
+            raise GalleryError(f"{relative}: 视频容器尚未支持，待验收。")
         elif header.startswith(MAGIC):
             archives.append(path)
         elif suffix in IMAGE_SUFFIXES or header.startswith((b"GIF87a", b"GIF89a")):
@@ -88,7 +96,7 @@ def find_images(root, stage, password, budget, max_depth, depth=0):
     target = stage / f"layer-{depth + 1}"
     target.mkdir()
     extract_archive(archives[0], target, password, budget)
-    return find_images(target, stage, password, budget, max_depth, depth + 1)
+    return find_images(target, stage, password, budget, max_depth, depth + 1, include_video=include_video)
 
 
 def save_bytes(stream, size, ext, destination, budget, name):
@@ -124,6 +132,11 @@ def make_photo(entry, output, position, budget):
     parts, source, extension = entry
     with source.open("rb") as stream:
         original_asset = save_bytes(stream, os.fstat(stream.fileno()).st_size, extension, output, budget, f"{position:03d}-original.{extension}")
+    staged = output / asset_name(original_asset)
+    metadata = sanitize(staged, budget)
+    if metadata["sourceSHA256"] != original_asset["sha256"]:
+        raise GalleryError("待净化副本与原件摘要不一致。")
+    original_asset["bytes"], original_asset["sha256"] = file_digest(staged, budget)
     variants = {"original": original_asset}
     # Decode the exact bytes that will be published as the original.
     with static_image(output / asset_name(original_asset), "/".join(parts)) as original:
@@ -138,14 +151,31 @@ def make_photo(entry, output, position, budget):
                     encoded.seek(0)
                     asset = save_bytes(encoded, size, "webp", output, budget, f"{position:03d}-{variant}.webp")
                     variants[variant] = {**asset, "width": resized.width, "height": resized.height}
-    identity = "/".join(canonical(parts)) + "\x00" + original_asset["sha256"]
+    identity = "/".join(canonical(parts)) + "\x00" + metadata["sourceSHA256"]
     return {
         "id": hashlib.sha256(identity.encode("utf-8")).hexdigest(),
         "name": str(PurePosixPath(*parts)),
         "position": position,
         "variants": variants,
+        "sourceSHA256": metadata["sourceSHA256"],
+        "sourceBytes": metadata["sourceBytes"],
+        "metadataRemoved": metadata["removed"],
     }
 
+
+
+def make_video(entry, output, position, budget):
+    parts, source, extension = entry
+    with source.open("rb") as stream:
+        original = save_bytes(stream, os.fstat(stream.fileno()).st_size, extension, output, budget,
+                              f"{position:03d}-original.mp4")
+    details, preview, thumbnail = derivatives(output / asset_name(original), output, position, budget)
+    original.update(width=details["width"], height=details["height"])
+    identity = "/".join(canonical(parts)) + "\x00" + original["sha256"]
+    return {"id": hashlib.sha256(identity.encode("utf-8")).hexdigest(), "name": str(PurePosixPath(*parts)),
+            "position": position, "mediaType": "video", "durationMs": details["durationMs"],
+            "sourceSHA256": original["sha256"], "sourceBytes": original["bytes"], "metadataRemoved": [],
+            "variants": {"original": original, "preview": preview, "thumbnail": thumbnail}}
 
 def record_state(directory, phase=None, failure=None, **fields):
     path = directory / "state.json"
@@ -186,14 +216,17 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                 output = prepared / "assets"
                 output.mkdir(parents=True)
                 record_state(batch, "processing")
-                images = find_images(source, stage, password, budget, max_depth)
-                images, report = Exclusions().scan(images, budget)
+                media = find_images(source, stage, password, budget, max_depth, include_video=True)
+                videos = [entry for entry in media if entry[2] == "mp4"]
+                images, report = Exclusions().scan((entry for entry in media if entry[2] != "mp4"), budget)
+                media = sorted([*images, *videos], key=lambda entry: natural_key("/".join(entry[0])))
+                report["videos"] = len(videos)
                 write_json(batch / "filter-report.json", report)
                 if report["review"]:
                     raise GalleryError("存在疑似广告图；请检查 filter-report.json 并按 SHA-256 确认后重跑。")
-                if not images:
-                    raise GalleryError("过滤后无可发布图片；原始文件未改变，结果见 filter-report.json。")
-                parents = [str(path.parent) for _, path, _ in images]
+                if not media:
+                    raise GalleryError("过滤后无可发布媒体；原始文件未改变，结果见 filter-report.json。")
+                parents = [str(path.parent) for _, path, _ in media]
                 image_directory = Path(os.path.commonpath(parents))
                 if image_directory == stage or (image_directory.parent == stage and image_directory.name.startswith("layer-")):
                     raise GalleryError("图包内缺少具名图片文件夹，无法解析相册名；请提供实际图片目录。")
@@ -203,7 +236,8 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                     raise GalleryError("源图包内编号与任务编号不一致；请核对原包和任务编号。")
                 if not title.strip() or len(title) > 1024:
                     raise GalleryError("图片文件夹名称须包含 1 至 1024 个字符。")
-                photos = [make_photo(entry, output, position, budget) for position, entry in enumerate(images, 1)]
+                photos = [(make_video if entry[2] == "mp4" else make_photo)(entry, output, position, budget)
+                          for position, entry in enumerate(media, 1)]
                 album = {
                     "id": batch_id, "title": title, "position": 1,
                     "source": {"label": label, "kind": kind}, "photos": photos,
@@ -240,9 +274,21 @@ def verify_prepared(batch, budget):
             raise GalleryError("本地附件包含非常规文件。")
         if file_digest(path, budget) != (asset["bytes"], asset["sha256"]):
             raise GalleryError(f"本地附件 {name} 的大小或 SHA-256 不一致。")
+    for photo in index["albums"][0]["photos"]:
+        if photo.get("mediaType") == "video":
+            verify_video(photo, prepared / "assets", budget)
+        elif "sourceSHA256" in photo:
+            path = prepared / "assets" / asset_name(photo["variants"]["original"])
+            _, matches, review, _ = plan(inspect(path, budget))
+            if matches or review:
+                raise GalleryError("净化回执对应的高清附件仍存在异常或待确认元数据。")
+    image_photos = [photo for photo in index["albums"][0]["photos"] if photo.get("mediaType") != "video"]
     entries = [((photo["name"],), prepared / "assets" / asset_name(photo["variants"]["original"]), "")
-               for photo in index["albums"][0]["photos"]]
-    _, report = Exclusions().scan(entries, budget, adjacent=False)
-    if report["excluded"] or report["review"]:
+               for photo in image_photos]
+    exclusions = Exclusions()
+    _, report = exclusions.scan(entries, budget, adjacent=False)
+    if any(record["action"] in ("exclude", "review") and
+           exclusions.decisions.get(photo.get("sourceSHA256", record["sha256"])) != "include"
+           for photo, record in zip(image_photos, report["records"], strict=True)):
         raise GalleryError("本地回执包含当前规则排除或待确认的图片；请从原始资料在新工作目录重新 prepare。")
     return index, assets

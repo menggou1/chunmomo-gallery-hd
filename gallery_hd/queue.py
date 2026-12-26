@@ -375,7 +375,7 @@ def local_process(queue, budget, work, password_file=None):
     results = []
     with process_lock(queue.path.with_suffix(".worker")):
         for job in queue.list():
-            if job["status"] in TERMINAL or job["status"] == "queued":
+            if job["status"] in TERMINAL or job["status"] in ("queued", "paused"):
                 continue
             try:
                 if source_digest(Path(job["source"]), budget) != (job["size"], job["sha256"]):

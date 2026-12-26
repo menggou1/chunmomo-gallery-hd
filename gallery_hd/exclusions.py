@@ -136,7 +136,7 @@ def check_index(index, report):
     forbidden = {r["sha256"] for r in report["records"] if r["action"] in ("exclude", "review")}
     matches = [{"album": album["id"], "name": photo["name"], "sha256": photo["variants"]["original"]["sha256"]}
                for album in index["albums"] for photo in album["photos"]
-               if photo["variants"]["original"]["sha256"] in forbidden]
+               if photo.get("sourceSHA256", photo["variants"]["original"]["sha256"]) in forbidden or photo["variants"]["original"]["sha256"] in forbidden]
     if matches:
         raise GalleryError(f"索引包含 {len(matches)} 张排除或待确认图片：" + ", ".join(m["name"] for m in matches))
     return {"filterIndexClean": True, "checkedFingerprints": len(forbidden)}

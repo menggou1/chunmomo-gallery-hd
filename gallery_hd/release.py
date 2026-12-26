@@ -12,12 +12,12 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from .catalog import REPOSITORY, TAG, asset_name, empty_index, merge_album, valid_release_url, validate_index
+from .catalog import INDEX, REPOSITORY, TAG, album_revision_sha, asset_name, empty_index, merge_album, valid_release_url, validate_index
 from .processor import record_state, verify_prepared
 from .storage import GalleryError, exclusive, read_json, write_json
 
 API = f"https://api.github.com/repos/{REPOSITORY}"
-MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4"}
 UPLOAD_ATTEMPTS = 3
 
 
@@ -228,7 +228,14 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
         if state.get("release", release.tag) != release.tag:
             raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
         try:
+            if state.get("metadataRepair"):
+                from .github import GitHub
+                if release.tag in state.get("repairBaseTags", [state.get("repairBaseTag")]):
+                    raise GalleryError("历史净化须使用新的 Release 版本。")
+                GitHub(budget).verify_stage(state["sourceStage"])
             prepared, assets = verify_prepared(batch, budget)
+            if upload_missing and any("sourceSHA256" not in photo for photo in prepared["albums"][0]["photos"]):
+                raise GalleryError("旧回执缺少元数据净化记录，请使用原包重新 prepare。")
             for photo in prepared["albums"][0]["photos"]:
                 for variant, asset in photo["variants"].items():
                     expected = f'{photo["position"]:03d}-{variant}.' + asset_name(asset).rsplit(".", 1)[-1]
@@ -254,7 +261,7 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
             for photo in album["photos"]:
                 for asset in photo["variants"].values():
                     asset["url"] = urls[asset_name(asset)]
-            index = update_index(index_path, album)
+            index = update_index(index_path, album, require_repair_base=index_path.resolve() == INDEX.resolve())
             record_state(batch, "indexed", assets=len(assets))
             return index
         except (GalleryError, OSError, ValueError) as error:
@@ -278,10 +285,17 @@ def verify_catalog(index, budget):
     return count
 
 
-def update_index(index_path, album):
+def update_index(index_path, album, *, require_repair_base=False):
     with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
         index = read_json(index_path) if index_path.exists() else empty_index()
         validate_index(index)
+        base_sha = album.get("metadataRepairBaseSHA256")
+        if base_sha:
+            existing = next((item for item in index["albums"] if item["id"] == album["id"]), None)
+            if existing is None and require_repair_base:
+                raise GalleryError("待修复相册已从正式索引移除，停止合并。")
+            if existing is not None and album_revision_sha(existing) not in (base_sha, album_revision_sha(album)):
+                raise GalleryError("历史相册在扫描后已变更，停止合并并重新扫描。")
         index = merge_album(index, album)
         validate_index(index)
         write_json(index_path, index)
@@ -298,5 +312,5 @@ def apply_candidate(candidate_path, index_path, album_id, budget):
         raise GalleryError("候选索引中找不到指定相册。")
     single = merge_album(empty_index(), album)
     count = verify_catalog(single, budget)
-    index = update_index(index_path, album)
+    index = update_index(index_path, album, require_repair_base=True)
     return {"applied": album_id, "albums": len(index["albums"]), "verifiedAssets": count}

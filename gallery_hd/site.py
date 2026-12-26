@@ -15,7 +15,7 @@ def display_index(index):
     for album in index["albums"]:
         photos = []
         for photo in album["photos"]:
-            sha = photo["variants"]["original"]["sha256"]
+            sha = photo.get("sourceSHA256", photo["variants"]["original"]["sha256"])
             if hidden.get(album["id"]) == sha and filters.decisions.get(sha) != "include":
                 continue
             photos.append({**photo, "position": len(photos) + 1})

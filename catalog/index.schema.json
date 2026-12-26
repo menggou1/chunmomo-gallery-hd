@@ -29,6 +29,7 @@
             "kind": { "enum": ["files", "7z", "split-7z"] }
           }
         },
+        "metadataRepairBaseSHA256": { "$ref": "#/$defs/hash" },
         "photos": {
           "type": "array",
           "minItems": 1,
@@ -44,6 +45,11 @@
         "id": { "$ref": "#/$defs/hash" },
         "name": { "$ref": "#/$defs/name" },
         "position": { "$ref": "#/$defs/positive" },
+        "mediaType": { "enum": ["image", "video"] },
+        "durationMs": { "$ref": "#/$defs/positive" },
+        "sourceSHA256": { "$ref": "#/$defs/hash" },
+        "sourceBytes": { "$ref": "#/$defs/positive" },
+        "metadataRemoved": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["tag", "removed"], "properties": { "tag": { "type": "string" }, "removed": { "type": "array", "minItems": 1, "items": { "type": "string" } } } } },
         "variants": {
           "type": "object",
           "additionalProperties": false,

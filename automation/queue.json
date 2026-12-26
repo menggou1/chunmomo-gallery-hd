@@ -3236,12 +3236,13 @@
         "draft": true,
         "tag": "source-124-f75a59ff569b3d55ee0a89f18c8f10e223a5a6dfa30c92828918cab346e9a200-retry-1"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1798311542.1403205,
-      "owner": "51978044215"
+      "retryAfter": 1798304474.9084864,
+      "failure": "过滤后无可发布媒体；原始文件未改变，结果见 filter-report.json。",
+      "leaseUntil": 0,
+      "owner": "51978044215",
+      "updated": 1798304355.3191073
     },
     "126-de495ceecde13dae4a85e04a5db080704e2f0d6a92d1d75c0a35f389da477b20": {
       "id": "126-de495ceecde13dae4a85e04a5db080704e2f0d6a92d1d75c0a35f389da477b20",

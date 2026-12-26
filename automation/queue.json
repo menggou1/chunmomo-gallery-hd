@@ -3540,5 +3540,9 @@
     "staleWriterHTTP": 409,
     "recoveredAt": 1795998129.6328335
   },
-  "sourceClaims": {}
+  "sourceClaims": {},
+  "mergeFailure": {
+    "reason": "索引与 v1 schema 不一致（albums.21）。",
+    "at": 1798266007.86187
+  }
 }

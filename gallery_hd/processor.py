@@ -5,6 +5,7 @@ import re
 import stat
 import tempfile
 from datetime import datetime, timezone
+from itertools import count
 from pathlib import Path, PurePosixPath
 
 from PIL import Image, ImageOps
@@ -49,22 +50,35 @@ def image_extension(header):
     return None
 
 
-def find_images(root, stage, password, budget, max_depth, depth=0, *, include_video=False):
+def scan_media_layer(root, budget, include_video, entry_count):
     files = [root] if root.is_file() else walk_files(root)
     images = []
     archives = []
+    volumes = set()
+    first_volumes = set()
     for path in files:
         budget.check()
+        if next(entry_count) > 20_000:
+            raise GalleryError("输入和嵌套压缩包的文件总数超过上限。")
         suffix = path.suffix.lower()
         part = VOLUME.fullmatch(path.name)
+        relative = path.name if path == root else path.relative_to(root).as_posix()
         if part and int(part[2]) != 1:
             if path == root:
                 raise GalleryError("请选择首卷（例如 .001）。")
+            if part[1].lower().endswith(".7z"):
+                volumes.add(canonical((*safe_parts(relative)[:-1], part[1])))
             continue
         header = prefix(path, 12)
         extension = image_extension(header)
-        relative = path.name if path == root else path.relative_to(root).as_posix()
-        if extension:
+        if header.startswith(MAGIC):
+            parts = safe_parts(relative)
+            archives.append((parts, path))
+            if part:
+                first_volumes.add(canonical((*parts[:-1], part[1])))
+        elif suffix == ".7z" or (part and part[1].lower().endswith(".7z")):
+            raise GalleryError(f"{relative}: 7z 文件签名无效。")
+        elif extension:
             images.append((safe_parts(relative), path, extension))
         elif include_video and suffix in VIDEO_SUFFIXES:
             if header[4:8] != b"ftyp":
@@ -72,31 +86,57 @@ def find_images(root, stage, password, budget, max_depth, depth=0, *, include_vi
             images.append((safe_parts(relative), path, "mp4"))
         elif include_video and suffix in {".avi", ".mkv", ".webm", ".wmv", ".flv", ".mpeg", ".mpg", ".mts", ".m2ts", ".mov", ".m4v"}:
             raise GalleryError(f"{relative}: 视频容器尚未支持，待验收。")
-        elif header.startswith(MAGIC):
-            archives.append(path)
         elif suffix in IMAGE_SUFFIXES or header.startswith((b"GIF87a", b"GIF89a")):
             detected = "GIF" if header.startswith((b"GIF87a", b"GIF89a")) else "unknown"
             raise GalleryError(f"{relative}: format={detected} size=unknown frames=unknown; 图片签名无效或格式不支持。")
-    if images:
-        # Common wrapper directories do not change album identity.
-        common = list(images[0][0][:-1])
-        for parts, _, _ in images:
-            while tuple(common) != parts[:len(common)] or len(common) >= len(parts):
-                common.pop()
-        images = [(parts[len(common):], path, extension) for parts, path, extension in images]
-        keys = [canonical(parts) for parts, _, _ in images]
-        if len(set(keys)) != len(keys):
-            raise GalleryError("图片路径重复或存在大小写冲突。")
-        images.sort(key=lambda entry: natural_key("/".join(entry[0])))
-        return images
-    if len(archives) != 1:
-        raise GalleryError("未找到支持的图片，或输入中包含多个候选压缩包；请逐册指定。")
-    if depth >= max_depth:
-        raise GalleryError("嵌套压缩包超过深度限制。")
-    target = stage / f"layer-{depth + 1}"
-    target.mkdir()
-    extract_archive(archives[0], target, password, budget)
-    return find_images(target, stage, password, budget, max_depth, depth + 1, include_video=include_video)
+    if volumes - first_volumes:
+        raise GalleryError("7z 分卷缺失首卷。")
+    return images, archives
+
+
+def discover_media(root, stage, password, budget, max_depth, *, include_video=False):
+    entry_count = count(1)
+    title_parents = {}
+
+    def collect(current, depth, namespace=(), album_parent=None):
+        images, archives = scan_media_layer(current, budget, include_video, entry_count)
+        if not images and len(archives) != 1:
+            raise GalleryError("未找到支持的图片，或输入中包含多个候选压缩包；请逐册指定。")
+        if archives and depth >= max_depth:
+            raise GalleryError("嵌套压缩包超过深度限制。")
+        for parts, path, extension in images:
+            title_parents[path] = album_parent if album_parent is not None else path.parent
+            yield namespace + parts, path, extension
+        for parts, path in sorted(archives, key=lambda entry: canonical(entry[0])):
+            target = Path(tempfile.mkdtemp(prefix="layer-", dir=stage))
+            try:
+                extract_archive(path, target, password, budget)
+            except GalleryError as error:
+                raise GalleryError(f"{'/'.join(parts)}: {error}") from None
+            # Unwrap a single archive-only layer. In a mixed layer, retain the
+            # enclosing album folder and namespace each inner archive's files.
+            if images:
+                yield from collect(target, depth + 1, namespace + parts,
+                                   album_parent if album_parent is not None else path.parent)
+            else:
+                yield from collect(target, depth + 1, namespace, album_parent)
+
+    images = list(collect(root, 0))
+    common = list(images[0][0][:-1])
+    for parts, _, _ in images:
+        while tuple(common) != parts[:len(common)] or len(common) >= len(parts):
+            common.pop()
+    images = [(safe_parts("/".join(parts[len(common):])), path, extension)
+              for parts, path, extension in images]
+    if len({canonical(parts) for parts, _, _ in images}) != len(images):
+        raise GalleryError("图片路径重复或存在大小写冲突。")
+    images.sort(key=lambda entry: natural_key("/".join(entry[0])))
+    return images, title_parents
+
+
+def find_images(root, stage, password, budget, max_depth, *, include_video=False):
+    images, _ = discover_media(root, stage, password, budget, max_depth, include_video=include_video)
+    return images
 
 
 def save_bytes(stream, size, ext, destination, budget, name):
@@ -216,7 +256,8 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                 output = prepared / "assets"
                 output.mkdir(parents=True)
                 record_state(batch, "processing")
-                media = find_images(source, stage, password, budget, max_depth, include_video=True)
+                media, title_parents = discover_media(source, stage, password, budget, max_depth,
+                                                      include_video=True)
                 videos = [entry for entry in media if entry[2] == "mp4"]
                 images, report = Exclusions().scan((entry for entry in media if entry[2] != "mp4"), budget)
                 media = sorted([*images, *videos], key=lambda entry: natural_key("/".join(entry[0])))
@@ -226,7 +267,7 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                     raise GalleryError("存在疑似广告图；请检查 filter-report.json 并按 SHA-256 确认后重跑。")
                 if not media:
                     raise GalleryError("过滤后无可发布媒体；原始文件未改变，结果见 filter-report.json。")
-                parents = [str(path.parent) for _, path, _ in media]
+                parents = [str(title_parents[path]) for _, path, _ in media]
                 image_directory = Path(os.path.commonpath(parents))
                 if image_directory == stage or (image_directory.parent == stage and image_directory.name.startswith("layer-")):
                     raise GalleryError("图包内缺少具名图片文件夹，无法解析相册名；请提供实际图片目录。")

@@ -3190,7 +3190,7 @@
         "draft": true,
         "tag": "source-120-91bc772c014b3063b83723956be16cd1af9459bff582597d4c8e45ded47a0b1f-retry-1"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798303953.569227,
       "failure": "远端附件 010-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
@@ -3213,7 +3213,7 @@
         "draft": true,
         "tag": "source-125-573ac602a07bdd85bdb9d5dbdbd407cc8d2a3cde26b1e9f77fa2b2d3f14269e6"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798304460.206532,
       "failure": "远端附件 007-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",

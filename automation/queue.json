@@ -2748,7 +2748,7 @@
         "draft": true,
         "tag": "source-106-13d3393bf219038b40e29deb51044622807673b8d6e1310d1d6284d0f5a98f24"
       },
-      "status": "paused",
+      "status": "queued",
       "attempts": 2,
       "retryAfter": 1798219034.7734847,
       "failure": "过滤后无可发布图片；原始文件未改变，结果见 filter-report.json。",

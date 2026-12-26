@@ -3215,14 +3215,16 @@
         "draft": true,
         "tag": "source-125-573ac602a07bdd85bdb9d5dbdbd407cc8d2a3cde26b1e9f77fa2b2d3f14269e6"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 1798304460.206532,
-      "failure": "远端附件 007-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
-      "leaseUntil": 1798315353.0879407,
+      "failure": null,
+      "leaseUntil": 0,
       "owner": "51985768871",
       "targetTag": "album-125-hd-v1",
-      "updated": 1798304340.5575752
+      "updated": 1798308593.5265152,
+      "candidate": "automation/candidates/125-573ac602a07bdd85bdb9d5dbdbd407cc8d2a3cde26b1e9f77fa2b2d3f14269e6.json",
+      "publicAcceptance": "pending_index"
     },
     "124-f75a59ff569b3d55ee0a89f18c8f10e223a5a6dfa30c92828918cab346e9a200": {
       "id": "124-f75a59ff569b3d55ee0a89f18c8f10e223a5a6dfa30c92828918cab346e9a200",

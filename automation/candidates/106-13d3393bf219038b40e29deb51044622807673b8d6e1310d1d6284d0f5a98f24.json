@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 1,
+  "albums": [
+    {
+      "id": "106",
+      "title": "蠢沫沫 - NO.106 专属视频 [10V-203MB]",
+      "position": 1,
+      "source": {
+        "label": "public",
+        "kind": "7z"
+      },
+      "photos": [
+        {
+          "id": "649c7105fc19b8d12c7e784aafcd27f5cbb3381acf20d68a24f6438516db161c",
+          "name": "1587928748691.mp4",
+          "position": 1,
+          "mediaType": "video",
+          "durationMs": 27005,
+          "sourceSHA256": "19aae7d5ffee95204a42e1719cc5f896a9a5c2e5eef3cd9efd86c1954c8fb104",
+          "sourceBytes": 20902810,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/001-original.mp4",
+              "bytes": 20902810,
+              "sha256": "19aae7d5ffee95204a42e1719cc5f896a9a5c2e5eef3cd9efd86c1954c8fb104",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/001-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 5228857,
+              "sha256": "cd2b5f21479f5a475b1b400f32e94505543baf1d835cfcc0fc78115533774623"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/001-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 7876,
+              "sha256": "ad26e4458bac26769cf969f2526e0eeffa56c2d480b81a93308de55c70b39205"
+            }
+          }
+        },
+        {
+          "id": "69df8ee64fdb63a5e31ec600292508bb40f42226f1821321462ae0b931cd8caf",
+          "name": "1587928883443.mp4",
+          "position": 2,
+          "mediaType": "video",
+          "durationMs": 15975,
+          "sourceSHA256": "b68c851c43c7d52837ba938bebb141155c6593ed8e0545fc20594c6350fb979c",
+          "sourceBytes": 12367171,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/002-original.mp4",
+              "bytes": 12367171,
+              "sha256": "b68c851c43c7d52837ba938bebb141155c6593ed8e0545fc20594c6350fb979c",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/002-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 2409110,
+              "sha256": "60912e5d208286d03968065a19695c1565226b85ca5501df3b23e28115bcdfa4"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/002-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 7936,
+              "sha256": "dcf07387ab8dca7253e845f1456b697ffe96a74f2f46f9e1bd96f57bc111b07c"
+            }
+          }
+        },
+        {
+          "id": "cc60d3b434cf0dc00b67f1e02a2aeb92aebc7eba5af70bfa0da1580c2eb18e02",
+          "name": "1587929771717.mp4",
+          "position": 3,
+          "mediaType": "video",
+          "durationMs": 34226,
+          "sourceSHA256": "f3424ae42eb1cc76c2ad1c2331f593e8a4f505ff4f9c9dc83b1a3edaa9c900db",
+          "sourceBytes": 26615041,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/003-original.mp4",
+              "bytes": 26615041,
+              "sha256": "f3424ae42eb1cc76c2ad1c2331f593e8a4f505ff4f9c9dc83b1a3edaa9c900db",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/003-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 5582041,
+              "sha256": "3c47fef7ed8b4b67378aea875c643f08e93bc2b3b3696889f90d52ed05a958f9"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/003-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 6186,
+              "sha256": "5b5b2d65d9b19737d9aba28dad5ec8978f729b9ca66328eb5e029e15eb84684e"
+            }
+          }
+        },
+        {
+          "id": "0d4e7227b65e390f3da1ea278d5be3a14f2a2b9e7da28476a60d826f4abbb994",
+          "name": "1587930008968.mp4",
+          "position": 4,
+          "mediaType": "video",
+          "durationMs": 27539,
+          "sourceSHA256": "62a0f14818de7deda9782ce1bb710530d0fd5682d806e6977077dfc896532c20",
+          "sourceBytes": 21490727,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/004-original.mp4",
+              "bytes": 21490727,
+              "sha256": "62a0f14818de7deda9782ce1bb710530d0fd5682d806e6977077dfc896532c20",
+              "width": 720,
+              "height": 960
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/004-preview.mp4",
+              "width": 720,
+              "height": 960,
+              "bytes": 3560483,
+              "sha256": "e08e11d6e0910745101443ff7b0032afce85c565110a3a37b93a2c4f04ea74c1"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/004-thumbnail.webp",
+              "width": 270,
+              "height": 360,
+              "bytes": 4854,
+              "sha256": "02de8fef61be87b5d22099531c6e8b250dda69cc23dc429c5d45923665220822"
+            }
+          }
+        },
+        {
+          "id": "5445d2fb4086188d28ab708a968326862961dc38b6392fe3e81fbeea8ffd4280",
+          "name": "1587930374387.mp4",
+          "position": 5,
+          "mediaType": "video",
+          "durationMs": 27306,
+          "sourceSHA256": "14877f9c637f1811889d4055b3cd96b394305e106b3afd3999dca3b0be8dfd81",
+          "sourceBytes": 21045040,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/005-original.mp4",
+              "bytes": 21045040,
+              "sha256": "14877f9c637f1811889d4055b3cd96b394305e106b3afd3999dca3b0be8dfd81",
+              "width": 720,
+              "height": 960
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/005-preview.mp4",
+              "width": 720,
+              "height": 960,
+              "bytes": 4960978,
+              "sha256": "ac10c8d7cb6c18974242b02da18c8ab561c0b0b05d4135538cd3e443f02eb1e4"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/005-thumbnail.webp",
+              "width": 270,
+              "height": 360,
+              "bytes": 10432,
+              "sha256": "6b734062bfea83d9555442116eb89e2fa1f02d215285c99ad1df0ca28e2f1915"
+            }
+          }
+        },
+        {
+          "id": "735a5719a6fd0b7138b8a9ed92d405866775ac2c2a93e224ac42b4fa24a335da",
+          "name": "1587930459096.mp4",
+          "position": 6,
+          "mediaType": "video",
+          "durationMs": 32136,
+          "sourceSHA256": "2aa33ea88dfc1102f189253ef5559571853d3ec4427878a4b2adf64d55d51753",
+          "sourceBytes": 24746964,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/006-original.mp4",
+              "bytes": 24746964,
+              "sha256": "2aa33ea88dfc1102f189253ef5559571853d3ec4427878a4b2adf64d55d51753",
+              "width": 720,
+              "height": 960
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/006-preview.mp4",
+              "width": 720,
+              "height": 960,
+              "bytes": 5667097,
+              "sha256": "faf4d636fd5207079905bb1bad2a71b597a7f253929c29bfe8fca62b0ee47277"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/006-thumbnail.webp",
+              "width": 270,
+              "height": 360,
+              "bytes": 9056,
+              "sha256": "7bd0e10d594944d3e7e35c21a401ff7b6f72e82692d276045022232cdcae9c58"
+            }
+          }
+        },
+        {
+          "id": "e0e931bf5947e0df7140921d8b5d39114b3d5db81e3b45f3b876363c7f5ab737",
+          "name": "1587930891151.mp4",
+          "position": 7,
+          "mediaType": "video",
+          "durationMs": 30400,
+          "sourceSHA256": "293a5da819fb688ecb380aeb00d052a731f123f148db79397df43ffdae3cd29d",
+          "sourceBytes": 23909576,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/007-original.mp4",
+              "bytes": 23909576,
+              "sha256": "293a5da819fb688ecb380aeb00d052a731f123f148db79397df43ffdae3cd29d",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/007-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 4147429,
+              "sha256": "5f73f2a7c4beb448bed92add1a19d6afaf44a465c7819efebbff79ef2bba9613"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/007-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 7204,
+              "sha256": "a1fc81707964ed27029cc5836b49aa5d0453a657591399a97a83c817b2c19f2d"
+            }
+          }
+        },
+        {
+          "id": "4d81ebd14c11561765e6b3ca1b6bc45c38372e55107228507a4ca2e0bda14f89",
+          "name": "1587931052935.mp4",
+          "position": 8,
+          "mediaType": "video",
+          "durationMs": 32275,
+          "sourceSHA256": "6ccfe2947d57c5dc7a934bb80de538e0c5eba054c8e99947805dbcf9aa6a2d4f",
+          "sourceBytes": 25083246,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/008-original.mp4",
+              "bytes": 25083246,
+              "sha256": "6ccfe2947d57c5dc7a934bb80de538e0c5eba054c8e99947805dbcf9aa6a2d4f",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/008-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 4879260,
+              "sha256": "e1a7c83e2513eb689841befae5c15076b72a45432c6049a25455c548b54b1740"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/008-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 9562,
+              "sha256": "be840321d1775192258fee83890d505a3cbd3642fe7c96e3a98d64d3c55a9064"
+            }
+          }
+        },
+        {
+          "id": "9d7782968b64387b79303ba72cf60082d973af35dc993232b473934893c5fba0",
+          "name": "1587931462313.mp4",
+          "position": 9,
+          "mediaType": "video",
+          "durationMs": 32136,
+          "sourceSHA256": "c7fc98c29daace98333290f44a2c1cbe0fe418ed86a0fb0b84a4180433dbdb20",
+          "sourceBytes": 24956965,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/009-original.mp4",
+              "bytes": 24956965,
+              "sha256": "c7fc98c29daace98333290f44a2c1cbe0fe418ed86a0fb0b84a4180433dbdb20",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/009-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 5908879,
+              "sha256": "4a41314b1eabf07736d28b8f7258efc7c8b7161040d55fb1e9a54a7a013d36ba"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/009-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 10406,
+              "sha256": "54e1017a7bdf50ced50ec604bdbe86ce96020e1738d8927415b33f6735d09a7b"
+            }
+          }
+        },
+        {
+          "id": "bd44fd78d102d8be7b9a0cc55c991c9cc172425bed74d933d993cde2d6666a3a",
+          "name": "1587931584327.mp4",
+          "position": 10,
+          "mediaType": "video",
+          "durationMs": 14930,
+          "sourceSHA256": "7ce1fbc694a98892f04279309177dbcd8cf33346a842201c6a13949c278873ae",
+          "sourceBytes": 11827536,
+          "metadataRemoved": [],
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/010-original.mp4",
+              "bytes": 11827536,
+              "sha256": "7ce1fbc694a98892f04279309177dbcd8cf33346a842201c6a13949c278873ae",
+              "width": 960,
+              "height": 720
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/010-preview.mp4",
+              "width": 960,
+              "height": 720,
+              "bytes": 3118108,
+              "sha256": "599d7b3a02136411427a13fded0531059e5cf52e33d93c1f410754c06e8d0509"
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-106-hd-v1/010-thumbnail.webp",
+              "width": 360,
+              "height": 270,
+              "bytes": 11648,
+              "sha256": "832b4d8fa94d053ea37b1a50f41aec9bf122326747efb8c84f39b4efaee827d5"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3190,14 +3190,16 @@
         "draft": true,
         "tag": "source-120-91bc772c014b3063b83723956be16cd1af9459bff582597d4c8e45ded47a0b1f-retry-1"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 1798303953.569227,
-      "failure": "远端附件 010-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
-      "leaseUntil": 1798314902.16221,
+      "failure": null,
+      "leaseUntil": 0,
       "owner": "51985768871",
       "targetTag": "album-120-hd-v1",
-      "updated": 1798303834.1915855
+      "updated": 1798308150.7387414,
+      "candidate": "automation/candidates/120-91bc772c014b3063b83723956be16cd1af9459bff582597d4c8e45ded47a0b1f.json",
+      "publicAcceptance": "pending_index"
     },
     "125-573ac602a07bdd85bdb9d5dbdbd407cc8d2a3cde26b1e9f77fa2b2d3f14269e6": {
       "id": "125-573ac602a07bdd85bdb9d5dbdbd407cc8d2a3cde26b1e9f77fa2b2d3f14269e6",

@@ -1,0 +1,3116 @@
+{
+  "schemaVersion": 1,
+  "albums": [
+    {
+      "id": "127",
+      "title": "蠢沫沫 - NO.127 &一笑芳香沁 双人狐 [50P-532MB]",
+      "position": 1,
+      "source": {
+        "label": "public",
+        "kind": "7z"
+      },
+      "photos": [
+        {
+          "id": "b25caf1538b932a4bf6396e6bda467d1a3c60cd1790c05ceafa21a99cc6f8498",
+          "name": "01.jpg",
+          "position": 1,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/001-original.jpg",
+              "bytes": 11985295,
+              "sha256": "b571cc3c5d16b7d4cd58b9047e0e5a1ec0ebb49d30af1263194e52b447d22e27",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/001-preview.webp",
+              "bytes": 250642,
+              "sha256": "67804dd049bff9d064eab6a7a7a7c1981cec6ef2e6f79382e84db0e99e7fb709",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/001-thumbnail.webp",
+              "bytes": 21330,
+              "sha256": "911ae4fc3187fd09b33c2d318e80abd3aee9fac56bd56395e2bc08d64bb92537",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "f18ae4c44a9fd8eb85ac05762eb43a0486e37c16e0b890035f69e0e49dc500e2",
+          "sourceBytes": 11984665,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "44c9bac26efbea09b1ed5d24c526e22e8ddce68b06b99bb2a754025c5711b970",
+          "name": "02.jpg",
+          "position": 2,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/002-original.jpg",
+              "bytes": 13214047,
+              "sha256": "53e26ca211506a30c95ba8b6efd94fcf0b612a98471a3feeca3fded80131be26",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/002-preview.webp",
+              "bytes": 274792,
+              "sha256": "6e1f5299218bb3f2011d2d0bafbd6d497fb232b1d9d84f567c39f9246af90c1e",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/002-thumbnail.webp",
+              "bytes": 20960,
+              "sha256": "f787889309635576ddbc2c65a7fd14b02113663a4505e9598afbd2c23c1448c5",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "d492d301a4ae9cecba7d8095adfd3e5af65fc6b1e7aae01b1dc0aa973fbd7e3a",
+          "sourceBytes": 13213417,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3eb19c8c2d2442dd2c7762a4e1e0a82065da450b20da0b4622305341250af26c",
+          "name": "03.jpg",
+          "position": 3,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/003-original.jpg",
+              "bytes": 10759810,
+              "sha256": "a6ac04645f9f3a9d0839b93475e57a7579724264bb4be643362293004a04eb3e",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/003-preview.webp",
+              "bytes": 192058,
+              "sha256": "fb41c0c68a5fe8c53803dbb0013d47c463b9bbcc17917ebb41a6c26e7eb51490",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/003-thumbnail.webp",
+              "bytes": 18850,
+              "sha256": "87ec48b515c246711fae81d45178f261bdc612757f8eb72ad5006521a5be81bd",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "55178ebc218500fb5e3a814fa849c4b0f862d166438ddcd883b62a6e6ebfc16c",
+          "sourceBytes": 10759180,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "aa49c4c6eacb3dd4c3f5fa6d7e831c4d3bc9b629f62e7b4251f6b98c55ea1493",
+          "name": "04.jpg",
+          "position": 4,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/004-original.jpg",
+              "bytes": 11471705,
+              "sha256": "0018f4093407ea1b53538802b2068bdd4dbdd456bb9a8ceb9a8906bb85d4fed3",
+              "width": 5000,
+              "height": 3335
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/004-preview.webp",
+              "bytes": 224692,
+              "sha256": "fd9090c021871043fbee4e993d3cb98e34f07f2c52398a1c0d1d27a6b21e4e16",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/004-thumbnail.webp",
+              "bytes": 22284,
+              "sha256": "beeea1554eefb9ad20af98808217b46b6e662287865bb47730219dd73579669d",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "f57e2b898cb13f44ae4e18924f1dfc2c019bee345e584b09100fd63cbd62acc4",
+          "sourceBytes": 11471075,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "158a65facc34e8e74dbfcc4e4900d2d91acc95a7d25fcc548c0e487bfe3dbd0f",
+          "name": "05.jpg",
+          "position": 5,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/005-original.jpg",
+              "bytes": 10694253,
+              "sha256": "f01012c94afb7809b24dcd72b65a2cbc2212ddd9f6bb5b941a76210a90de4334",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/005-preview.webp",
+              "bytes": 206064,
+              "sha256": "a4891c2885bb13078fcd3be2156387fe9bd85a68add144ec8be4defee437c71d",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/005-thumbnail.webp",
+              "bytes": 20784,
+              "sha256": "771527076036f1ce4b7ac2dedd48cd1ac0a25ad05e53e0a88a47a08f77d62c93",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "3993e929a9a831c79ae0246897fa07101bea4daee57b3c209b77a5a30ad2c235",
+          "sourceBytes": 10693623,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "88c64187f9e3f8f69785eaee95c046a25331b064775aaac87cdde9dc8def728d",
+          "name": "06.jpg",
+          "position": 6,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/006-original.jpg",
+              "bytes": 10849974,
+              "sha256": "69d0370317df5799a3766c875060324b8ac56125c094449240aa8d5d4b9212ec",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/006-preview.webp",
+              "bytes": 191490,
+              "sha256": "e48dcd03a6d20b42e358b4adf6b53d09056dd1e5013d753bb95a399428b85ce0",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/006-thumbnail.webp",
+              "bytes": 18880,
+              "sha256": "ad0bca6fab1b18c018cbb8aba78e289aa57a1810a710026beab4511e5ea2faa3",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "698e325a24f988b673174461019818f2e950396dc5257beb09facfe11f4f99d4",
+          "sourceBytes": 10849344,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2e1b7c08af27e4323877aa6621341850d7fe2c15daf541ff98f3806eba84318b",
+          "name": "07.jpg",
+          "position": 7,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/007-original.jpg",
+              "bytes": 11506540,
+              "sha256": "b70ea0cdac8f27929c077b626bda68d06ccdad0c0087205e5cbac8f754999c04",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/007-preview.webp",
+              "bytes": 209742,
+              "sha256": "0c235d219a7d253afcdcfd5f277d366c41d26d6a439dde5c7373ea3c2ef81337",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/007-thumbnail.webp",
+              "bytes": 18980,
+              "sha256": "be5e69bef67b25df4486104331fb70590f74f78b08a84afbfcb89a0a22399fa1",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "93d941ecfb54430c61ffb27b73df9fdb3f1bc7d1b868d79ee307ac188f44556b",
+          "sourceBytes": 11505910,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fcabbabc3d59687e2b1a125fcf4d159ac032171011d47fcd6bb38384a8b14f00",
+          "name": "08.jpg",
+          "position": 8,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/008-original.jpg",
+              "bytes": 11208739,
+              "sha256": "5b94b5fe10ee175acb67b42a20bcdc8110b51c092446e1183ee5e7dd72fbe0c3",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/008-preview.webp",
+              "bytes": 174078,
+              "sha256": "b453fcec9db5164a4ceb973c3cec22574ad684492083815c45724ae2e18f8213",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/008-thumbnail.webp",
+              "bytes": 17538,
+              "sha256": "b1f66bbe5d6a3b37ac8005bac2e64a77a515e75f5cd662cc18d301502a08e92b",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "26a9a61fe729a8c8848321039e4254e64694acf9bc15abd578829cf82d7d6102",
+          "sourceBytes": 11208109,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "300ae601489b928ebd37e3ef4c7c233725d4d9c9530511f44da0522bdc928e28",
+          "name": "09.jpg",
+          "position": 9,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/009-original.jpg",
+              "bytes": 12984640,
+              "sha256": "5fc0faf5384af59d0f8aea8fd4bd591c224c98f440e05fdd14815145dcc2b5aa",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/009-preview.webp",
+              "bytes": 321318,
+              "sha256": "c7d68403f3f4311c8bdc01345ca7f367e89fcc780f7ae0a5a9ccf69680e30ebf",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/009-thumbnail.webp",
+              "bytes": 21300,
+              "sha256": "5932fe892bf07eb6aa554b03cd61f5574a0318cd1511e7ade2efd0f9417ea83c",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "2f6b86781760f0a50f313227692755216429dfc0e3dab589a00d34ad96f48928",
+          "sourceBytes": 12984010,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d9022dbe1110a17b111c96dd593ceb87d5ae2c357e9ff3dd90989b0b108f70c1",
+          "name": "10.jpg",
+          "position": 10,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/010-original.jpg",
+              "bytes": 12540683,
+              "sha256": "c65c08c4cf3769770f178ebefa9a0612cc38beef678d2bfaefff87aea03b8995",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/010-preview.webp",
+              "bytes": 256566,
+              "sha256": "ae38c1f030fd07cdb8c9cafb80c676bd41af08063ee3f0633e696e97efb937aa",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/010-thumbnail.webp",
+              "bytes": 19644,
+              "sha256": "02e9e10b584544eefc81cb67efe857f759f2a894f604f2b7a486c647f5dcec55",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "49152103832ce65dd6738bd4299402355000cfebcb7395e2aa175e876acb4ddd",
+          "sourceBytes": 12540053,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0be9acfb3eb6c7858ad0c48359e4c51097ef88e0fcb6921ce3b99fc315d5597c",
+          "name": "11.jpg",
+          "position": 11,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/011-original.jpg",
+              "bytes": 10174124,
+              "sha256": "22849722258708fa9a49a83fb73467d173692c4e29d2fb1eedef7b5564690ce9",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/011-preview.webp",
+              "bytes": 179712,
+              "sha256": "7c93a4138e8df7b6ec79b94ee7a31cc08cc3c49f4461cb0ff50e9c15ca188b5f",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/011-thumbnail.webp",
+              "bytes": 18504,
+              "sha256": "8dfd1f525e2f59157470c7d98798cba96e61342674e90929b2fe913cedf8aa3e",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "3900b354da89415906329e39d7344d46fd282491c5d5b4613dc7a081c8ceaa11",
+          "sourceBytes": 10173494,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "47de5be043786284439c6d10f6831d18c498f0996f0077bfe79f37b8011ef2b3",
+          "name": "12.jpg",
+          "position": 12,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/012-original.jpg",
+              "bytes": 11374744,
+              "sha256": "14b21a8456049d874afeedd443286e179edfb0d286a290eab1355c3094dd3515",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/012-preview.webp",
+              "bytes": 175884,
+              "sha256": "52f2c2d04423fbd573645a153e3fb6e64aa23352b6a36506087c763a65067133",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/012-thumbnail.webp",
+              "bytes": 18240,
+              "sha256": "e9a59fdbd03358ffab061befc6106131bb06e7240c3b3ec63f0b2f04899bb0f6",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "22c66505a444bd15d49d2e131ef99caac369bb391cbeac7612f02e742fa330a6",
+          "sourceBytes": 11374114,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "13957ee2796f4eba6ed6b8bb22aeac7241ae2d9c61cf13830ccd0493f1a91c22",
+          "name": "13.jpg",
+          "position": 13,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/013-original.jpg",
+              "bytes": 10459895,
+              "sha256": "6fa9e7e4c017d144cca6955af229ede3434651af26ba0afc89e34d4358b4c09a",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/013-preview.webp",
+              "bytes": 145118,
+              "sha256": "918bf02d9a006a2f5e1b2f96af0e496c683b90a56d6d81027378f8322dbf7a3c",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/013-thumbnail.webp",
+              "bytes": 15568,
+              "sha256": "b067f8fb728f544bae201031d8039e146024e622239f9946ba9f7519df73831d",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "c0206a60d6424df38992d8ddfc2bb9b1ac3d9670fe957c918059ffd82e94a976",
+          "sourceBytes": 10459265,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2709c770aeea2b42ebedc0b99664dd4d8761ced5a9556ddacc5057f5d47a9997",
+          "name": "14.jpg",
+          "position": 14,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/014-original.jpg",
+              "bytes": 12619836,
+              "sha256": "189370f094464b6b81eebd38c75b4031de78311764ea658ad570092179d7057f",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/014-preview.webp",
+              "bytes": 239080,
+              "sha256": "4c5628c6a39099c3377c71a5a131de2f79bb30f46cac1022f537bf700e230626",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/014-thumbnail.webp",
+              "bytes": 20752,
+              "sha256": "abddd27018681057542aff10c553d721a9c0199ff0ba6ff04f7d6da5b985d5e0",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "c2fcdcb46d773bf3bc7faeb37f3174a3653058aec507b9efef7d16182c28ecd0",
+          "sourceBytes": 12619206,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "77cc9ed2b0af2236ff938226293ecf5b637686a5d2f5eb4d0068a400b1b3a154",
+          "name": "15.jpg",
+          "position": 15,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/015-original.jpg",
+              "bytes": 12220473,
+              "sha256": "7f688e5e618c498686d23962e4085ae6650ba9cfc78f8258ffa8f6aa48412cd2",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/015-preview.webp",
+              "bytes": 236496,
+              "sha256": "0bfb7d56aeaea4f79e56a3ffeb2cb9e6b2eb7a09140e82c28d084be57bc217e7",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/015-thumbnail.webp",
+              "bytes": 22868,
+              "sha256": "a4433e1bf6222cde741f244434f7d9834b3f55a7c5db8fb53aa034c5c1291c39",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "ffc7e04e32e6400e41c257e95d954845fbbac471ea8aa07b865a0f17e93ee210",
+          "sourceBytes": 12219843,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b22be82ccd8d2dd0489aeac88e4b3967aa307ae325921fd23e0ec3d534183e7b",
+          "name": "16.jpg",
+          "position": 16,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/016-original.jpg",
+              "bytes": 13291185,
+              "sha256": "741d4a46d679867ce09212f1243fc45b93e0822b42cfeba96f46fec8328b8aeb",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/016-preview.webp",
+              "bytes": 278144,
+              "sha256": "871395cdb3a64a92c5f83b4d454c95cbfe30895930771f0bff6f2fa3e33b3c48",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/016-thumbnail.webp",
+              "bytes": 21688,
+              "sha256": "6ef7f7063390f06f75c78d77256fb0ed8e46542835fe9ffe4f45d5b8722dd2c5",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "57e8858df2d94ac5590e6c06460f4be4ec7d3dffc2fbd99fee47d6841d9cac9f",
+          "sourceBytes": 13290555,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6b547c03c671698d4f457a2587c157ccef392e823fca186dabaed6a8444ed6d1",
+          "name": "17.jpg",
+          "position": 17,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/017-original.jpg",
+              "bytes": 13413396,
+              "sha256": "3975b6e2ece54ab2493cf5dddf85d5a6294bee56a001c04722fce035eb9d658f",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/017-preview.webp",
+              "bytes": 320590,
+              "sha256": "3ea45122be49f9265bce853b88b9d59e87c2c131c975a075c8dbaecf3a0a20f6",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/017-thumbnail.webp",
+              "bytes": 19326,
+              "sha256": "29bf744816a10bf35597e708ef9b30afd23b245f1fe92bf38f73679c3f3dd1a9",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "c693e8534e4f56c8d2ce95fab1cf313ddef2ccb56280a35dfd9fccb2e4c518d4",
+          "sourceBytes": 13412766,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f83d66154afd5f1071feecbd6ed3c2e96ba759c2793ed0b93beae734b5c09f9c",
+          "name": "18.jpg",
+          "position": 18,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/018-original.jpg",
+              "bytes": 14233042,
+              "sha256": "9d4b34ecc8dc175cf7e68887bc8d46895a916cc4ee6bbccb9dfd176f160686a2",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/018-preview.webp",
+              "bytes": 274738,
+              "sha256": "a92255cfd826d0ddd373825b56e6c0a90570b1bdd04e825c1269328f308ea616",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/018-thumbnail.webp",
+              "bytes": 19170,
+              "sha256": "9cb6b214b5e6fedb942bfc6ce064bec3fa0e63815263707bf083217b3260f7d1",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "617ea5209fec4d6e2d7fac71d92595a3370ecc344558cb703252dc3642716d25",
+          "sourceBytes": 14232412,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bfde27084908a256c43fec46b2bdb64a8040ba670a47ebb2696cd35bf37206f6",
+          "name": "19.jpg",
+          "position": 19,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/019-original.jpg",
+              "bytes": 13868743,
+              "sha256": "1c180fcadd01cfcc3fee430862afcb36239b08627769350d2533ae8ab6f29145",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/019-preview.webp",
+              "bytes": 247280,
+              "sha256": "435474bd2f60e4fbc6d6a427b7364504c99f5924fdd5f40f78931c182735b4ff",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/019-thumbnail.webp",
+              "bytes": 21578,
+              "sha256": "a43e9491b219867de187d71421652d5e8d91c1412b7ef5dd0cdeccc78620b3c9",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "34884cdc068bdb6b9ef4f8427690278fd249f1d255aa0500d85d6db454d42792",
+          "sourceBytes": 13868113,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "48f24c8334cae6e41ea0fc7485b34ee85efb328c5afd032c0f357da5ba1ad5ed",
+          "name": "20.jpg",
+          "position": 20,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/020-original.jpg",
+              "bytes": 13334192,
+              "sha256": "bc40014080f80d540be3c91a885373b576b03e5d926f54c531227ecda0f34359",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/020-preview.webp",
+              "bytes": 263614,
+              "sha256": "de1069ce483e984e839bf35ab41861e84f1ea47757ed44a7a6ca993655dc780a",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/020-thumbnail.webp",
+              "bytes": 21790,
+              "sha256": "38f4885dc7a13ee70e6b713f55b54e4bc1e0349cd190a7d209ef10f21fc0467b",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "279a449a2200eb22ead7f6577dfe11724b92db697a182bca67b82e16a84e30b6",
+          "sourceBytes": 13333562,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "55670a10a02c575715e92322a9c32ed9e070679e77d3455adacaa18046758449",
+          "name": "21.jpg",
+          "position": 21,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/021-original.jpg",
+              "bytes": 37380754,
+              "sha256": "9cbd373927ec8c93cda0719710ccc3710812b922e9f3d1cbdff2a23f3d8fb699",
+              "width": 5304,
+              "height": 7952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/021-preview.webp",
+              "bytes": 232572,
+              "sha256": "3758cbac4c82c0aa2a17cca5934698a2f250db390d4f3606f015e66fdfb527e9",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/021-thumbnail.webp",
+              "bytes": 20980,
+              "sha256": "bcb34d8a57ec23a603d49f203c6930f95b2bc5689b0fe791058c9fad78d83ba2",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "45c1dbc7c082750fa01f35d8e6f7cc4b55d5b17152dfb58cd27e6e6b7ab2203d",
+          "sourceBytes": 37380124,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f664d588dd87c8fc0b6eb47360cf97bf9467d3580808bd45c3b5ac884c56c013",
+          "name": "22.jpg",
+          "position": 22,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/022-original.jpg",
+              "bytes": 8549123,
+              "sha256": "882d291f523968342e7cb1390c54e67857f6f5de223f9bedffbf87e9b366eea3",
+              "width": 4950,
+              "height": 3302
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/022-preview.webp",
+              "bytes": 141944,
+              "sha256": "dd9202ac3cd005f3191e2302cd99761ae929c9caf11f70deb375dcea6d0bb249",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/022-thumbnail.webp",
+              "bytes": 15096,
+              "sha256": "7f31f3fd99b82678a048b8dca79bc77ca56036b503860d4806c9ba8028c82a41",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "321f8f1c02dedb17030f47c88b56fac89c08df0167c0c25cb77da80a0bdc8ed0",
+          "sourceBytes": 8548493,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6987e559371a689d1a41b6c1b7a22e0ac50d309ffe11fe00bdb0a092dfe88c81",
+          "name": "23.jpg",
+          "position": 23,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/023-original.jpg",
+              "bytes": 7305829,
+              "sha256": "bf01ce4b3c75a407382ba15f07b6135b636d4825919c5b33b10c24cf8583ea78",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/023-preview.webp",
+              "bytes": 97606,
+              "sha256": "8d2c9397a562938d262af2989005a49f9c1ad7a080b08a2eae94e7914d7c8103",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/023-thumbnail.webp",
+              "bytes": 11548,
+              "sha256": "2fa69a58d281033f4a35745f0db645b6601a14fae975ffa521a8d92fd045e302",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "4975ef81c310aa998c70425533dd49c4d32a99c3f59dfe68ee24ad9d2e84cfba",
+          "sourceBytes": 7305199,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "88a42035f33e7c7889a196b04ad20436b06ed75644202f183c18c7479906f32a",
+          "name": "24.jpg",
+          "position": 24,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/024-original.jpg",
+              "bytes": 8677500,
+              "sha256": "cb85af1f52893761d7f36faad7698661471d7a4f4b7784f21105aeab05dcc33a",
+              "width": 4952,
+              "height": 3303
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/024-preview.webp",
+              "bytes": 141314,
+              "sha256": "e41b7650464163541e2f7931a6b5775aaf3fe1de980eaf1153249cf2b24b5173",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/024-thumbnail.webp",
+              "bytes": 15238,
+              "sha256": "43bf6b0062ba48e1009490a1b492a4c614e7af9a821f782eaee3141bfea8951f",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "6f97c62123a42238a531240da4a884d28293f4f79cd64a7ac89f822f3daa5c27",
+          "sourceBytes": 8676870,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "eaefa71ba6515b3d58d81985d8d6dd3d04a9cd52227bd29fb5554da5cf53fc56",
+          "name": "25.jpg",
+          "position": 25,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/025-original.jpg",
+              "bytes": 8511377,
+              "sha256": "18e92336506c51579b00534381718b655ae344110609491116fc8453ed6a6eaa",
+              "width": 4952,
+              "height": 3303
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/025-preview.webp",
+              "bytes": 121294,
+              "sha256": "319522c135e5b9be56ee5d2dd4ae2fb68c3f3b64312720a345afbdea5e702e77",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/025-thumbnail.webp",
+              "bytes": 14552,
+              "sha256": "8b2f3491d6e4c0300ce8d82de19c460fdf7de43e4c31a38ac579896b2715dd9c",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "4d8bfc4f1589cda806fe7b8b9ccb4d7d29bcb3e532516df37513433b220212b6",
+          "sourceBytes": 8510747,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a874680cba2377df5eb2e1515f1a5cb5fba6baa1adb9ec71d118e741db86f963",
+          "name": "26.jpg",
+          "position": 26,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/026-original.jpg",
+              "bytes": 7892504,
+              "sha256": "2e3563c4a102d3ddcd72f0e20dd70836f601f60626b355cd35d3f9887438c3c3",
+              "width": 4952,
+              "height": 3303
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/026-preview.webp",
+              "bytes": 141524,
+              "sha256": "81478b8b6e4bca0a4183f0035ea033847e22f51ed7387c8a3fc88056226d1bc3",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/026-thumbnail.webp",
+              "bytes": 16208,
+              "sha256": "5c80f1b9dce7e5b8d37a14a3fecc80ffd9c771d7aadeb5e36c22fdba395e2faf",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "355daa1b20c5947b339bcf050973ad4f2c173c8ae19bd417df5830250e83dc64",
+          "sourceBytes": 7891874,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f4ae07bbcd038f334785b7ac868c17b0a7fab7938ee9d05cf62e3d980553e3af",
+          "name": "27.jpg",
+          "position": 27,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/027-original.jpg",
+              "bytes": 8166021,
+              "sha256": "a252df7c2a21f4c100728ed6784e280c1994b5979ce96ebd3b6551cf3fc5a883",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/027-preview.webp",
+              "bytes": 147100,
+              "sha256": "24a9bee42fab489990a07fb88c1be7889e4d2d5047b33fc66cd782f9203b99de",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/027-thumbnail.webp",
+              "bytes": 15826,
+              "sha256": "1da50095dc923af7c7433e6a3cb13d5a49e54f696277fcb2c0aa8bf6db6fddca",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "15e1c8d1c0a0b3a431a420562dead412fbf637de41a9f2b8e5f438e505e47b2c",
+          "sourceBytes": 8165391,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "e392361879061382bee27d24e63d61bad7c883596336ee91fbb6d177991acb9c",
+          "name": "28.jpg",
+          "position": 28,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/028-original.jpg",
+              "bytes": 8948990,
+              "sha256": "88c0492e082db5420edf458e9e3014a7b76425afda7ac70058859e850806cd70",
+              "width": 4952,
+              "height": 3303
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/028-preview.webp",
+              "bytes": 147098,
+              "sha256": "df5a74d972e56fc52ba49d26c7ffe78868b78a3850fdd046c51ca9c88b17ee9f",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/028-thumbnail.webp",
+              "bytes": 15212,
+              "sha256": "5256a80bc9191658062e74bfe7866e1504fab2593a74dce75c46b1980a2381ae",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "b9077294994e22ec7b663e16282f145f4ef11cf386be82ad5f7a16884165aff1",
+          "sourceBytes": 8948360,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2aa36448e0e7362b09398ac0064746030077bae06ee36ae682ab706d98e0e41",
+          "name": "29.jpg",
+          "position": 29,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/029-original.jpg",
+              "bytes": 9211214,
+              "sha256": "742c0b75674e2b92b8b0d47ebd10bd544a2295aa65b9b77c78c9fed7fbeac5a8",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/029-preview.webp",
+              "bytes": 140514,
+              "sha256": "e2ad74598aa095ae7606b289e43996aa9162fc8f3871ecc1b9d89b5776f0155a",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/029-thumbnail.webp",
+              "bytes": 14586,
+              "sha256": "3b3e10ce9afa72ed5bbf23d9fa273732c5711587e5be87dc948df9ec40e857fe",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "0a0288563e2fc5feb73b2adc0959e8ff4d22a236462cfa3d36d396fedcd60b69",
+          "sourceBytes": 9210584,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cbc712a327b6d7550573133cab78b3d8d5c0a6508c08b58ef762437a320019c4",
+          "name": "30.jpg",
+          "position": 30,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/030-original.jpg",
+              "bytes": 9393565,
+              "sha256": "0a1625d654b0572148290b44c85a3d16579444c12c979d251c806e6cf2b4427c",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/030-preview.webp",
+              "bytes": 163874,
+              "sha256": "2cd234051f05389fbfedea5664d539eff81cd7e83675f8875e100676db038b30",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/030-thumbnail.webp",
+              "bytes": 15118,
+              "sha256": "258942f4a1b9e15432216b80542481b3af19f8d04282a87c67402bb46759cf2a",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "def5d1f63c1d7faccc874dae7fa5c9607d978d08e17b5813b602de325d383d95",
+          "sourceBytes": 9392935,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "c5aef75226ab39c919bf45f857793657a125ea12314059b2e0ecfe682f9fea81",
+          "name": "31.jpg",
+          "position": 31,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/031-original.jpg",
+              "bytes": 7582010,
+              "sha256": "7e7f60d287a2a4e3294c17c4295d3ba480d9d61a0015a5b327cfda9cb90c5195",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/031-preview.webp",
+              "bytes": 79546,
+              "sha256": "01ecd4fb2d97966aa4221b55baf1b98f2af8da6d52044d0463d1c052ee50380c",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/031-thumbnail.webp",
+              "bytes": 10300,
+              "sha256": "1d73b58cb26fe8a0396a46250ce213166b602487f8451b2dedc41c21481e0957",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "89a2161f4e80b9f24999538a50476159a3e95aa5535138281b502bb14bb8260a",
+          "sourceBytes": 7581380,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "51ae8d127bd4353d1eaa82e70c66a3994344a5078719cadcda98b6fd20f579bf",
+          "name": "32.jpg",
+          "position": 32,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/032-original.jpg",
+              "bytes": 6696775,
+              "sha256": "2b6b80a80ba8b9b3f9baf09056aed1d2ce82347fe96e423ae1cf7d3e3c6bcb55",
+              "width": 4872,
+              "height": 3250
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/032-preview.webp",
+              "bytes": 74712,
+              "sha256": "7ff581053d9648381519b548df137596945d1b63cd915477469598e1acfa18bc",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/032-thumbnail.webp",
+              "bytes": 9166,
+              "sha256": "97154a245fb014d847bcae688aedca07f8d258945f10e0d22773e0e8783f6ed8",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "70af7210ec1a0b88c0c3255b2adaaaa4dd5ed1da1c64c2eca2b1b0e55ea16316",
+          "sourceBytes": 6696145,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2dabc4899ff28918479eeb3c0493400e67146758de70768ee2f43e1e5b4419b2",
+          "name": "33.jpg",
+          "position": 33,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/033-original.jpg",
+              "bytes": 7874428,
+              "sha256": "92c1bd03fd068bdb1fee77b7ba1b1975595f7485ed81c88df7f0651122c31879",
+              "width": 4952,
+              "height": 3303
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/033-preview.webp",
+              "bytes": 128634,
+              "sha256": "7f5fcf1dbcf856531ca95cdeca0b6c04fb6d201fc6571dd47f01bdc0aab66a6c",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/033-thumbnail.webp",
+              "bytes": 17190,
+              "sha256": "232320e90445bb52c4ec772a4876fd22ce6a719e284d8eae4a6b1416404f4d09",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "b7ccefb9187c11445f922bf4132da64dd7b19bd28bc0735782829b670e1c9e1a",
+          "sourceBytes": 7873798,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d95c1e1375faa3181e1ea415b31e8ab4b4b3d306a2a98fe6ab412410560ed91d",
+          "name": "34.jpg",
+          "position": 34,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/034-original.jpg",
+              "bytes": 8718334,
+              "sha256": "ae028ffc8cede6493bc6a76d6198c755cdf0fbf0faff83ba43336676b601387a",
+              "width": 3304,
+              "height": 4953
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/034-preview.webp",
+              "bytes": 132114,
+              "sha256": "482092370001eae0ba8e9d4903b2f7bba6b5ce6528d7876d39f65f9484a85a5b",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/034-thumbnail.webp",
+              "bytes": 16292,
+              "sha256": "a7f671522bca87ab8cac4c15fe321a8926dbaf39cc6b8cb646751a9e0247b317",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "2775b7a74d3f9c59e0fb24156908e38918aacbb96104359991259800ca3dc98e",
+          "sourceBytes": 8717704,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "70307bcabf2f8153f1f7b597231733d6f929056d35e0c3a94ba3708a4bd511f3",
+          "name": "35.jpg",
+          "position": 35,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/035-original.jpg",
+              "bytes": 8372375,
+              "sha256": "2f5ecb092365d8c5d10cff1d5bd0a666a47ca540d51e66ec070750718acfcdf2",
+              "width": 3303,
+              "height": 4952
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/035-preview.webp",
+              "bytes": 128102,
+              "sha256": "a72b602de4050a4a22ed9411668c3b0645905fd2a4dc2bd3dbdc287d90f735c1",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/035-thumbnail.webp",
+              "bytes": 15126,
+              "sha256": "fed572e5ce5630ef44b2d62ae8f2b9122c0dcac30360b92baa6e5f2c449a5b40",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "aef81e36cb1b1aef27a6194cf61405d568ca85c4387e579c28b9d3bb6e817da7",
+          "sourceBytes": 8371745,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "8b0e69720d59bb6f0273dc9bbc11be2a0933b07a9e5d92868b3d04fada3c611f",
+          "name": "36.jpg",
+          "position": 36,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/036-original.jpg",
+              "bytes": 6243412,
+              "sha256": "29189b48920e647e3ae5b160ddfe8a76e51b2c332d2210e69bdf33c29722d19f",
+              "width": 2792,
+              "height": 4187
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/036-preview.webp",
+              "bytes": 130106,
+              "sha256": "fc3dd6d190cee6fb4fc7e2ef17d52d716f186d79ad4dbdac2ea4dc4ccc6375b6",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/036-thumbnail.webp",
+              "bytes": 14844,
+              "sha256": "dd4c1a1ebe2d59f5378cb64d20698dc3fb38aa8a0be065aef89e9e811ccfd354",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "6a5801cd76cc493daa516ac8c1e1f5e7b2905221bcb9d46521cbc67f235163d2",
+          "sourceBytes": 6242782,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6a76c30ddcbceeae66ad37e8c4f4fbd1781392b46ce64ab48b448c38f37e4c92",
+          "name": "37.jpg",
+          "position": 37,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/037-original.jpg",
+              "bytes": 10371182,
+              "sha256": "6fba720c409831f276c6dee5a0b6811e9bf8842a97d831ef1fbb06147fc46d8d",
+              "width": 3536,
+              "height": 5304
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/037-preview.webp",
+              "bytes": 116306,
+              "sha256": "b0a4239a2369808ec216256d0faed23b2885ccf772469a03557d70f110d976ce",
+              "width": 1200,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/037-thumbnail.webp",
+              "bytes": 13452,
+              "sha256": "d965a7841d3efbe5f1a86763d68028313646c322dfd619e694e7aa39e371ae88",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "544829fa019d623588f52ea3c95c74533271f10598606ddda69ff5dea44dcbcd",
+          "sourceBytes": 10370552,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "0f9fda620af9f82bdaa475c1f63b3aa441ba2f423ac4493c805b6c2360a3cc89",
+          "name": "38.jpg",
+          "position": 38,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/038-original.jpg",
+              "bytes": 11274412,
+              "sha256": "d84fdca4fcb644e934b683c36723a5b4b84c2ac9ffa19e0d7b553eaf179457de",
+              "width": 6000,
+              "height": 4003
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/038-preview.webp",
+              "bytes": 124978,
+              "sha256": "90b53bb7f566310d773d6d5505f63d0e728cc3e6a92317aa2d95220181f31311",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/038-thumbnail.webp",
+              "bytes": 15006,
+              "sha256": "e15d8f557bc7ffd1c8f869e08774cb19f044b92191349606c09dc03235af29ba",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "4e2237056edd347b4d4731ebaa6a0c28dabe9f8a7361e19def85436307a5fcd2",
+          "sourceBytes": 11273782,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6e6d924d1218868f66e550ad91372efd46545be6532891ad9dc48b8d45112ff6",
+          "name": "39.jpg",
+          "position": 39,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/039-original.jpg",
+              "bytes": 15246764,
+              "sha256": "e3fb874b2cbc02fe81900a4d3a8801a95cd371fb1404c796c03f0f3fcbfdbbc4",
+              "width": 4003,
+              "height": 6000
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/039-preview.webp",
+              "bytes": 173184,
+              "sha256": "431e188852afa4ee6f4ab6d0277237e1a9322830233d32b9dd2da43ef5c11e81",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/039-thumbnail.webp",
+              "bytes": 16864,
+              "sha256": "456a6483976e70c4c34eb7c858ad7f1e2719c56d9a6a94ddfb44a900be7e7a62",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "710f1a6663c3ba120be0a2bb08705f6ddf8c7ab1b6fc44f93d17e0a9a52eac46",
+          "sourceBytes": 15246134,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1f61b83f6293354477ba486f33ff427f14f40102e284aa2fa1171dd4d5295a3c",
+          "name": "40.jpg",
+          "position": 40,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/040-original.jpg",
+              "bytes": 14039587,
+              "sha256": "a74a8b098257ab7ff24834d2bde97f1c3dc59c4194cb8c26a437a024f85181fd",
+              "width": 4003,
+              "height": 6000
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/040-preview.webp",
+              "bytes": 134852,
+              "sha256": "9d8812f006e9e2ecea950ad846d6cdb44edecb8b429a47ed6696d2d505d3d2d4",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/040-thumbnail.webp",
+              "bytes": 16398,
+              "sha256": "c8041b7bf7c858598372b69283605e37ab71e0ef369c2e8683084860cf646d1c",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "912745a50dcceff61a80335733ec5d32df70b359cbd2b47505ac31dbc80403c2",
+          "sourceBytes": 14038957,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "08bda701eebc8e12ca357b0239112f390dfafd97adeab9aa0e3db90cccf1b025",
+          "name": "41.jpg",
+          "position": 41,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/041-original.jpg",
+              "bytes": 11196082,
+              "sha256": "0da0aa64081d3b5c5b141212d458494bda94af416dab2c9cd2754b969cf6756e",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/041-preview.webp",
+              "bytes": 198744,
+              "sha256": "d9c3dd983cfb3bcff506e658978b0cb8ba5289cf835035e0efa0ea5be7d13dc2",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/041-thumbnail.webp",
+              "bytes": 16496,
+              "sha256": "5a07095216684d61d4fee4fe5dc3641939619e56dca02a0a075668cd03bac78c",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "94d68c695e146177165d7758f4bce907e4bb9a476053fe951a869567cf2a0224",
+          "sourceBytes": 11195452,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "792faf9f12f108e7e12cc3f5b860575ae14e02a9239e9e16c56416a7e8da99cc",
+          "name": "42.jpg",
+          "position": 42,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/042-original.jpg",
+              "bytes": 11206333,
+              "sha256": "ffbe8fa0c6232b3da24024a21a1255e63981c6035d19a34c3c6210279b7a0ead",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/042-preview.webp",
+              "bytes": 156790,
+              "sha256": "148e6b8d833a196b4a452693363a2d658223ffecd6ae5b98244f10463c9a9ca4",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/042-thumbnail.webp",
+              "bytes": 15264,
+              "sha256": "86c75a5b01e4f6192624970392c5fa5ec4c92cb6ea41a090a8a92250566c8f13",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "dd439ac9305052a774f3e4b0a28ef9da03c80ff5f60d44916b4aefbbdd152e28",
+          "sourceBytes": 11205703,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b57df60e2589c67b6bbd0216b9bd9b4fd1e97eae04b88723eef8efe017afdc0e",
+          "name": "43.jpg",
+          "position": 43,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/043-original.jpg",
+              "bytes": 10358682,
+              "sha256": "63873fd366873ac715b8e117e8d2413205d74664b7d8362acc13dc95c25a06c9",
+              "width": 5001,
+              "height": 3336
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/043-preview.webp",
+              "bytes": 122292,
+              "sha256": "70d76a73d6d26b22d47365b1c94b912ae687e4e257795a41808a5a1d5c5d3a6d",
+              "width": 1800,
+              "height": 1201
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/043-thumbnail.webp",
+              "bytes": 12322,
+              "sha256": "73b48f2940125ae74da679d99f82162a5c73a145cc7477ac8b7e94a11faaf3c6",
+              "width": 360,
+              "height": 240
+            }
+          },
+          "sourceSHA256": "1aaf17062bd9b1252b24fbb4aead48f2255ca2d8b54303609938cd1c982bfe94",
+          "sourceBytes": 10358052,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "af21baa364bd1b5bc20f4188dde1dcd6703c759dfc448e2d9f6c2d6e29b67fa2",
+          "name": "44.jpg",
+          "position": 44,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/044-original.jpg",
+              "bytes": 9758830,
+              "sha256": "9578c7fe94e65d37e1f7b1633c9159252e68f3c3c14d6485cae3e76d2dcc43b1",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/044-preview.webp",
+              "bytes": 138038,
+              "sha256": "d1b36266f9823242bfe03b84ccd9674d447bb99fba18de71626607b955d81b99",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/044-thumbnail.webp",
+              "bytes": 14502,
+              "sha256": "d46be09ac676ea24cd9cc55451b154df24b6c3eff9a8e286efd28c0c0c09c9a6",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "80744434e4e0a691255356edae7e958b00ae43e8ae6e9a183bb6ae4b63615e32",
+          "sourceBytes": 9758200,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "85f706242619d875ba55d4d23ebc1d0674e464446df69c6024e16e399197bd27",
+          "name": "45.jpg",
+          "position": 45,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/045-original.jpg",
+              "bytes": 11762522,
+              "sha256": "f19f27372805428afbc8aa78b4b9e5c3af6ad69919d8781ae6ea7d8d8beca61f",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/045-preview.webp",
+              "bytes": 166170,
+              "sha256": "e8eaf50e81e7bcf5badb8ef67aa8b08ecce92e38740ec45858559e062db7ac0e",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/045-thumbnail.webp",
+              "bytes": 15006,
+              "sha256": "b7727ed70dc90738e1cde4dfc8406ed0e093b1da7b82586b9d7320e23e7f77a3",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "ed8f16876a2b9c4f91d31dd2a8480b99b41a8cb2c0d9a48427240e6111607526",
+          "sourceBytes": 11761892,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "541394c8d1e4d004245823b36bae194f47586d6c3428a067ed1ad6b5d894b826",
+          "name": "46.jpg",
+          "position": 46,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/046-original.jpg",
+              "bytes": 10505719,
+              "sha256": "cb568da4f93157506efd97cf7f7e579eec5a8b46981d84d1306ef291d1788bfa",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/046-preview.webp",
+              "bytes": 147314,
+              "sha256": "622f44d8e1947befc5e3d008398651d9087b419a375f6274d79d6d710881ca0e",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/046-thumbnail.webp",
+              "bytes": 16664,
+              "sha256": "6d50617b3f540db8d7bbd70f7d4179338530f5d8b35fdfdc0fc674ca92d23918",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "ff0c7b89bc2478f1d886da10bcb02f3145dc8bd52e29b02eac8051af1c715e92",
+          "sourceBytes": 10505089,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2ffaccb70742787bff42b2a98ba11655185d4a99bb0fd8f4aabde72cf2a3154",
+          "name": "47.jpg",
+          "position": 47,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/047-original.jpg",
+              "bytes": 11631126,
+              "sha256": "76d2d7f1cf91564a44f7ac8d05e1ea0b43b449d35cc5a3c49a17c6986c7b7cff",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/047-preview.webp",
+              "bytes": 232884,
+              "sha256": "797101327ca76bffd2824b66be39d6e5f72b4d1913723926c25902846410d631",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/047-thumbnail.webp",
+              "bytes": 20840,
+              "sha256": "a7788a928397d0deec43a48fb24e5ad9537512a50a46a6e48a548f31a4c8124d",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "98685136fe068795469feff12f38a3505d10954d8193de8991f4cac63ce5d9a3",
+          "sourceBytes": 11630496,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "32cc19928e8f1a1e51f85c2d140b413dac5080f18cfa8f324f0bffc63d14d780",
+          "name": "48.jpg",
+          "position": 48,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/048-original.jpg",
+              "bytes": 10205156,
+              "sha256": "ec1d4e964ad005054e8f2e093df64c0fee5adceac88d4e370ce16f6aa8b528e3",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/048-preview.webp",
+              "bytes": 134030,
+              "sha256": "574b533e575bf5a26e84b670b83748ed5ddc04a2ec53a81e26f7af6faa2c1eec",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/048-thumbnail.webp",
+              "bytes": 13708,
+              "sha256": "990a620edf68cee027b769e277a64cac555bf015cf96f96bf61f4a044669d677",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "0ca9e4f55f26b93c6e243da4c6af558b983d9b1ec2c7e1986d05bffa882c2c8a",
+          "sourceBytes": 10204526,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "f6457764eb295206886382a2db9f0b3b8f4a4ae37f8af4eb54fadfb149d4dd57",
+          "name": "49.jpg",
+          "position": 49,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/049-original.jpg",
+              "bytes": 10075896,
+              "sha256": "7e7ccef59cd25373b32a835596a81f995db88fc827f0fdd4f5d86ed10f36deed",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/049-preview.webp",
+              "bytes": 142932,
+              "sha256": "b07239d556bd81872da85c9f176a18c1832b3706e2b22d9e6ac6a59a6ae0ebb4",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/049-thumbnail.webp",
+              "bytes": 14588,
+              "sha256": "c5ebc65cfd3ad4f1ae81f91cd97aa5c77590fded8606482c7a98dc8d12319c4e",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "84d3149637257f343d02657551c81fbe5cd542be4ada35d67809092aa3774a62",
+          "sourceBytes": 10075266,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "008e58ce309622e363e16c03b3251594da606974cc527a412cd47c411b87ccc9",
+          "name": "50.jpg",
+          "position": 50,
+          "variants": {
+            "original": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/050-original.jpg",
+              "bytes": 10513430,
+              "sha256": "b968cc68ede30e99761fc9af94260405eb8ca631822e8ac3489793d55657e6ef",
+              "width": 3336,
+              "height": 5001
+            },
+            "preview": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/050-preview.webp",
+              "bytes": 161020,
+              "sha256": "22bf50de01d21844489b7732d0f22abbd7baab3913eb8f9a7ec4929e8bd9adb8",
+              "width": 1201,
+              "height": 1800
+            },
+            "thumbnail": {
+              "url": "https://github.com/menggou1/chunmomo-gallery-hd/releases/download/album-127-hd-v1/050-thumbnail.webp",
+              "bytes": 16358,
+              "sha256": "c70fc2b9d3ed05c53fb89f4478ee12e5b7fd27d278431b49b3eb101eebbe4799",
+              "width": 240,
+              "height": 360
+            }
+          },
+          "sourceSHA256": "cde459426491777b09b60869099466d4c4f7cce293ae580c1c74a5df34f418c0",
+          "sourceBytes": 10512800,
+          "metadataRemoved": [
+            {
+              "tag": "EXIF:IFD0:XPComment",
+              "removed": [
+                "kongque.org"
+              ]
+            },
+            {
+              "tag": "EXIF:IFD0:XPKeywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "IPTC:Keywords",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-microsoft:LastKeywordXMP",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            },
+            {
+              "tag": "XMP:XMP-dc:Subject",
+              "removed": [
+                "孔雀海：kongque.org"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

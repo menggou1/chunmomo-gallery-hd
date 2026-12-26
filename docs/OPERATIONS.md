@@ -359,7 +359,7 @@ exiftool -ver
 
 预期输出为 JSON，含 `completed: true`、`scanned`、`matched`、`review`。报告按索引和各目标相册 SHA-256、相册号、图片 ID、实际 URL、附件大小及 SHA-256 记录每张图；只读取远端附件，下载临时副本完成后移除临时下载文件。可用逗号连接多个编号；`--albums all` 扫描当前索引全部相册，建议按写入与时间预算分批执行。网络或校验失败时保留未完成报告，停止当前批次；恢复网络、确认限流等待期及索引状态后用新报告路径重跑。缺少 ExifTool 时先恢复依赖。
 
-历史修复须先完成目标相册扫描、复核报告及确认源压缩包远端回执和独立恢复能力。按既有 `prepare`、`verify`、`publish`、`apply-index` 流程使用新的工作目录和新的相册 Release 版本（例如 `album-002-hd-v2`），核对扫描报告中原图片摘要、序号及文件名与新回执的 `sourceSHA256`；确认所有附件大小和摘要后合并索引。源包及旧 Release 附件保留，失败保留原索引并重试相同新版本。手工历史修复尚未完成端到端验收。106 持续暂停，待视频功能验收后方可恢复。
+历史修复须先完成目标相册扫描、复核报告及确认源压缩包远端回执和独立恢复能力。按既有 `prepare`、`verify`、`publish`、`apply-index` 流程使用新的工作目录和新的相册 Release 版本（例如 `album-002-hd-v2`），核对扫描报告中原图片摘要、序号及文件名与新回执的 `sourceSHA256`；确认所有附件大小和摘要后合并索引。源包及旧 Release 附件保留，失败保留原索引并重试相同新版本。022 已通过端到端验收，记录见 [元数据专项验收](acceptance/metadata.md)。
 
 ### 历史修复准备命令
 
@@ -395,7 +395,7 @@ $py = '.\.gallery\venv\Scripts\python.exe'
 & $py -m gallery_hd --work work/video-106-acceptance/prepared --max-write-gib 8 --max-seconds 1800 build --batch 106 --output work/video-106-acceptance/site
 ```
 
-预期本地 `prepare` 生成包含视频时长、类型与三种附件的回执，`verify` 返回 `verified: local`，本地预览站点能够实际播放、暂停、定位并下载原视频，下载摘要匹配原件。`$sourceLabel` 使用原任务登记的来源标识，`$passwordFile` 使用本机保留的单行密码文件。密码、依赖、格式、解码或时间预算出现错误时，保留原包与失败记录，使用正确密码或恢复工具后重新准备，禁止公开发布失败批次。106 在本地真实视频验收通过及混合媒体代码共同发布前保持暂停；本地验收已实际通过，代码线上可用后按照正常 `queue resume` 入口恢复。
+预期本地 `prepare` 生成包含视频时长、类型与三种附件的回执，`verify` 返回 `verified: local`，本地预览站点能够实际播放、暂停、定位并下载原视频，下载摘要匹配原件。`$sourceLabel` 使用原任务登记的来源标识，`$passwordFile` 使用本机保留的单行密码文件。密码、依赖、格式、解码或时间预算出现错误时，保留原包与失败记录，使用正确密码或恢复工具后重新准备，禁止公开发布失败批次。106 已按此流程通过本地验收，使用正常 `queue resume` 恢复并完成线上验收，记录见 [视频专项验收](acceptance/video.md)。
 
 真实浏览器验收入口（仅使用正常处理流程产生的已授权实际视频）如下。测试从本机 HTTP 服务读取真实视频字节并支持 HTTP Range，验证实际加载、播放进度、暂停、定位、320/390/1280 px 预览及原视频下载 SHA-256。网络、解码或下载失败保留真实结果，修复后使用新报告路径复跑。
 
@@ -403,7 +403,7 @@ $py = '.\.gallery\venv\Scripts\python.exe'
 & $py -m tests.video_browser --site-root work/video-106-acceptance/site --album 106 --browser-executable 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' --report work/video-106-acceptance/browser.json
 ```
 
-预期 `Real browser video acceptance passed: <视频数量>`；报告包含视频时长、实际定位位置、下载摘要、HTTP 请求及页面异常记录。线上 Release 浏览器网络验收随共同发布完成。
+预期 `Real browser video acceptance passed: <视频数量>`；报告包含视频时长、实际定位位置、下载摘要、HTTP 请求及页面异常记录。线上验收用相册路由直接打开目标相册，避免首页分批加载影响定位。
 
 上线后使用实际 Pages 地址和当时的正式索引复验视频，例：
 

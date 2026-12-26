@@ -16,4 +16,11 @@
 
 真实 022 图片相册回归通过（35 张、105 附件本地校验，34 张展示，净化版实际下载 SHA-256 一致），普通单测 5 项通过，既有 002 源目录测试组缺少配置跳过。TypeScript、Python 编译、工作流语法和索引检查通过。
 
-106 本地视频专项验收通过，解除代码中临时视频验收门禁；云端原任务需在共同发布新代码后通过既有 resume 入口恢复。混合相册中同时含有可发布正常图片及视频的代表性真实样本、其他视频容器及线上播放请求仍待验收。原始源包与历史附件保留。
+106 本地验收通过后移除了临时功能门禁。含正常图片及视频的同册代表性真实样本、其他视频容器仍待验收。
+
+
+## 线上收尾
+
+106 经正常队列入口恢复，第 3 次处理完成，状态为 `done`，无失败记录。索引写入 `ab96516c05f7218437be9b82be3437cc566a91e9`，首次部署及后续 `86abc05ecc725da1e12eace52494a672ef36063b` 部署均成功。远端核验了 106 的 30 个及 022 的 105 个 Release 附件，两个私有源包草稿回执再次通过核验。[队列运行](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51908486364) · [首次 Pages 部署](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51909351005) · [复验对应 CI](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51916299508) · [复验对应 Pages](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/51916301131)。
+
+首页首屏仅加载部分相册，首次验收按首页链接定位 106 超时。改用实际相册路由后，Edge 在 320、390、1280 px 验证 10 段真实预览播放、暂停和定位，10 个预览均返回 HTTP 206。10 个原视频下载全部完成，SHA-256 逐项匹配独立解包的原件。页面脚本错误 0。报告保存在 `work/video-106-acceptance/online-browser.json`。[线上 106](https://menggou1.github.io/chunmomo-gallery-hd/#album/106)。

@@ -88,8 +88,11 @@ def accept(site, album_id, browser_path, report, *, site_url=None, index_path=No
                                   "status": response.status})
 
             page.on("response", record_response)
-            page.goto(origin)
-            page.locator(f'.album-title[href="#album/{album_id}"]').click()
+            if site_url:
+                page.goto(f"{origin}#album/{album_id}", wait_until="domcontentloaded")
+            else:
+                page.goto(origin)
+                page.locator(f'.album-title[href="#album/{album_id}"]').click()
             expect(page.locator(".photo")).to_have_count(len(album["photos"]))
             for i, photo in videos:
                 original = photo["variants"]["original"]

@@ -351,36 +351,48 @@ Copy-Item -Path 'site/*' -Destination dist/layout-review-new -Force
 
 新处理批次在高清暂存副本上使用 ExifTool 逐值检查 EXIF、IPTC、XMP，包括 Windows 属性页的 XPKeywords（标记）和 XPComment（备注）。确认的异常值为 `孔雀海：kongque.org` 和 `kongque.org`，允许首尾空白及大小写差异。完整字段或列表成员命中才删除命中项；与其他文字混合、重复字段、无法证明编码数据一致的图片进入人工复核。无命中时高清附件保留源图片字节。预览和缩略图照常生成。净化前后记录 `sourceSHA256`、`sourceBytes`、`metadataRemoved` 和 `variants.original.sha256`、`bytes`，索引 `original` 仍指向默认高清下载附件。源压缩包及历史版本长期保留。
 
-Windows 工具依赖：从 [ExifTool 官方安装说明](https://exiftool.sourceforge.net/install.html) 下载 64 位发行包，解压至本仓库 `.gallery/tools`，将 `exiftool(-k).exe` 重命名为 `exiftool.exe`，保留同目录的 `exiftool_files`。在本次 PowerShell 会话中设置 PATH 后检查版本。需要支持 `ImageDataHash` 和 SHA-256 的 ExifTool。
+### 历史相册扫描和正式修复
+
+[repair-metadata.yml](../.github/workflows/repair-metadata.yml) 从 GitHub 的 `main` 读取正式索引。它核对已发布 Release 中每个附件的状态、URL、大小及 SHA-256，并实际下载校验全部原件、预览和缩略图。旧附件若未提供 API 摘要，以实际下载字节和正式索引的 SHA-256 核对。只扫描图片高清附件的元数据。视频及其派生物按原字节校验。可指定逗号分隔的相册编号或 `all`。默认 `scan` 为只读模式，`repair` 使用 `gallery-publish` 环境并与图库其他写工作流串行。
+
+```powershell
+gh workflow run repair-metadata.yml --ref main -f albums=002,022 -f mode=scan
+gh workflow run repair-metadata.yml --ref main -f albums=002 -f mode=repair
+gh run list --workflow repair-metadata.yml
+```
+
+列表应出现运行记录。确认维护者拥有所选相册的分发许可后再使用正式模式。检查产物 `metadata-checkpoint-<attempt>` 的 `result.json` 和 `scans/<相册>.json`。只读模式预期为 `scanned`，报告记录实际核验的附件数、图片命中和待复核数。正式模式仅对有命中且无待复核图片的相册创建新版 Release。无命中为 `no_hits`，不会发版或上传附件。索引成功更新为 `indexed`，报告包含 Release 和索引提交。工作流随后触发既有 CI 和 Pages，部署结果须在对应运行中确认。
+
+正式模式会查找现有、符合命名规范且有实际附件的原包草稿。找到时下载并核对实际原包的大小和 SHA-256，再解包检查正式索引中每个媒体的名称、大小和摘要。无需历史云端任务登记。若有多个不同摘要的原包，请先确认相册对应的真实来源，可在单册运行中通过 `source_tag` 指定已存在的 `source-<相册>-<SHA256>` 草稿。使用 `gallery-publish` 环境中的 `ARCHIVE_PASSWORD` 解包。找不到原包时记为 `sourceArchive.status: unavailable`，继续处理。
+
+无原包的相册先将已下载并校验的全部历史附件备份到独立公开 Release `metadata-backup-<相册基线SHA256>`。备份只含本相册原有公开附件，文件名按序号和变体命名。备份与新版均核对远端附件清单、上传状态、大小和 SHA-256，并通过实际公开 HTTPS 下载再次核验。正式索引中的 `metadataRepairRecovery` 记录原包核验状态或独立备份标签。图片的 `historicalMetadata` 单独记录净化前历史发布附件的大小、SHA-256 和命中项，现有 `sourceSHA256` 等原件回执保持原值。新版附件全部核验后才合并索引，保留媒体 ID、名称、顺序、缩略图、预览、视频和现有排除规则。旧 Release 与现存原包继续保留。
+
+网络中断或达到运行预算时先查看失败日志和检查点。当前相册指纹及净化版本相同的已扫描附件可续用。恢复时指定上一次运行 ID 和尝试序号，可从扫描切换为正式修复。以下 PowerShell 示例选取上一次运行的检查点。
+
+```powershell
+$run = gh run list --workflow repair-metadata.yml --limit 1 --json databaseId,attempt | ConvertFrom-Json
+gh run download $run.databaseId --name "metadata-checkpoint-$($run.attempt)" --dir work/metadata-checkpoint
+gh workflow run repair-metadata.yml --ref main -f albums=all -f mode=repair -f "resume_run=$($run.databaseId)" -f "resume_attempt=$($run.attempt)"
+```
+
+按日志或 GitHub 限流等待时间恢复。重跑会复用归属及摘要相符的已上传附件。若存在不完整的占位项、摘要不一致、外来附件或版本归属冲突，保留现场并请维护者核查。目标相册已变化时使用新索引重新扫描，其他相册并发入库由 main 的非强制更新保护。检查点保留 30 天，过期可重新扫描，正式索引及远端备份不依赖该产物。如果索引已提交但部署未触发，使用同一检查点恢复；检查点不可用时，对正式索引完成校验后通过既有发布入口运行 `verify.yml` 和 `pages.yml`。恢复历史附件时从正式索引的 Git 历史取得记录的基线相册，按该清单逐个验证备份大小和 SHA-256 后再使用。
+
+### Windows 本地预检
+
+将 [ExifTool](https://exiftool.sourceforge.net/install.html) 解压到本仓库 `.gallery/tools`，将 `exiftool(-k).exe` 重命名为 `exiftool.exe`，保留同目录的 `exiftool_files`。需要支持 `ImageDataHash` 和 SHA-256 的版本。若当前环境没有 `GH_TOKEN`，通过已登录的 GitHub CLI 读取 Release API。
 
 ```powershell
 $env:Path = "$PWD\.gallery\tools\exiftool-13.71_64;$env:Path"
-exiftool -ver
-.\.gallery\venv\Scripts\python.exe -m gallery_hd --max-write-gib 8 --max-seconds 1800 metadata-scan --albums 002 --report work/metadata-002-scan.json
-```
-
-预期输出为 JSON，含 `completed: true`、`scanned`、`matched`、`review`。报告按索引和各目标相册 SHA-256、相册号、图片 ID、实际 URL、附件大小及 SHA-256 记录每张图；只读取远端附件，下载临时副本完成后移除临时下载文件。可用逗号连接多个编号；`--albums all` 扫描当前索引全部相册，建议按写入与时间预算分批执行。网络或校验失败时保留未完成报告，停止当前批次；恢复网络、确认限流等待期及索引状态后用新报告路径重跑。缺少 ExifTool 时先恢复依赖。
-
-历史修复须先完成目标相册扫描、复核报告及确认源压缩包远端回执和独立恢复能力。按既有 `prepare`、`verify`、`publish`、`apply-index` 流程使用新的工作目录和新的相册 Release 版本（例如 `album-002-hd-v2`），核对扫描报告中原图片摘要、序号及文件名与新回执的 `sourceSHA256`；确认所有附件大小和摘要后合并索引。源包及旧 Release 附件保留，失败保留原索引并重试相同新版本。022 已通过端到端验收，记录见 [元数据专项验收](acceptance/metadata.md)。
-
-### 历史修复准备命令
-
-已实现 `metadata-prepare-repair`，仅生成本地批次，不上传。要求完整扫描报告、同一历史索引、该相册云端任务的原始候选（或从原包实际解包核验图片名称和摘要）及源包草稿回执、独立保留的压缩包。以下以真实 022 为例：
-
-```powershell
 $py = '.\.gallery\venv\Scripts\python.exe'
-& $py -m gallery_hd --max-write-gib 8 --max-seconds 1800 metadata-scan --albums 022 --report work/metadata-022-scan.json
-& $py -m gallery_hd --work work/metadata-repair-022 --max-write-gib 8 --max-seconds 1800 metadata-prepare-repair --batch 022 --scan-report work/metadata-022-scan.json --source-archive work/issue1-real-overlay-archives/sources/022-attempt-1/source.7z --job 022-57142cb64b9c0b93df299b9279421d48fb0b510d75e97122e977bf5042996480
-& $py -m gallery_hd --work work/metadata-repair-022 verify --batch 022
+exiftool -ver
+& $py -m gallery_hd --work work/metadata-scan-new --max-write-gib 8 --max-seconds 1800 metadata-scan --albums 002 --report work/metadata-scan-new/report.json
+& $py -m gallery_hd --work work/metadata-stage-new --max-write-gib 8 --max-seconds 1800 metadata-prepare-repair --batch 002 --scan-report work/metadata-scan-new/report.json
+& $py -m gallery_hd --work work/metadata-stage-new verify --batch 002
+& $py -m gallery_hd --work work/metadata-remote-scan --max-write-gib 8 --max-seconds 1800 metadata-repair --albums 002
 ```
 
-预期准备输出 `prepared: true`、`photos` 和 `sourceArchiveSHA256`，验证输出 `verified: local`。程序实际校验历史候选、远端原包回执、本地独立压缩包、所有历史附件的 SHA-256 与字节数，按原顺序和 ID 保留原预览、缩略图，只净化高清副本。存在不一致时停止并保留失败记录；报告或索引变更重新扫描，源包缺失先恢复原档，不能借同编号其他压缩包替代。完成验证后使用新 Release 版本发布，发布前再次验证私有草稿源包；待新附件全部核验且索引候选匹配后合并正式索引。历史旧附件不删除。
+`metadata-scan` 读取本地索引快照，输出 `scanned`（资产数）、`matched`（图片数）和 `review`。报告默认在显式指定路径，恢复使用同一工作目录和新报告路径。`metadata-prepare-repair` 只生成本地批次，预期 `status: prepared`，无命中时为 `no_hits`。已有本地原包时，为该命令追加 `--source-archive`、`--source-bytes` 和 `--source-sha256`，可通过 `--password-file` 提供密码。参数须使用已有真实原包及可信记录。源包缺失时预期 `sourceArchive.status: unavailable`，本地历史附件另存于批次 `historical-attachments`。`verify` 应返回 `verified: local`。工作目录内文件校验不一致时保留失败目录并另建工作目录。最后一个命令读取 GitHub 正式索引并以只读模式运行工作流的扫描入口。正式发布从工作流启动。验收证据见 [元数据专项验收](acceptance/metadata.md)。
 
-普通新原包使用持久化队列，源包经回执核验后保存在远端草稿。手工 ingest 公开发布模式要求指定已有归档源附件 `source_asset`，仅有临时 URL 时使用持久化队列完成原包归档后再公开发布。私有处理仍可使用临时 URL。
-
-早期相册没有云端候选回执时，可在已核验的草稿源包登记及独立压缩包齐备后使用同一命令，程序实际解包验证图片名称及摘要。密码通过 `--password-file` 或现有 `GALLERY_PASSWORD` 提供，错误时保留源包并修正密码后重新执行。
-
-修复候选包含目标历史相册指纹 `metadataRepairBaseSHA256`。其他相册并发入库不会使目标回执失效；若目标相册确实变更或被移除，正式索引合并会停止，重新扫描后再处理。
 ## 混合媒体专项验收
 
 当前支持原包中的 MP4 视频与 JPEG、PNG、WebP 静态图片共同排序。视频原件逐字节保留，使用 FFmpeg 生成 H.264/AAC MP4 可播放预览与 WebP 封面；原件、预览、封面分别核验大小、SHA-256 和尺寸，记录视频时长。视频原件不进入图片广告指纹及图片元数据净化流程，图片继续采用现有过滤和净化机制。前端点击视频封面打开带原生控制条的播放器，默认下载原视频。其他视频容器待真实样本验收。

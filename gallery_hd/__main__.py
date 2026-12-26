@@ -103,13 +103,18 @@ def parser():
     task.add_argument("--albums", required=True, help="逗号分隔的相册编号，或 all")
     task.add_argument("--index", type=Path, default=INDEX)
     task.add_argument("--report", required=True, type=Path)
-    task = commands.add_parser("metadata-prepare-repair", help="依据完成的只读报告和独立源包回执准备历史修复")
+    task = commands.add_parser("metadata-prepare-repair", help="依据已核验的历史附件准备本地修复批次")
     task.add_argument("--batch", required=True, type=batch_id)
     task.add_argument("--scan-report", required=True, type=Path)
     task.add_argument("--index", type=Path, default=INDEX)
-    task.add_argument("--source-archive", required=True, type=Path)
-    task.add_argument("--job", required=True)
+    task.add_argument("--source-archive", type=Path)
+    task.add_argument("--source-sha256")
+    task.add_argument("--source-bytes", type=bounded(1, 64 * GIB))
     task.add_argument("--password-file", type=Path)
+    task = commands.add_parser("metadata-repair", help="扫描 GitHub 正式索引，或显式发布已验证的修复")
+    task.add_argument("--albums", required=True, help="逗号分隔的相册编号，或 all")
+    task.add_argument("--apply", action="store_true")
+    task.add_argument("--source-tag", help="可选，指定单册已存在的原包草稿标签")
     return cli
 
 
@@ -130,12 +135,22 @@ def run(args):
         from .automation import run_queue
         return run_queue(args, work, budget)
     if args.command == "metadata-prepare-repair":
-        from .sanitize import prepare_repair
-        return prepare_repair(args.index, args.scan_report, args.batch, args.source_archive,
-                              args.job, batch, budget, password_value(args.password_file))
+        import re
+        from .metadata_repair import prepare_repair
+        source = None
+        if any((args.source_archive, args.source_bytes, args.source_sha256)):
+            if not (args.source_archive and args.source_bytes and re.fullmatch(r"[0-9a-fA-F]{64}", args.source_sha256 or "")):
+                raise GalleryError("核验原包须同时提供路径、实际字节数和完整 SHA-256。")
+            source = args.source_archive.resolve(), (args.source_bytes, args.source_sha256.lower())
+        return prepare_repair(read_json(args.index), read_json(args.scan_report), args.batch, batch,
+                              budget, source=source, password=password_value(args.password_file))
     if args.command == "metadata-scan":
-        from .sanitize import scan_catalog
-        return scan_catalog(args.index, args.albums, args.report, work, budget)
+        from .metadata_repair import scan_catalog
+        return scan_catalog(read_json(args.index), args.albums, args.report, work, budget)
+    if args.command == "metadata-repair":
+        from .metadata_repair import run_remote
+        return run_remote(args.albums, args.apply, work, budget, password_value(None) if args.apply else None,
+                          args.source_tag)
     if args.command == "filter-add":
         return add_rule(args.sample, args.id, args.exclusions)
     if args.command == "filter-scan":

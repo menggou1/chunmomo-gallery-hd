@@ -48,7 +48,7 @@ export function parseAlbum(value, summary) {
     const layout = legacyLayout[album.id];
     const useReference = layout?.length === album.photos.length && !album.photos.some(photo => photo.mediaType === 'video');
     return { ...summary, images: album.photos.map(photo => ({
-            mediaType: photo.mediaType ?? 'image', durationMs: photo.durationMs, metadataChecked: photo.mediaType !== 'video' && typeof photo.sourceSHA256 === 'string',
+            mediaType: photo.mediaType ?? 'image', durationMs: photo.durationMs, metadataChecked: photo.mediaType !== 'video' && (typeof photo.sourceSHA256 === 'string' || typeof photo.historicalMetadata?.sha256 === 'string'),
             filename: photo.mediaType === 'video' ? photo.name : `${String(photo.position).padStart(3, '0')}.webp`, thumbnail: photo.variants.thumbnail.url,
             width: useReference ? layout[photo.position - 1][0] : photo.variants.original.width,
             height: useReference ? layout[photo.position - 1][1] : photo.variants.original.height, variants: photo.variants

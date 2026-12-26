@@ -1,7 +1,7 @@
 import { legacyLayout } from './legacy-layout.js';
 /** HD v1 -> legacy view model. The renderer and CSS retain the legacy layout. */
 interface Asset { url: string; width: number; height: number; bytes: number; sha256: string }
-interface Photo { name: string; position: number; sourceSHA256?: string; mediaType?: 'image' | 'video'; durationMs?: number; variants: Record<string, Asset> }
+interface Photo { name: string; position: number; sourceSHA256?: string; historicalMetadata?: { sha256: string }; mediaType?: 'image' | 'video'; durationMs?: number; variants: Record<string, Asset> }
 interface HDAlbum { id: string; title: string; photos: Photo[] }
 interface HDIndex { schemaVersion: number; albums: HDAlbum[] }
 export interface AlbumSummary {
@@ -54,7 +54,7 @@ export function parseAlbum(value: unknown, summary: AlbumSummary): Album {
   const layout = legacyLayout[album.id];
   const useReference = layout?.length === album.photos.length && !album.photos.some(photo => photo.mediaType === 'video');
   return { ...summary, images: album.photos.map(photo => ({
-    mediaType: photo.mediaType ?? 'image', durationMs: photo.durationMs, metadataChecked: photo.mediaType !== 'video' && typeof photo.sourceSHA256 === 'string',
+    mediaType: photo.mediaType ?? 'image', durationMs: photo.durationMs, metadataChecked: photo.mediaType !== 'video' && (typeof photo.sourceSHA256 === 'string' || typeof photo.historicalMetadata?.sha256 === 'string'),
     filename: photo.mediaType === 'video' ? photo.name : `${String(photo.position).padStart(3, '0')}.webp`, thumbnail: photo.variants.thumbnail.url,
     width: useReference ? layout[photo.position - 1][0] : photo.variants.original.width,
     height: useReference ? layout[photo.position - 1][1] : photo.variants.original.height, variants: photo.variants

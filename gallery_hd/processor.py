@@ -15,7 +15,7 @@ from .sanitize import inspect, plan, sanitize
 from .video import VIDEO_SUFFIXES, derivatives, verify_video
 from .exclusions import Exclusions, check_index
 from .archives import MAGIC, VOLUME, canonical, extract_archive, prefix, safe_parts
-from .catalog import asset_name, natural_key, validate_index
+from .catalog import asset_name, natural_key, source_identity, validate_index
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, exclusive, file_digest, is_reparse, read_json, regular_file, walk_files, write_json
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".mpo", ".gif"}
@@ -318,7 +318,7 @@ def verify_prepared(batch, budget):
     for photo in index["albums"][0]["photos"]:
         if photo.get("mediaType") == "video":
             verify_video(photo, prepared / "assets", budget)
-        elif "sourceSHA256" in photo:
+        elif "sourceSHA256" in photo or "historicalMetadata" in photo:
             path = prepared / "assets" / asset_name(photo["variants"]["original"])
             _, matches, review, _ = plan(inspect(path, budget))
             if matches or review:
@@ -329,7 +329,7 @@ def verify_prepared(batch, budget):
     exclusions = Exclusions()
     _, report = exclusions.scan(entries, budget, adjacent=False)
     if any(record["action"] in ("exclude", "review") and
-           exclusions.decisions.get(photo.get("sourceSHA256", record["sha256"])) != "include"
+           exclusions.decisions.get(source_identity(photo)) != "include"
            for photo, record in zip(image_photos, report["records"], strict=True)):
         raise GalleryError("本地回执包含当前规则排除或待确认的图片；请从原始资料在新工作目录重新 prepare。")
     return index, assets

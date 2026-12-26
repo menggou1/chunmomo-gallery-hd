@@ -50,6 +50,11 @@ def valid_release_url(url, name):
     )
 
 
+def source_identity(photo):
+    baseline = photo.get("historicalMetadata", photo["variants"]["original"])
+    return photo.get("sourceSHA256", baseline["sha256"])
+
+
 def validate_index(index, *, local=False):
     error = next(VALIDATOR.iter_errors(index), None)
     if error:
@@ -61,7 +66,7 @@ def validate_index(index, *, local=False):
     forbidden = {rule["sha256"] for rule in exclusions.rules
                  if exclusions.decisions.get(rule["sha256"]) != "include"}
     forbidden.update(sha for sha, decision in exclusions.decisions.items() if decision == "exclude")
-    if any(photo.get("sourceSHA256", photo["variants"]["original"]["sha256"]) in forbidden or photo["variants"]["original"]["sha256"] in forbidden
+    if any(source_identity(photo) in forbidden or photo["variants"]["original"]["sha256"] in forbidden
            for album in index["albums"] for photo in album["photos"]):
         raise GalleryError("索引包含当前规则排除的图片；请从原始资料重新处理。")
     album_ids = set()
@@ -73,6 +78,14 @@ def validate_index(index, *, local=False):
         if not BATCH_ID.fullmatch(album["id"]) or album["id"] in album_ids or album["position"] != position:
             raise GalleryError("索引中相册 ID 或排序位置无效。")
         album_ids.add(album["id"])
+        recovery = album.get("metadataRepairRecovery")
+        if recovery:
+            base = album.get("metadataRepairBaseSHA256")
+            if not base or (recovery["status"] == "unavailable" and (
+                recovery["backupRelease"] != f"metadata-backup-{base}" or
+                recovery["backupVerifiedAssets"] != 3 * len(album["photos"])
+            )):
+                raise GalleryError("历史相册恢复回执与基线或附件清单不同。")
         photo_ids = set()
         photo_order = [photo["name"] for photo in album["photos"]]
         if photo_order != sorted(photo_order, key=natural_key):
@@ -81,6 +94,18 @@ def validate_index(index, *, local=False):
             if photo["id"] in photo_ids or photo["position"] != photo_position:
                 raise GalleryError("索引中图片 ID 或排序位置无效。")
             photo_ids.add(photo["id"])
+            original = photo["variants"]["original"]
+            history = photo.get("historicalMetadata")
+            if history:
+                from .sanitize import confirmed
+                if (photo.get("mediaType") == "video" or not album.get("metadataRepairBaseSHA256")
+                        or (not local and recovery is None)):
+                    raise GalleryError("历史净化回执须有图片基线，正式索引还须有恢复记录。")
+                if any(not confirmed(value) for change in history["removed"] for value in change["removed"]):
+                    raise GalleryError("历史净化回执包含未确认的删除值。")
+                changed = history["sha256"] != original["sha256"]
+                if changed != bool(history["removed"]) or (not changed and history["bytes"] != original["bytes"]):
+                    raise GalleryError("历史附件前后摘要与净化回执不一致。")
             metadata_fields = {"sourceSHA256", "sourceBytes", "metadataRemoved"}
             if metadata_fields & photo.keys():
                 if not metadata_fields <= photo.keys():
@@ -88,9 +113,9 @@ def validate_index(index, *, local=False):
                 from .sanitize import confirmed
                 if any(not confirmed(value) for change in photo["metadataRemoved"] for value in change["removed"]):
                     raise GalleryError("图片净化回执包含未确认的删除值。")
-                original = photo["variants"]["original"]
-                changed = photo["sourceSHA256"] != original["sha256"]
-                if changed != bool(photo["metadataRemoved"]) or (not changed and photo["sourceBytes"] != original["bytes"]):
+                baseline = history or original
+                changed = photo["sourceSHA256"] != baseline["sha256"]
+                if changed != bool(photo["metadataRemoved"]) or (not changed and photo["sourceBytes"] != baseline["bytes"]):
                     raise GalleryError("图片净化前后摘要与命中记录不一致。")
             video = photo.get("mediaType") == "video"
             if video and ("durationMs" not in photo or not metadata_fields <= photo.keys() or photo["metadataRemoved"]):

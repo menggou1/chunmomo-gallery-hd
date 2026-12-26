@@ -12,6 +12,8 @@ from .storage import Budget, GIB, GalleryError, read_json, write_json
 
 
 def scan_album(album, filters, directory, budget):
+    from .catalog import source_identity
+
     photos = [photo for photo in album["photos"] if photo.get("mediaType") != "video"]
     expected = title_count(album["title"])
     result = {"album": album["id"], "expected": expected, "indexed": len(photos)}
@@ -22,8 +24,8 @@ def scan_album(album, filters, directory, budget):
     if len(pairs) != 1:
         return {**result, "status": "no_unique_named_pair", "pairs": len(pairs)}
     first, second = pairs[0]
-    first_sha = first.get("sourceSHA256", first["variants"]["original"]["sha256"])
-    second_sha = second.get("sourceSHA256", second["variants"]["original"]["sha256"])
+    first_sha = source_identity(first)
+    second_sha = source_identity(second)
     if first_sha == second_sha or any(sha in filters.decisions for sha in (first_sha, second_sha)):
         return {**result, "status": "manual_or_identical", "position": first["position"]}
     snapshots = []
@@ -50,7 +52,7 @@ def scan_album(album, filters, directory, budget):
     existing = filters.config.get("hiddenOriginals", {}).get(album["id"])
     if existing == first_sha:
         return {**result, "status": "already_hidden", "originalSHA256": first_sha}
-    if existing and any(photo.get("sourceSHA256", photo["variants"]["original"]["sha256"]) == existing for photo in photos):
+    if existing and any(source_identity(photo) == existing for photo in photos):
         return {**result, "status": "conflicting_hidden_rule"}
     return {**result, "status": "candidate", "originalSHA256": first_sha}
 

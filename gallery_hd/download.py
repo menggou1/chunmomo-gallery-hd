@@ -2,11 +2,17 @@ import hashlib
 import os
 import re
 import tempfile
+from http.client import IncompleteRead
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .storage import CHUNK, GalleryError
+
+
+class DownloadInterrupted(GalleryError):
+    pass
 
 
 def safe_url(url):
@@ -29,7 +35,7 @@ def fetch_source(output, expected, budget):
     return fetch_url(os.environ.get("GALLERY_SOURCE_URL", ""), output, expected, budget)
 
 
-def fetch_url(url, output, expected, budget):
+def fetch_url(url, output, expected, budget, *, expected_size=None):
     if not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
         raise GalleryError("请输入完整的 SHA-256。")
     try:
@@ -47,16 +53,35 @@ def fetch_url(url, output, expected, budget):
         with os.fdopen(fd, "wb") as stream:
             request = Request(url, headers={"User-Agent": "chunmomo-gallery-hd"})
             with opener.open(request, timeout=30) as response:
+                written = 0
                 size = response.headers.get("Content-Length")
                 if size:
+                    if expected_size is not None and int(size) != expected_size:
+                        raise GalleryError("附件 Content-Length 与索引不一致。")
                     budget.check(int(size))
                 while chunk := response.read(CHUNK):
+                    written += len(chunk)
+                    if expected_size is not None and written > expected_size:
+                        raise GalleryError("附件大小超过索引回执。")
                     budget.consume(len(chunk))
                     digest.update(chunk)
                     stream.write(chunk)
+        if expected_size is not None and written != expected_size:
+            raise GalleryError("下载内容的大小与索引不一致。")
         if digest.hexdigest() != expected.lower():
             raise GalleryError("下载内容的 SHA-256 与预期不符。")
         os.link(path, output)
+    except HTTPError as error:
+        from .release import ReleaseRateLimit, retry_delay
+        with error:
+            delay = retry_delay(error)
+            if delay:
+                raise ReleaseRateLimit(delay) from None
+        if error.code in (408, 500, 502, 503, 504):
+            raise DownloadInterrupted(f"下载返回 HTTP {error.code}。") from None
+        raise GalleryError(f"下载返回 HTTP {error.code}，请检查链接或网络。") from None
+    except (TimeoutError, URLError, ConnectionError, IncompleteRead) as error:
+        raise DownloadInterrupted(f"下载连接中断（{type(error).__name__}）。") from None
     except (OSError, ValueError):
         raise GalleryError("下载失败，请检查网络、链接有效期、文件系统和目标文件。") from None
     finally:

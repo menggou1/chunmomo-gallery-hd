@@ -1,0 +1,111 @@
+name: Repair historical image metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      albums:
+        description: 'Album IDs separated by commas (e.g. 002,022), or all'
+        required: true
+        default: '002'
+        type: string
+      mode:
+        description: Scan only or publish a verified repair
+        type: choice
+        options: [scan, repair]
+        default: scan
+      resume_run:
+        description: Optional previous run ID from this workflow
+        type: string
+      resume_attempt:
+        description: Attempt number of the previous run
+        type: string
+        default: '1'
+      source_tag:
+        description: Optional existing source draft tag for a single-album repair
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ inputs.mode == 'repair' && 'gallery-resource-mutations' || 'gallery-metadata-scan' }}
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main' && inputs.mode == 'scan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl
+      - run: python -m pip install -r requirements.txt
+      - name: Restore scan checkpoint
+        if: inputs.resume_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          RESUME_ATTEMPT: ${{ inputs.resume_attempt }}
+        run: bash .github/scripts/restore-metadata-checkpoint.sh
+      - name: Verify and scan public attachments
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALBUMS: ${{ inputs.albums }}
+        run: python -m gallery_hd --work work/metadata --max-write-gib 32 --max-seconds 3300 metadata-repair --albums "$ALBUMS"
+      - name: Save metadata checkpoint
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: metadata-checkpoint-${{ github.run_attempt }}
+          path: work/metadata/checkpoint
+          retention-days: 30
+
+  repair:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main' && inputs.mode == 'repair'
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 65
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y libimage-exiftool-perl ffmpeg
+      - run: python -m pip install -r requirements.txt
+      - name: Restore scan and deployment checkpoint
+        if: inputs.resume_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          RESUME_ATTEMPT: ${{ inputs.resume_attempt }}
+        run: bash .github/scripts/restore-metadata-checkpoint.sh
+      - name: Verify, back up and publish historical repairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GALLERY_PASSWORD: ${{ secrets.ARCHIVE_PASSWORD }}
+          ALBUMS: ${{ inputs.albums }}
+          SOURCE_TAG: ${{ inputs.source_tag }}
+        run: |
+          args=(--albums "$ALBUMS" --apply)
+          if [[ -n "$SOURCE_TAG" ]]; then args+=(--source-tag "$SOURCE_TAG"); fi
+          python -m gallery_hd --work work/metadata --max-write-gib 32 --max-seconds 3300 metadata-repair "${args[@]}"
+      - name: Save metadata checkpoint
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: metadata-checkpoint-${{ github.run_attempt }}
+          path: work/metadata/checkpoint
+          retention-days: 30

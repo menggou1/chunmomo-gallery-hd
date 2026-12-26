@@ -21,6 +21,12 @@ MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4"
 UPLOAD_ATTEMPTS = 3
 
 
+class ReleaseRateLimit(GalleryError):
+    def __init__(self, delay):
+        self.delay = delay
+        super().__init__(f"GitHub 限流，请至少等待 {delay} 秒后重试。")
+
+
 class UploadInterrupted(GalleryError):
     pass
 
@@ -120,7 +126,7 @@ class GitHubRelease:
                         if attempt + 1 < attempts and delay < remaining and delay <= 60:
                             time.sleep(delay)
                             continue
-                        raise GalleryError(f"GitHub 限流，请至少等待 {delay} 秒后重试。") from None
+                        raise ReleaseRateLimit(delay) from None
                     if path is not None and error.code in (502, 503, 504):
                         raise UploadInterrupted(f"GitHub 上传返回 HTTP {error.code}。") from None
                     raise GalleryError(f"GitHub 返回 HTTP {error.code}，请检查权限、Release 和同名附件。") from None
@@ -179,14 +185,15 @@ class GitHubRelease:
         self.request(endpoint, method="DELETE")
 
 
-def verified_url(tag, name, actual, expected):
+def verified_url(tag, name, actual, expected, *, allow_missing_digest=False):
     if actual and actual.get("state") == "starter" and not empty_starter(actual):
         raise GalleryError(f"远端附件 {name} 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。")
     if (
         not actual
         or actual.get("state") != "uploaded"
         or actual.get("size") != expected["bytes"]
-        or actual.get("digest") != "sha256:" + expected["sha256"]
+        or (actual.get("digest") != "sha256:" + expected["sha256"]
+            and not (allow_missing_digest and actual.get("digest") is None))
         or not valid_release_url(actual.get("browser_download_url", ""), name)
         or actual["browser_download_url"].split("/")[-2] != tag
     ):
@@ -194,9 +201,11 @@ def verified_url(tag, name, actual, expected):
     return actual["browser_download_url"]
 
 
-def verify_remote(release, assets):
+def verify_remote(release, assets, *, allow_missing_digest=False):
     remote = release.list_assets()
-    return {name: verified_url(release.tag, name, remote.get(name), asset) for name, asset in assets.items()}
+    return {name: verified_url(release.tag, name, remote.get(name), asset,
+                               allow_missing_digest=allow_missing_digest)
+            for name, asset in assets.items()}
 
 
 def upload_with_recovery(release, path, expected, existing):
@@ -229,10 +238,7 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
             raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
         try:
             if state.get("metadataRepair"):
-                from .github import GitHub
-                if release.tag in state.get("repairBaseTags", [state.get("repairBaseTag")]):
-                    raise GalleryError("历史净化须使用新的 Release 版本。")
-                GitHub(budget).verify_stage(state["sourceStage"])
+                raise GalleryError("历史净化须通过 repair-metadata.yml 验证恢复来源并发布。")
             prepared, assets = verify_prepared(batch, budget)
             if upload_missing and any("sourceSHA256" not in photo for photo in prepared["albums"][0]["photos"]):
                 raise GalleryError("旧回执缺少元数据净化记录，请使用原包重新 prepare。")
@@ -269,7 +275,7 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
             raise
 
 
-def verify_catalog(index, budget):
+def verify_catalog(index, budget, *, allow_missing_digest=False):
     releases = {}
     for album in index["albums"]:
         for photo in album["photos"]:
@@ -278,7 +284,7 @@ def verify_catalog(index, budget):
                 releases.setdefault(tag, {})[name] = asset
     count = 0
     for tag, assets in releases.items():
-        urls = verify_remote(GitHubRelease(tag, budget), assets)
+        urls = verify_remote(GitHubRelease(tag, budget), assets, allow_missing_digest=allow_missing_digest)
         if any(urls[name] != asset["url"] for name, asset in assets.items()):
             raise GalleryError("索引地址与远端附件地址不一致。")
         count += len(assets)

@@ -107,13 +107,13 @@ class GitHub:
         content, sha = self.get_content(path, branch)
         return content.decode("utf-8-sig"), sha
 
-    def commit_index(self, index, parent):
+    def commit_index(self, index, parent, *, message="feat: merge verified gallery queue candidates"):
         """CAS the whole main ref, so concurrent policy changes invalidate the write."""
         base = self.request(f"git/commits/{parent}")
         tree = self.request("git/trees", "POST", {"base_tree": base["tree"]["sha"], "tree": [
             {"path": "catalog/index.json", "mode": "100644", "type": "blob",
              "content": json.dumps(index, ensure_ascii=False, indent=2) + "\n"}]})
-        commit = self.request("git/commits", "POST", {"message": "feat: merge verified gallery queue candidates",
+        commit = self.request("git/commits", "POST", {"message": message,
                               "tree": tree["sha"], "parents": [parent]})
         self.request("git/refs/heads/main", "PATCH", {"sha": commit["sha"], "force": False})
         return commit["sha"]

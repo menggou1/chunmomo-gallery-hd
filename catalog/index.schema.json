@@ -30,6 +30,26 @@
           }
         },
         "metadataRepairBaseSHA256": { "$ref": "#/$defs/hash" },
+        "metadataRepairRecovery": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": { "status": { "const": "verified" } }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "backupRelease", "backupVerifiedAssets"],
+              "properties": {
+                "status": { "const": "unavailable" },
+                "backupRelease": { "type": "string", "pattern": "^metadata-backup-[0-9a-f]{64}$" },
+                "backupVerifiedAssets": { "$ref": "#/$defs/positive" }
+              }
+            }
+          ]
+        },
         "photos": {
           "type": "array",
           "minItems": 1,
@@ -37,6 +57,17 @@
         }
       }
     },
+    "historicalMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "bytes", "removed"],
+      "properties": {
+        "sha256": { "$ref": "#/$defs/hash" },
+        "bytes": { "$ref": "#/$defs/positive" },
+        "removed": { "$ref": "#/$defs/metadataRemoved" }
+      }
+    },
+    "metadataRemoved": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["tag", "removed"], "properties": { "tag": { "type": "string" }, "removed": { "type": "array", "minItems": 1, "items": { "type": "string" } } } } },
     "photo": {
       "type": "object",
       "additionalProperties": false,
@@ -49,7 +80,8 @@
         "durationMs": { "$ref": "#/$defs/positive" },
         "sourceSHA256": { "$ref": "#/$defs/hash" },
         "sourceBytes": { "$ref": "#/$defs/positive" },
-        "metadataRemoved": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["tag", "removed"], "properties": { "tag": { "type": "string" }, "removed": { "type": "array", "minItems": 1, "items": { "type": "string" } } } } },
+        "metadataRemoved": { "$ref": "#/$defs/metadataRemoved" },
+        "historicalMetadata": { "$ref": "#/$defs/historicalMetadata" },
         "variants": {
           "type": "object",
           "additionalProperties": false,

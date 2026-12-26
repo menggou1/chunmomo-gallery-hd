@@ -3236,10 +3236,10 @@
         "draft": true,
         "tag": "source-124-f75a59ff569b3d55ee0a89f18c8f10e223a5a6dfa30c92828918cab346e9a200-retry-1"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798304474.9084864,
-      "failure": "过滤后无可发布媒体；原始文件未改变，结果见 filter-report.json。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "51978044215",
       "updated": 1798304355.3191073
@@ -3284,10 +3284,10 @@
         "draft": true,
         "tag": "source-128-295c5a113a69c4dbeeb9ffddbe283ab8920716cf91ba767e63fa1981ea356c61"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798305177.8301742,
-      "failure": "过滤后无可发布媒体；原始文件未改变，结果见 filter-report.json。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "51978044215",
       "updated": 1798305058.306231

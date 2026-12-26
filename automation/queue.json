@@ -3190,12 +3190,12 @@
         "draft": true,
         "tag": "source-120-91bc772c014b3063b83723956be16cd1af9459bff582597d4c8e45ded47a0b1f-retry-1"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798303953.569227,
       "failure": "远端附件 010-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
-      "leaseUntil": 0,
-      "owner": "51975412850",
+      "leaseUntil": 1798314902.16221,
+      "owner": "51985768871",
       "targetTag": "album-120-hd-v1",
       "updated": 1798303834.1915855
     },

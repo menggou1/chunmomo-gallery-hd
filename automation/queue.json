@@ -3372,7 +3372,7 @@
         "draft": true,
         "tag": "source-139-0cb467533a3fe4eb21c7027e125ffa17037cda011193f6a8987a02879de03faa"
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -3381,7 +3381,8 @@
       "targetTag": "album-139-hd-v1",
       "updated": 1798384517.0240378,
       "candidate": "automation/candidates/139-0cb467533a3fe4eb21c7027e125ffa17037cda011193f6a8987a02879de03faa.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "6dc22d48daba7c4fff9cc14318f52373e18d23a3"
     },
     "141-c1319ef60f2a5d6c6286be9b677aeaadb71d8833146554167d54110e733aa583": {
       "id": "141-c1319ef60f2a5d6c6286be9b677aeaadb71d8833146554167d54110e733aa583",
@@ -3896,6 +3897,9 @@
       "targetSHA": "90b369a696b88c84222e742ee732e5618ac12a85",
       "at": 1798380156.4919672,
       "runNotBefore": 1798380153.7196567
+    },
+    "6dc22d48daba7c4fff9cc14318f52373e18d23a3": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

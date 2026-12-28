@@ -3525,14 +3525,14 @@
         "draft": true,
         "tag": "source-130-4956d289ddd13601875e7655e9644ec3696a8b7238a59a5c279002df7981ba89"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 2,
-      "retryAfter": 1798446406.1393304,
-      "failure": null,
-      "leaseUntil": 1798490167.0244942,
+      "retryAfter": 1798483871.2192729,
+      "failure": "远端附件 030-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "leaseUntil": 0,
       "owner": "52355011129",
       "targetTag": "album-130-hd-v1",
-      "updated": 1798446286.896877
+      "updated": 1798483631.7380545
     },
     "129-4e29f2aae30f3c90efbbf62652d368188ca7978943c0869489d70fabf291471b": {
       "id": "129-4e29f2aae30f3c90efbbf62652d368188ca7978943c0869489d70fabf291471b",

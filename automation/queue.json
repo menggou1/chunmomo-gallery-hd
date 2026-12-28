@@ -3450,14 +3450,14 @@
         "draft": true,
         "tag": "source-133-20fbe840ead09aa15328edd2bad8851b5dd53bcc878e7146b7f539457426e4d2"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1798451493.72635,
+      "retryAfter": 1798445019.6075523,
+      "failure": "远端附件 023-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "leaseUntil": 0,
       "owner": "52251312964",
       "targetTag": "album-133-hd-v1",
-      "updated": 1798444459.9409144
+      "updated": 1798444900.3199751
     },
     "132-1d1b205cf3dce3acfd6d12fc245f579c2efeb2eb67e93d94d106f6e00f649c6d": {
       "id": "132-1d1b205cf3dce3acfd6d12fc245f579c2efeb2eb67e93d94d106f6e00f649c6d",

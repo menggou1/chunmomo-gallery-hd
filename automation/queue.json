@@ -3548,12 +3548,12 @@
         "draft": true,
         "tag": "source-129-4e29f2aae30f3c90efbbf62652d368188ca7978943c0869489d70fabf291471b"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798447167.3469927,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52251312964",
+      "leaseUntil": 1798490833.4501295,
+      "owner": "52355011129",
       "targetTag": "album-129-hd-v1",
       "updated": 1798447048.113101
     },

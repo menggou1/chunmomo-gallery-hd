@@ -3759,14 +3759,14 @@
         "draft": true,
         "tag": "source-151-d7715ef15c052d3c84a958cf1148a3c6a4f039936ac845bf6b479a06156c3372"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 1,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1798479020.8906436,
+      "retryAfter": 1798472276.1991892,
+      "failure": "远端附件 009-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "leaseUntil": 0,
       "owner": "52314830377",
       "targetTag": "album-151-hd-v1",
-      "updated": 1798471981.7088888
+      "updated": 1798472156.619617
     },
     "150-954132fc850ad77fc0badc53c8f9716efffd7f2da8ce774091a625ac0224d1ba": {
       "id": "150-954132fc850ad77fc0badc53c8f9716efffd7f2da8ce774091a625ac0224d1ba",

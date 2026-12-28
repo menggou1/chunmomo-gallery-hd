@@ -3689,11 +3689,11 @@
         "tag": "source-134-19a6cdc27af173825e81d9a7078fa11d9f4b954f2e20f13a3cc88190c7605c4a"
       },
       "status": "processing",
-      "attempts": 1,
+      "attempts": 2,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798456761.6897056,
-      "owner": "52254289866",
+      "leaseUntil": 1798475860.4040139,
+      "owner": "52314830377",
       "targetTag": "album-134-hd-v1",
       "updated": 1798450329.589458
     },

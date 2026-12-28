@@ -3742,11 +3742,11 @@
         "tag": "source-152-f044ac3d2b86136168232e4eef65a36dd9518e5eb3e2eef094c953bc94ef709f"
       },
       "status": "processing",
-      "attempts": 1,
+      "attempts": 2,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798478179.2136796,
-      "owner": "52314830377",
+      "leaseUntil": 1798486334.6152742,
+      "owner": "52348284733",
       "targetTag": "album-152-hd-v1",
       "updated": 1798471256.5178323
     },

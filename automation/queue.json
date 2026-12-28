@@ -3450,10 +3450,10 @@
         "draft": true,
         "tag": "source-133-20fbe840ead09aa15328edd2bad8851b5dd53bcc878e7146b7f539457426e4d2"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798445019.6075523,
-      "failure": "远端附件 023-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "52251312964",
       "targetTag": "album-133-hd-v1",

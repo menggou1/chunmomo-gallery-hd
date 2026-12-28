@@ -3734,11 +3734,11 @@
         "tag": "source-121-735a7146cd6da0bf385fbc46f2a4e92e0b76d502825e5061e13011a3d33311ca"
       },
       "status": "processing",
-      "attempts": 2,
+      "attempts": 3,
       "retryAfter": 1798471097.0172298,
       "failure": null,
-      "leaseUntil": 1798491892.9303901,
-      "owner": "52355011129",
+      "leaseUntil": 1798500681.2662373,
+      "owner": "52389662793",
       "targetTag": "album-121-hd-v1",
       "updated": 1798470977.500279
     },

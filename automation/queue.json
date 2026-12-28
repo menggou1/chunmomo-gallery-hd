@@ -3912,14 +3912,16 @@
         "draft": true,
         "tag": "source-135-9803319a8cb76044ee5addefb84fbe52d7c7b42803719a9ada0d5666f9ca6cef"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798494026.4104917,
+      "leaseUntil": 0,
       "owner": "52370738380",
       "targetTag": "album-135-hd-v1",
-      "updated": 1798487330.9238691
+      "updated": 1798488474.6761143,
+      "candidate": "automation/candidates/135-9803319a8cb76044ee5addefb84fbe52d7c7b42803719a9ada0d5666f9ca6cef.json",
+      "publicAcceptance": "pending_index"
     }
   },
   "deployments": {

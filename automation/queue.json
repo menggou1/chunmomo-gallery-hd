@@ -3548,14 +3548,16 @@
         "draft": true,
         "tag": "source-129-4e29f2aae30f3c90efbbf62652d368188ca7978943c0869489d70fabf291471b"
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 1798447167.3469927,
       "failure": null,
-      "leaseUntil": 1798490833.4501295,
+      "leaseUntil": 0,
       "owner": "52355011129",
       "targetTag": "album-129-hd-v1",
-      "updated": 1798447048.113101
+      "updated": 1798484095.003347,
+      "candidate": "automation/candidates/129-4e29f2aae30f3c90efbbf62652d368188ca7978943c0869489d70fabf291471b.json",
+      "publicAcceptance": "pending_index"
     },
     "149-4dcfa675a12bffe3cc00b1056d91f5f6732aadced2de44549b02e1e205eaf491": {
       "id": "149-4dcfa675a12bffe3cc00b1056d91f5f6732aadced2de44549b02e1e205eaf491",

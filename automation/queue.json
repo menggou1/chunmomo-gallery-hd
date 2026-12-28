@@ -3450,12 +3450,12 @@
         "draft": true,
         "tag": "source-133-20fbe840ead09aa15328edd2bad8851b5dd53bcc878e7146b7f539457426e4d2"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798445019.6075523,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52251312964",
+      "leaseUntil": 1798454826.4451075,
+      "owner": "52254289866",
       "targetTag": "album-133-hd-v1",
       "updated": 1798444900.3199751
     },

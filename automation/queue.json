@@ -3728,12 +3728,12 @@
         "draft": true,
         "tag": "source-121-735a7146cd6da0bf385fbc46f2a4e92e0b76d502825e5061e13011a3d33311ca"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798471097.0172298,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52314830377",
+      "leaseUntil": 1798491892.9303901,
+      "owner": "52355011129",
       "targetTag": "album-121-hd-v1",
       "updated": 1798470977.500279
     },

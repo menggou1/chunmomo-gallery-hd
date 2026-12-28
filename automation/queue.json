@@ -3741,14 +3741,14 @@
         "draft": true,
         "tag": "source-152-f044ac3d2b86136168232e4eef65a36dd9518e5eb3e2eef094c953bc94ef709f"
       },
-      "status": "processing",
+      "status": "failed",
       "attempts": 2,
-      "retryAfter": 0,
-      "failure": null,
-      "leaseUntil": 1798486334.6152742,
+      "retryAfter": 1798480083.32296,
+      "failure": "远端附件 026-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "leaseUntil": 0,
       "owner": "52348284733",
       "targetTag": "album-152-hd-v1",
-      "updated": 1798471256.5178323
+      "updated": 1798479843.7532938
     },
     "151-d7715ef15c052d3c84a958cf1148a3c6a4f039936ac845bf6b479a06156c3372": {
       "id": "151-d7715ef15c052d3c84a958cf1148a3c6a4f039936ac845bf6b479a06156c3372",

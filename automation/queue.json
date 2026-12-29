@@ -3528,10 +3528,10 @@
         "draft": true,
         "tag": "source-130-4956d289ddd13601875e7655e9644ec3696a8b7238a59a5c279002df7981ba89"
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 2,
       "retryAfter": 1798483871.2192729,
-      "failure": "远端附件 030-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "52355011129",
       "targetTag": "album-130-hd-v1",
@@ -4487,7 +4487,7 @@
       "retryAfter": 1798494958.1063666
     },
     "f73a6a737a28b4adf9c21bfff94dff8b51e6d3b1": {
-      "status": "failed",
+      "status": "pending",
       "targetSHA": "f73a6a737a28b4adf9c21bfff94dff8b51e6d3b1",
       "at": 1798494896.4715621,
       "runNotBefore": 1798494893.8195758,

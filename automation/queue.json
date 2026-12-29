@@ -3528,12 +3528,12 @@
         "draft": true,
         "tag": "source-130-4956d289ddd13601875e7655e9644ec3696a8b7238a59a5c279002df7981ba89"
       },
-      "status": "queued",
-      "attempts": 2,
+      "status": "processing",
+      "attempts": 3,
       "retryAfter": 1798483871.2192729,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52355011129",
+      "leaseUntil": 1798551274.8453152,
+      "owner": "52511689953",
       "targetTag": "album-130-hd-v1",
       "updated": 1798483631.7380545
     },

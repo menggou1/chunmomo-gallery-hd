@@ -4513,20 +4513,24 @@
       "retryAfter": 1798494958.1063666
     },
     "f73a6a737a28b4adf9c21bfff94dff8b51e6d3b1": {
-      "status": "dispatched",
+      "status": "deployed",
       "targetSHA": "b6d962e923410b533f9d3e197252f3376d231fd9",
       "at": 1798544610.2868104,
       "runNotBefore": 1798544607.4762235,
-      "run": 52393730736,
-      "conclusion": "failure",
-      "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/52393730736",
-      "retryAfter": 1798497152.5627496
+      "run": 52513328752,
+      "conclusion": "success",
+      "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/52513328752",
+      "retryAfter": 1798545501.334438
     },
     "b6d962e923410b533f9d3e197252f3376d231fd9": {
-      "status": "dispatched",
+      "status": "deployed",
       "targetSHA": "b6d962e923410b533f9d3e197252f3376d231fd9",
       "at": 1798544614.8817065,
-      "runNotBefore": 1798544612.1630454
+      "runNotBefore": 1798544612.1630454,
+      "run": 52513328752,
+      "conclusion": "success",
+      "url": "https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/52513328752",
+      "retryAfter": 1798545501.334444
     }
   },
   "queueCASProbe": {

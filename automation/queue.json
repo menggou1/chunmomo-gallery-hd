@@ -3993,12 +3993,12 @@
         "draft": true,
         "tag": "source-198-651ce0145f5da4497d26d23ea874d3de1b51f621c69b18a61180b31c3600e160"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798547128.5056062,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52517812235",
+      "leaseUntil": 1798587104.5305367,
+      "owner": "52617981801",
       "targetTag": "album-198-hd-v1",
       "updated": 1798547009.561888
     },

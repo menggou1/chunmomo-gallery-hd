@@ -4018,10 +4018,12 @@
         "sha256": "906b75ab85f4743dc3150251e4954b9bdfa363b74abd4d857895bf2b0ec82bb9",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798587290.551737,
+      "owner": "52617981801"
     },
     "138-55f6b9085231f1dfc405af3fd05ee52546ff134fde329eb2f422cb663671b1d1": {
       "id": "138-55f6b9085231f1dfc405af3fd05ee52546ff134fde329eb2f422cb663671b1d1",

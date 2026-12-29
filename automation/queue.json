@@ -3944,12 +3944,12 @@
         "draft": true,
         "tag": "source-203-e95fa0b04e5967a604050cb650c0addef531a86b505c78c11fdb4a5afef9366a"
       },
-      "status": "queued",
-      "attempts": 1,
+      "status": "processing",
+      "attempts": 2,
       "retryAfter": 1798545558.6973255,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52514906814",
+      "leaseUntil": 1798583248.9007754,
+      "owner": "52606950707",
       "targetTag": "album-203-hd-v1",
       "updated": 1798545439.1047516
     },

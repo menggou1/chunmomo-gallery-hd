@@ -3945,11 +3945,11 @@
         "tag": "source-203-e95fa0b04e5967a604050cb650c0addef531a86b505c78c11fdb4a5afef9366a"
       },
       "status": "processing",
-      "attempts": 2,
+      "attempts": 3,
       "retryAfter": 1798545558.6973255,
       "failure": null,
-      "leaseUntil": 1798583248.9007754,
-      "owner": "52606950707",
+      "leaseUntil": 1798590608.6450725,
+      "owner": "52617981801",
       "targetTag": "album-203-hd-v1",
       "updated": 1798545439.1047516
     },

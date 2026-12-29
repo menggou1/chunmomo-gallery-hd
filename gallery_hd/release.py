@@ -13,6 +13,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .catalog import INDEX, REPOSITORY, TAG, album_revision_sha, asset_name, empty_index, merge_album, valid_release_url, validate_index
+from .download import read_chunks
 from .processor import record_state, verify_prepared
 from .storage import GalleryError, exclusive, read_json, write_json
 
@@ -50,7 +51,7 @@ class UploadStream:
         return self.stream.read(size)
 
 
-def gh_token():
+def gh_token(budget=None):
     token = os.environ.get("GH_TOKEN")
     if token:
         return token
@@ -63,10 +64,12 @@ def gh_token():
         try:
             output = subprocess.run(
                 [gh, "auth", "token", "--hostname", "github.com"], capture_output=True, text=True,
-                timeout=15, check=True,
+                stdin=subprocess.DEVNULL, timeout=budget.timeout(15) if budget else 15, check=True,
             )
             if output.stdout.strip():
                 return output.stdout.strip()
+        except subprocess.TimeoutExpired:
+            raise GalleryError("读取 GitHub CLI 登录凭据超时，请检查 gh 登录状态。") from None
         except (OSError, subprocess.SubprocessError):
             pass
     raise GalleryError("GitHub CLI 未登录，且未设置 GH_TOKEN。")
@@ -96,7 +99,9 @@ class GitHubRelease:
             raise GalleryError("Release tag 仅支持字母、数字、点、下划线和连字符。")
         self.tag = tag
         self.budget = budget
-        self.token = gh_token()
+        budget.progress.phase("读取 GitHub 登录凭据")
+        self.token = gh_token(budget)
+        budget.progress.phase("核验 GitHub Release")
         self.opener = build_opener(NoRedirect())
         self.last_upload = None
         if self.request(API)["private"]:
@@ -124,7 +129,9 @@ class GitHubRelease:
                     if delay is not None:
                         remaining = self.budget.deadline - time.monotonic()
                         if attempt + 1 < attempts and delay < remaining and delay <= 60:
+                            self.budget.progress.phase("等待 GitHub 限流冷却", f"{delay} 秒")
                             time.sleep(delay)
+                            self.budget.progress.phase("重试 GitHub Release 查询")
                             continue
                         raise ReleaseRateLimit(delay) from None
                     if path is not None and error.code in (502, 503, 504):
@@ -144,9 +151,10 @@ class GitHubRelease:
         if source is not None:
             headers.update({"Content-Length": str(length), "Content-Type": mime})
         request = Request(url, data=source, headers=headers, method=method)
-        timeout = max(1, min(30, self.budget.deadline - time.monotonic()))
-        with self.opener.open(request, timeout=timeout) as response:
-            raw = response.read(8 * 1024 ** 2)
+        with self.opener.open(request, timeout=self.budget.timeout()) as response:
+            raw = b"".join(read_chunks(response, self.budget, 8 * 1024 ** 2 + 1))
+            if len(raw) > 8 * 1024 ** 2:
+                raise GalleryError("GitHub Release 响应超过容量上限。")
             if method == "DELETE":
                 if response.status != 204:
                     raise GalleryError("GitHub 未确认删除占位项，停止并重新核查。")
@@ -232,7 +240,7 @@ def upload_with_recovery(release, path, expected, existing):
 def publish(batch, index_path, release, budget, *, upload_missing=True):
     if not re.fullmatch(r"album-" + re.escape(batch.name) + r"-hd-v[1-9][0-9]*", release.tag):
         raise GalleryError("发布标签须为 album-<相册ID>-hd-v<版本>，例如 album-002-hd-v1。")
-    with exclusive(batch / ".lock"):
+    with exclusive(batch / ".lock", budget):
         state = read_json(batch / "state.json")
         if state.get("release", release.tag) != release.tag:
             raise GalleryError("同一批次须用原 Release 续传；更换 Release 请使用新工作目录。")
@@ -250,24 +258,31 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
             if index_path.exists():
                 validate_index(read_json(index_path))
             if upload_missing:
+                budget.progress.phase("读取 Release 既有附件", release.tag)
                 record_state(batch, release=release.tag)
                 existing = release.list_assets()
                 for name in assets.keys() & existing.keys():
                     if not empty_starter(existing[name]):
                         verified_url(release.tag, name, existing[name], assets[name])
-                for name in sorted(assets):
+                budget.progress.phase("发布处理后的附件", release.tag)
+                for number, name in enumerate(sorted(assets)):
+                    budget.progress.update(number, len(assets), name=name)
                     if name in existing and not empty_starter(existing[name]):
                         continue
                     budget.check()
                     upload_with_recovery(release, batch / "prepared/assets" / name, assets[name], existing.get(name))
                 record_state(batch, "uploaded")
+                budget.progress.update(len(assets), len(assets))
+            budget.progress.phase("核验已发布附件", release.tag)
             urls = verify_remote(release, assets)
             record_state(batch, "verified", release=release.tag)
             album = prepared["albums"][0]
             for photo in album["photos"]:
                 for asset in photo["variants"].values():
                     asset["url"] = urls[asset_name(asset)]
-            index = update_index(index_path, album, require_repair_base=index_path.resolve() == INDEX.resolve())
+            budget.progress.phase("合并已核验相册索引", batch.name)
+            index = update_index(index_path, album, require_repair_base=index_path.resolve() == INDEX.resolve(),
+                                 budget=budget)
             record_state(batch, "indexed", assets=len(assets))
             return index
         except (GalleryError, OSError, ValueError) as error:
@@ -291,8 +306,8 @@ def verify_catalog(index, budget, *, allow_missing_digest=False):
     return count
 
 
-def update_index(index_path, album, *, require_repair_base=False):
-    with exclusive(index_path.with_suffix(index_path.suffix + ".lock")):
+def update_index(index_path, album, *, require_repair_base=False, budget=None):
+    with exclusive(index_path.with_suffix(index_path.suffix + ".lock"), budget):
         index = read_json(index_path) if index_path.exists() else empty_index()
         validate_index(index)
         base_sha = album.get("metadataRepairBaseSHA256")
@@ -318,5 +333,5 @@ def apply_candidate(candidate_path, index_path, album_id, budget):
         raise GalleryError("候选索引中找不到指定相册。")
     single = merge_album(empty_index(), album)
     count = verify_catalog(single, budget)
-    index = update_index(index_path, album, require_repair_base=True)
+    index = update_index(index_path, album, require_repair_base=True, budget=budget)
     return {"applied": album_id, "albums": len(index["albums"]), "verifiedAssets": count}

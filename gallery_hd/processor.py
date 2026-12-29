@@ -27,8 +27,13 @@ def password_value(path):
     if path is None:
         return os.environ.get("GALLERY_PASSWORD") or None
     try:
+        if not path.is_file():
+            raise GalleryError("密码文件不可读取，请检查文件是否存在且可访问。")
         with path.open("rb") as stream:
             content = stream.read(4097)
+    except OSError:
+        raise GalleryError("密码文件不可读取，请检查文件权限及是否被占用。") from None
+    try:
         if len(content) > 4096:
             raise ValueError
         encoding = "utf-16" if content.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
@@ -36,8 +41,8 @@ def password_value(path):
         if not password or "\r" in password or "\n" in password or "\x00" in password:
             raise ValueError
         return password
-    except (OSError, ValueError):
-        raise GalleryError("密码文件不可读取，或不是单行 UTF-8/UTF-16 文本。") from None
+    except ValueError:
+        raise GalleryError("密码文件格式无效，请保存为单行 UTF-8 或带 BOM 的 UTF-16 文本（最多 4096 字节）。") from None
 
 
 def image_extension(header):
@@ -58,8 +63,10 @@ def scan_media_layer(root, budget, include_video, entry_count):
     first_volumes = set()
     for path in files:
         budget.check()
-        if next(entry_count) > 20_000:
+        number = next(entry_count)
+        if number > 20_000:
             raise GalleryError("输入和嵌套压缩包的文件总数超过上限。")
+        budget.progress.update(number, name=path.name)
         suffix = path.suffix.lower()
         part = VOLUME.fullmatch(path.name)
         relative = path.name if path == root else path.relative_to(root).as_posix()
@@ -99,6 +106,7 @@ def discover_media(root, stage, password, budget, max_depth, *, include_video=Fa
     title_parents = {}
 
     def collect(current, depth, namespace=(), album_parent=None):
+        budget.progress.phase(f"扫描第 {depth + 1} 层媒体与压缩包", root.name if depth == 0 else "/".join(namespace))
         images, archives = scan_media_layer(current, budget, include_video, entry_count)
         if not images and len(archives) != 1:
             raise GalleryError("未找到支持的图片，或输入中包含多个候选压缩包；请逐册指定。")
@@ -240,7 +248,7 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
     if not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)):
         raise GalleryError("输入必须是常规文件或目录。")
     batch.mkdir(parents=True, exist_ok=True)
-    with exclusive(batch / ".lock"):
+    with exclusive(batch / ".lock", budget):
         if (batch / "prepared").exists():
             raise GalleryError("此工作目录已有结果；可执行 verify 或使用另一工作目录重跑。")
         record_state(batch, "pending", batch=batch_id)
@@ -277,8 +285,14 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                     raise GalleryError("源图包内编号与任务编号不一致；请核对原包和任务编号。")
                 if not title.strip() or len(title) > 1024:
                     raise GalleryError("图片文件夹名称须包含 1 至 1024 个字符。")
-                photos = [(make_video if entry[2] == "mp4" else make_photo)(entry, output, position, budget)
-                          for position, entry in enumerate(media, 1)]
+                photos = []
+                budget.progress.phase("生成高清副本、预览和缩略图")
+                for position, entry in enumerate(media, 1):
+                    budget.check()
+                    budget.progress.update(position - 1, len(media), name="/".join(entry[0]))
+                    handler = make_video if entry[2] == "mp4" else make_photo
+                    photos.append(handler(entry, output, position, budget))
+                budget.progress.update(len(photos), len(media))
                 album = {
                     "id": batch_id, "title": title, "position": 1,
                     "source": {"label": label, "kind": kind}, "photos": photos,
@@ -286,15 +300,20 @@ def prepare(source, batch, batch_id, title, label, password, budget, max_depth):
                 index = {"schemaVersion": 1, "albums": [album]}
                 validate_index(index, local=True)
                 write_json(prepared / "index.json", index)
+                budget.check_time()
                 prepared.rename(batch / "prepared")
             record_state(batch, prepared=True, photos=len(photos))
             return index
+        except KeyboardInterrupt:
+            record_state(batch, failure="本地准备已中断，可重试。")
+            raise
         except (GalleryError, OSError) as error:
             record_state(batch, failure=str(error) if isinstance(error, GalleryError) else type(error).__name__)
             raise
 
 
 def verify_prepared(batch, budget):
+    budget.progress.phase("核验本地回执和附件", batch.name)
     prepared = batch / "prepared"
     index = read_json(prepared / "index.json")
     validate_index(index, local=True)
@@ -309,13 +328,18 @@ def verify_prepared(batch, budget):
     actual = {entry.name for entry in (prepared / "assets").iterdir()}
     if actual != assets.keys():
         raise GalleryError("本地附件与回执清单不一致。")
-    for name, asset in assets.items():
+    for number, (name, asset) in enumerate(assets.items()):
+        budget.progress.update(number, len(assets), name=name)
         path = prepared / "assets" / name
         if not regular_file(path):
             raise GalleryError("本地附件包含非常规文件。")
         if file_digest(path, budget) != (asset["bytes"], asset["sha256"]):
             raise GalleryError(f"本地附件 {name} 的大小或 SHA-256 不一致。")
-    for photo in index["albums"][0]["photos"]:
+    budget.progress.update(len(assets), len(assets))
+    budget.progress.phase("复核视频与图片元数据")
+    photos = index["albums"][0]["photos"]
+    for number, photo in enumerate(photos):
+        budget.progress.update(number, len(photos), name=photo["name"])
         if photo.get("mediaType") == "video":
             verify_video(photo, prepared / "assets", budget)
         elif "sourceSHA256" in photo or "historicalMetadata" in photo:
@@ -323,6 +347,7 @@ def verify_prepared(batch, budget):
             _, matches, review, _ = plan(inspect(path, budget))
             if matches or review:
                 raise GalleryError("净化回执对应的高清附件仍存在异常或待确认元数据。")
+    budget.progress.update(len(photos), len(photos))
     image_photos = [photo for photo in index["albums"][0]["photos"] if photo.get("mediaType") != "video"]
     entries = [((photo["name"],), prepared / "assets" / asset_name(photo["variants"]["original"]), "")
                for photo in image_photos]

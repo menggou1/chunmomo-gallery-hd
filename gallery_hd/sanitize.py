@@ -5,7 +5,6 @@ import os
 import re
 import shutil
 import subprocess
-import time
 
 from .storage import GalleryError, file_digest
 
@@ -32,7 +31,9 @@ def invoke(path, budget, *args):
         result = subprocess.run([executable, "-charset", "UTF8", "-@", "-"],
                                 input=("\n".join(arguments) + "\n").encode("utf-8"),
                                 capture_output=True, env=environment,
-                                timeout=max(1, min(60, budget.deadline - time.monotonic())))
+                                timeout=budget.timeout(60))
+    except subprocess.TimeoutExpired:
+        raise GalleryError("ExifTool 执行超时，请检查当前文件及运行预算。") from None
     except (OSError, subprocess.SubprocessError):
         raise GalleryError("ExifTool 执行失败或超时。") from None
     warnings = result.stderr.decode("utf-8", errors="replace").splitlines()

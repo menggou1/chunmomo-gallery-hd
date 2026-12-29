@@ -31,12 +31,12 @@ def main():
     assert prefix(outer, 6) == MAGIC
     queue_path = output / "queue.sqlite3"
     queue = LocalQueue(queue_path)
-    first = queue.enqueue(outer, budget())
+    first = queue.enqueue(inner, budget())
     assert not first["duplicate"]
-    assert LocalQueue(queue_path).enqueue(outer, budget())["duplicate"]
+    assert LocalQueue(queue_path).enqueue(inner, budget())["duplicate"]
     # Cause a real resource-budget failure, then recover from persisted state.
     try:
-        local_process(queue, Budget(output, 32, 60), output / "processed", password_file)
+        local_process(queue, Budget(output, 32, 60), output / "processed", password_file, selected=[first["job"]["id"]])
     except GalleryError:
         pass
     else:
@@ -44,12 +44,12 @@ def main():
     failed = LocalQueue(queue_path).list()[0]
     assert failed["status"] == "failed" and failed["failure"]
     write_json(output / "failed-attempt.json", {"status": failed["status"], "failure": failed["failure"]})
-    local_process(LocalQueue(queue_path), budget(), output / "processed", password_file)
+    local_process(LocalQueue(queue_path), budget(), output / "processed", password_file, selected=[first["job"]["id"]])
     restored = LocalQueue(queue_path).list()[0]
     assert restored["status"] == "prepared" and restored["attempts"] == 2
     first_index, assets = verify_prepared(Path(restored["prepared"]), budget())
     manifests = [first_index["albums"][0]["photos"]]
-    for name, source in (("inner", inner), ("directory", images)):
+    for name, source in (("outer", outer), ("directory", images)):
         batch = output / name / "001"
         index = prepare(source, batch, "001", None, "public", password_value(password_file), budget(), 3)
         assert verify_prepared(batch, budget())[0] == index
@@ -59,7 +59,7 @@ def main():
     report = read_json(Path(restored["prepared"]) / "filter-report.json")
     assert (report["scanned"], report["excluded"], report["review"], report["kept"]) == (48, 1, 0, 47)
     album = first_index["albums"][0]
-    assert album["source"] == {"label": "public", "kind": "7z"}
+    assert album["source"] == {"label": "public", "kind": "split-7z"}
     assert album["title"] == "蠢沫沫 - NO.001 8.6死库水[47P-482.9M]"
     assert len(assets) == 141
     for photo in album["photos"]:

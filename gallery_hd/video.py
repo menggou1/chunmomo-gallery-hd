@@ -3,7 +3,6 @@ import json
 import math
 import shutil
 import subprocess
-import time
 
 from .storage import ASSET_LIMIT, GalleryError, file_digest
 from .image_policy import static_image
@@ -18,7 +17,9 @@ def run_tool(tool, args, budget):
     budget.check()
     try:
         result = subprocess.run([executable, *args], capture_output=True,
-                                timeout=max(1, budget.deadline - time.monotonic()))
+                                stdin=subprocess.DEVNULL, timeout=budget.timeout(float("inf")))
+    except subprocess.TimeoutExpired:
+        raise GalleryError(f"{tool} 执行超时，请检查当前视频及运行预算。") from None
     except (OSError, subprocess.SubprocessError):
         raise GalleryError(f"{tool} 执行失败或超时。") from None
     if result.returncode:

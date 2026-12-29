@@ -15,6 +15,19 @@ class DownloadInterrupted(GalleryError):
     pass
 
 
+def read_chunks(response, budget, limit=None):
+    """Check the deadline between socket reads, even on a slow trickle."""
+    while limit is None or limit > 0:
+        budget.check_time()
+        chunk = response.read1(CHUNK if limit is None else min(CHUNK, limit))
+        budget.check_time()
+        if not chunk:
+            return
+        yield chunk
+        if limit is not None:
+            limit -= len(chunk)
+
+
 def safe_url(url):
     parsed = urlsplit(url)
     return (
@@ -52,21 +65,25 @@ def fetch_url(url, output, expected, budget, *, expected_size=None):
         digest = hashlib.sha256()
         with os.fdopen(fd, "wb") as stream:
             request = Request(url, headers={"User-Agent": "chunmomo-gallery-hd"})
-            with opener.open(request, timeout=30) as response:
+            budget.progress.phase("连接 HTTPS 下载源", output.name)
+            with opener.open(request, timeout=budget.timeout()) as response:
                 written = 0
                 size = response.headers.get("Content-Length")
                 if size:
                     if expected_size is not None and int(size) != expected_size:
                         raise GalleryError("附件 Content-Length 与索引不一致。")
                     budget.check(int(size))
-                while chunk := response.read(CHUNK):
+                total = int(size) if size else expected_size
+                budget.progress.phase("下载并计算 SHA-256", output.name)
+                for chunk in read_chunks(response, budget):
                     written += len(chunk)
                     if expected_size is not None and written > expected_size:
                         raise GalleryError("附件大小超过索引回执。")
                     budget.consume(len(chunk))
                     digest.update(chunk)
                     stream.write(chunk)
-        if expected_size is not None and written != expected_size:
+                    budget.progress.update(written, total, name=output.name, unit="B", transfer=True)
+        if total is not None and written != total:
             raise GalleryError("下载内容的大小与索引不一致。")
         if digest.hexdigest() != expected.lower():
             raise GalleryError("下载内容的 SHA-256 与预期不符。")

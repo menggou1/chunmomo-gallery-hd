@@ -133,16 +133,19 @@ def open_archive(path):
 
 
 class MemberWriter(Py7zIO):
-    def __init__(self, stream, limit, budget):
+    def __init__(self, stream, limit, budget, on_write):
         self.stream = stream
         self.limit = limit
         self.budget = budget
+        self.on_write = on_write
 
     def write(self, data):
         if self.stream.tell() + len(data) > self.limit:
             raise GalleryError("实际解包字节数超过成员声明值。")
         self.budget.consume(len(data))
-        return self.stream.write(data)
+        written = self.stream.write(data)
+        self.on_write(written)
+        return written
 
     def read(self, size=None):
         return self.stream.read(-1 if size is None else size)
@@ -161,20 +164,28 @@ class MemberWriter(Py7zIO):
 
 
 class MemberFactory(WriterFactory):
-    def __init__(self, members, budget, stack):
+    def __init__(self, members, budget, stack, archive, total):
         self.members = members
         self.budget = budget
         self.stack = stack
+        self.archive = archive
+        self.total = total
+        self.written = 0
 
     def create(self, name):
         if name not in self.members:
             raise GalleryError("解包路径与预检不一致。")
         path, size = self.members[name]
         path.parent.mkdir(parents=True, exist_ok=True)
-        return MemberWriter(self.stack.enter_context(path.open("x+b", buffering=0)), size, self.budget)
+        def report(count):
+            self.written += count
+            self.budget.progress.update(self.written, self.total, name=f"{self.archive} / {path.name}", unit="B")
+
+        return MemberWriter(self.stack.enter_context(path.open("x+b", buffering=0)), size, self.budget, report)
 
 
 def extract_archive(path, target, password, budget):
+    budget.progress.phase("读取压缩包目录", path.name)
     try:
         with open_archive(path) as source, py7zr.SevenZipFile(source, password=password) as archive:
             entries = archive.list()
@@ -200,10 +211,14 @@ def extract_archive(path, target, password, budget):
                     expected = (parts[:depth], True)
                     if seen.get(parent, expected) != expected or directories.setdefault(parent, expected) != expected:
                         raise GalleryError("压缩包的父目录路径冲突。")
-            budget.check(sum(size for _, size in members.values()))
+            total = sum(size for _, size in members.values())
+            budget.check(total)
+            budget.progress.phase("解压压缩包", path.name)
             with ExitStack() as stack:
-                archive.extractall(path=target, factory=MemberFactory(members, budget, stack))
+                archive.extractall(path=target, factory=MemberFactory(members, budget, stack, path.name, total))
+            budget.progress.phase("检查解压结果", path.name)
             for output, size in members.values():
+                budget.check_time()
                 if not output.is_file() or output.stat().st_size != size:
                     raise GalleryError("解包结果与成员大小不一致。")
     except GalleryError:

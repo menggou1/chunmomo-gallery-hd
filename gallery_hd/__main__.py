@@ -1,5 +1,6 @@
 import argparse
 import json
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -8,9 +9,11 @@ from .catalog import BATCH_ID, INDEX, LABELS, validate_index
 from .download import fetch_source
 from .exclusions import DEFAULT_RULES, Exclusions, add_rule, check_index
 from .processor import find_images, password_value, prepare, verify_prepared
+from .progress import Progress, SILENT, notice
 from .release import GitHubRelease, apply_candidate, publish, verify_catalog
 from .site import build_site
 from .storage import GIB, Budget, GalleryError, exclusive, read_json, write_json
+from .supervisor import supervise
 
 
 def batch_id(value):
@@ -80,6 +83,7 @@ def parser():
     task.add_argument("--private-only", action="store_true")
     task.add_argument("--summary", action="store_true", help="仅输出本次云端处理摘要")
     task.add_argument("--job")
+    task.add_argument("--local-jobs", nargs="+", help="仅本地处理指定的超大包或原始分卷任务 ID")
     task.add_argument("--upload-jobs", nargs="+")
     task.add_argument("--tag")
     task.add_argument("--size", type=bounded(1, 2**31 - 1))
@@ -118,7 +122,7 @@ def parser():
     return cli
 
 
-def run(args):
+def run(args, progress=SILENT, deadline=None):
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     batch = work / args.batch if getattr(args, "batch", None) else None
@@ -126,12 +130,14 @@ def run(args):
         return read_json(batch / "state.json")
     budget_root = args.output.resolve().parent if args.command in ("build", "fetch") else work
     budget_root.mkdir(parents=True, exist_ok=True)
-    budget = Budget(budget_root, args.max_write_gib * GIB, args.max_seconds)
+    seconds = args.max_seconds
     if args.command == "queue":
         if args.transfer_seconds is not None:
             if args.operation not in ("upload", "retry"):
                 raise GalleryError("传输预算仅用于本地上传和重试。")
-            budget = Budget(budget_root, args.max_write_gib * GIB, args.transfer_seconds)
+            seconds = args.transfer_seconds
+    budget = Budget(budget_root, args.max_write_gib * GIB, seconds, progress=progress, deadline=deadline)
+    if args.command == "queue":
         from .automation import run_queue
         return run_queue(args, work, budget)
     if args.command == "metadata-prepare-repair":
@@ -172,7 +178,7 @@ def run(args):
         )
         return {"batch": args.batch, "phase": "processing", "prepared": True, "photos": len(index["albums"][0]["photos"])}
     if args.command == "verify":
-        with exclusive(batch / ".lock"):
+        with exclusive(batch / ".lock", budget):
             index, assets = verify_prepared(batch, budget)
         return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
     if args.command in ("publish", "index-release"):
@@ -187,7 +193,7 @@ def run(args):
         fetch_source(args.output.resolve(), args.sha256, budget)
         return {"downloaded": True, "sha256": args.sha256.lower()}
     if args.command == "build" and batch:
-        with exclusive(batch / ".lock"):
+        with exclusive(batch / ".lock", budget):
             index, assets = verify_prepared(batch, budget)
             build_site(index, args.output.resolve(), batch / "prepared/assets", assets, budget)
         return {"built": True, "mode": "local", "albums": len(index["albums"])}
@@ -202,17 +208,43 @@ def run(args):
     return {"built": True, "mode": "review" if args.review else "public", "albums": len(index["albums"])}
 
 
-def main():
+def execute(args, deadline):
     try:
-        result = run(parser().parse_args())
+        with Progress() as progress:
+            progress.phase("初始化工作目录及运行预算")
+            result = run(args, progress, deadline)
+    except KeyboardInterrupt:
+        notice("操作已中断，请查看队列或批次状态后重试。")
+        return 130
     except GalleryError as error:
-        print(f"错误：{error}", file=sys.stderr)
+        notice(f"错误：{error}")
+        return 1
+    except sqlite3.Error as error:
+        notice(f"错误：本地队列数据库不可用（{type(error).__name__}）。请检查目录权限或等待其他写入结束后重试。")
         return 1
     except (OSError, ValueError, KeyError) as error:
-        print(f"错误：文件、路径或数据无法读取（{type(error).__name__}）。", file=sys.stderr)
+        notice(f"错误：文件、路径或数据无法读取（{type(error).__name__}）。")
         return 1
-    print(json.dumps(result, ensure_ascii=True))
+    print(json.dumps(result, ensure_ascii=True), flush=True)
     return 0
+
+
+def main():
+    args = parser().parse_args()
+    operation = getattr(args, "operation", "")
+    seconds = args.max_seconds
+    if operation in ("upload", "retry") and args.transfer_seconds is not None:
+        seconds = args.transfer_seconds
+    command_name = " ".join(filter(None, (args.command, operation)))
+    notice(f"启动 {command_name} | 时间预算 {seconds} 秒")
+    try:
+        return supervise([sys.executable, "-u", "-m", "gallery_hd._worker", *sys.argv[1:]], seconds)
+    except KeyboardInterrupt:
+        notice("命令启动已中断。")
+        return 130
+    except OSError as error:
+        notice(f"错误：无法启动处理进程（{type(error).__name__}）。")
+        return 1
 
 
 if __name__ == "__main__":

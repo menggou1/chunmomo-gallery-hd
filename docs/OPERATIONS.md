@@ -80,7 +80,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 | 03 队列概览与查询 | 本地持久化状态；重开工具不丢任务 |
 | 04 云端队列管理 | 同步云端状态，选P/R及列表序号暂停/恢复未领取任务 |
 | 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
-| 06 超大压缩包处理 | 查看超限及原始分卷队列，选择密码文件后本地处理，不分割规避限制 |
+| 06 超大压缩包处理 | 列出可处理的超大包和原始分卷，按序号单选或多选（逗号或空格分隔），输入 1 确认后再提供密码文件。回车取消，无候选直接返回 |
 | 07 索引与部署状态 | 显示索引提交及部署派发状态；dispatched 不等于部署成功 |
 | 08 磁盘空间及安全清理 | 自动核验远端独立恢复来源，再逐文件确认 |
 | 09 操作手册 | 打开本文件 |
@@ -115,8 +115,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1 -Action Che
 状态：`registered`→`uploading`→`staged`（远端核验）→`queued`→`processing`→`completed_private`，或普通任务进入 `pending_index`→`done`。已完成的私有任务不会自动转公开。失败为 failed（记录原因、尝试次数及 retryAfter），拒绝登记的原因也保存在本地。运行中云端任务有两小时租约；Actions 硬超时一小时，到期后调度恢复。paused 不领取。prepared 是本地生成完成，不表示已公开。SQLite 为 `.gallery/queue.sqlite3`，处理物位于 `work/<编号-摘要>/<编号>`；备份工作区时连同队列文件保存，运行中不要移动/删除。云端元数据及候选在 gallery-queue 分支，有 Git 历史；不复制本地路径、签名链接或 Secrets。
 
 ```powershell
-# 用本地队列处理真实原包；密码从文件读取而非命令行内容。
-& $py -m gallery_hd --max-write-gib 16 --max-seconds 3600 queue local --password-file $passwordFile
+# 仅选取候选列表中的完整任务 ID。不要使用相册编号代替 ID。
+$local = (& $py -m gallery_hd queue disk | ConvertFrom-Json).localCandidates
+$local | Format-List album,size,source,status,id
+# 列表为空时停止。单选也可使用 --job $localId。
+$localIds = (Read-Host '输入已确认的完整任务 ID，多个用空格分隔').Trim() -split '\s+'
+if (!$localIds[0]) { return }
+& $py -m gallery_hd --max-write-gib 16 --max-seconds 3600 queue local --password-file $passwordFile --local-jobs $localIds
 $tasks = (& $py -m gallery_hd queue status | ConvertFrom-Json).tasks
 $job = ($tasks | Where-Object album -eq '001' | Select-Object -First 1).id
 # 未领取、未完成的云端任务才可暂停/恢复；恢复不提前解除限流。
@@ -127,7 +132,42 @@ $job = ($tasks | Where-Object album -eq '001' | Select-Object -First 1).id
 & $py -m http.server 8000 --bind 127.0.0.1 --directory dist/review-001
 ```
 
-local 预期 `verified:local, assets:141`（真实001），失败时保持源文件和失败报告，修复磁盘/密码后重跑；prepared 存在时复核后复用。原始分卷摘要覆盖全部卷的连续字节，处理后仍保持独立队列，不将首卷误当完整源包上传。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
+成功后每项显示 `verified:local` 和附件数。磁盘不足、密码错误或中断时保留原件，处理原因后从列表重新选择。仅允许达到 2 GiB 的原包或原始分卷，状态为对应的初始状态、失败或中断的本地预处理。已核验的 `prepared` 不再列出。原始分卷摘要覆盖全部卷的连续字节，处理后仍保持独立队列，不将首卷误当完整源包上传。不能将不同源强行复用旧工作目录。暂停/恢复输出任务状态，已领取或不存在时退出1并保持原状态。预览输出目录冲突换新名称；浏览器打开 http://127.0.0.1:8000/ ，Ctrl+C结束服务。没有合规外部存储时，超限文件仅能在本机处理，云端验收待配置，不自动切割源包。
+
+### 管理终端进度与中断恢复
+
+本地处理依次显示任务筛选、密码文件检查、进程锁、源包校验、各层解压、图片过滤、派生物生成及附件复核。已知总量时显示数量和百分比。HTTPS 下载另外显示平均速度和预计剩余时间。长阶段约每 5 秒输出状态，进度走 stderr，stdout 只输出最终 JSON。密码文件须可读取并包含单行 UTF-8 或带 BOM 的 UTF-16 文本。空列表且未指定任务时返回 `{"results":[]}`。有候选但未选、含普通包或选择失效时整组拒绝，重新运行 `queue disk` 后选择。只使用 `localCandidates`，旧的 `oversize` 字段含历史记录。
+
+菜单 03 中 `local_processing` 表示本地预处理，`prepared` 表示本地核验通过。云端的 `queued`、`processing`、`pending_index`、`done` 分别代表已排队、处理中、等待提交索引、索引已提交。旧版无云端回执的 `processing` 单列为可能中断的本地预处理。
+
+普通包若停在旧版 `processing` 或 `prepared`，用菜单 01 或 02 重新选择同一原包和编号，或使用下方定向上传。无参数的 `queue upload` 也会包含这些可恢复项。云端已有同 ID 时核验并同步其状态，查询失败时停止，保留原记录。确认远端无登记且本地没有云端回执时，复核源包大小与 SHA-256 后恢复到待上传，沿用暂存核验和登记流程。保留本地成果，不把本地附件当作云端回执。摘要异常时核对原件，网络异常时等待冷却后重试。
+
+```powershell
+$uploadId = (Read-Host '从 queue status 核实并复制普通包完整任务 ID').Trim()
+if ($uploadId) { & $py -m gallery_hd queue upload --job $uploadId --transfer-seconds 21600 }
+```
+
+进程锁最多等 20 秒，并受总运行时间限制。遇到占用时显示等待时间，能读到时显示最近登记的 PID 供核对。实际占用以操作系统的锁为准。进程退出后系统释放锁，留下的 `.worker` 或 `.lock` 文件可以继续使用。遇到占用提示时等待当前操作结束，或到持有锁的终端按 Ctrl+C，再重跑原命令。队列概览的云端同步遇到本地活跃写入时会跳过本地合并。
+
+命令达到 `--max-seconds` 或上传使用的 `--transfer-seconds` 时开始停止。监控进程触发的超时返回退出码 124，阶段自行检测到预算耗尽时按原有错误退出码 1 返回。手动 Ctrl+C 返回 130，PowerShell 也可能直接结束当前脚本。监控进程给正常清理最多 2 秒，再终止尚未退出的进程。重新打开菜单 03 或用 `queue status` 检查任务，修正磁盘、输入或网络问题后重跑。本地中断时任务可能保留为 `failed` 或 `local_processing`，已生成的完整 `prepared` 回执会复核后复用，强制终止留下的 `.prepare-*` 暂存目录可留作排查。云端操作中断后先核对已有附件和租约，再按原有恢复流程重试。
+
+远端暂存下载先写入同目录的 `.partial` 文件，大小与 SHA-256 均匹配后才创建正式目标。下载中断可重跑原命令。旧版本若已在正式目标留下不完整文件，程序会保留它并停止，请先核对该文件和独立恢复来源。重试时仍需满足剩余磁盘空间及写入预算。
+
+```powershell
+# 把 JSON 与实时进度分别交给脚本和终端。
+$json = & $py -m gallery_hd --max-seconds 3600 queue local --password-file $passwordFile --local-jobs $localIds
+if ($LASTEXITCODE -eq 0) { $json | ConvertFrom-Json }
+```
+
+复跑菜单测试使用仓库内 106 验收外包、原始分卷和 Issue 1 历史验收回执。022 用例将测试进程的大小阈值调整到原包实际大小，可指定已授权的真实 022 原包和对应密码文件。原包应在仓库所在盘，ExifTool 须在当前 PowerShell 的 PATH 中。
+
+```powershell
+$env:GALLERY_PROGRESS_022 = Read-Host '已授权的 022 原包完整路径'
+$env:GALLERY_PROGRESS_PASSWORD_FILE = $passwordFile
+& $py -m unittest tests.test_local_selection tests.test_observability -v
+```
+
+预期覆盖空队列、密码校验、锁与中断恢复、网络超时、运行预算及 PowerShell 输出。指定真实样本时会隔离运行中断复跑并核验 102 个附件。缺少样本时该用例显示跳过。测试失败先检查输出中的阶段、ExifTool 路径和剩余空间，再重试相同测试。测试使用临时队列。
 
 本地准备、云端入库和队列共用 7z 解包流程，默认最多解包三层。同一目录并存图片和内包时，继续用同一密码解包，分卷由首卷入口读取。各层图片统一执行广告过滤和元数据净化，混合层保留内包所在的相册目录作为其内容的归属。内包损坏、缺卷、超深或解包失败时，整册停止。已保留的源包可在补齐分卷、核对密码或纠正输入后重跑，失败原因见批次状态或云端队列。单独本地 `prepare` 可用 `--max-depth` 调整深度，操作队列前先确认所需深度在默认范围内。
 

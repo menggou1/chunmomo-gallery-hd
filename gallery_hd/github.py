@@ -4,13 +4,14 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener
 
 from .catalog import REPOSITORY
-from .download import HttpsRedirect
+from .download import HttpsRedirect, read_chunks
 from .release import API, NoRedirect, UploadStream, gh_token, retry_delay
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, file_digest
 
@@ -44,7 +45,9 @@ class ProgressStream(UploadStream):
 
 class GitHub:
     def __init__(self, budget):
-        self.budget, self.token = budget, gh_token()
+        budget.progress.phase("读取 GitHub 登录凭据")
+        self.budget, self.token = budget, gh_token(budget)
+        budget.progress.phase("请求 GitHub API")
         self.opener = build_opener(NoRedirect())
 
     def headers(self):
@@ -73,20 +76,24 @@ class GitHub:
                     payload = json.dumps(data).encode()
                     headers["Content-Type"] = "application/json"
                 request = Request(url, data=payload, method=method, headers=headers)
-                with self.opener.open(request, timeout=30) as response:
-                    raw = response.read(144 * CHUNK + 1)
+                with self.opener.open(request, timeout=self.budget.timeout()) as response:
+                    raw = b"".join(read_chunks(response, self.budget, 144 * CHUNK + 1))
                     if len(raw) > 144 * CHUNK:
                         raise GalleryError("GitHub元数据超过支持容量，停止并保留任务。")
                     return json.loads(raw) if raw else None
             except HTTPError as error:
                 with error:
                     delay = retry_delay(error) or 0
-                    if method == "GET" and attempt == 0 and 0 < delay <= 30:
-                        self.budget.check_time()
+                    remaining = self.budget.deadline - time.monotonic()
+                    if method == "GET" and attempt == 0 and 0 < delay <= 30 and delay < remaining:
+                        self.budget.progress.phase("等待 GitHub 限流冷却", f"{delay} 秒")
                         time.sleep(delay)
+                        self.budget.progress.phase("重试 GitHub 查询")
                         continue
                     raise RemoteError(error.code, delay) from None
-            except (OSError, URLError, ValueError):
+            except (OSError, URLError, ValueError) as error:
+                if isinstance(getattr(error, "reason", error), TimeoutError):
+                    raise GalleryError("GitHub 网络请求超时；请检查连接后重试。") from None
                 raise GalleryError("GitHub 网络请求中断；状态已保留，请恢复后重试。") from None
             finally:
                 if source:
@@ -252,19 +259,21 @@ class GitHub:
         return asset
 
     def download_stage(self, receipt, output):
+        self.budget.progress.phase("核验远端暂存回执", output.name)
         self.verify_stage(receipt)
         if output.exists():
             if file_digest(output, self.budget) == (receipt["size"], receipt["sha256"]):
                 return
             raise GalleryError("已有下载摘要不一致，保留文件并停止。")
-        self.budget.check(receipt["size"])
+        output.parent.mkdir(parents=True, exist_ok=True)
+        self.budget.check(receipt["size"], directory=output.parent)
         headers = self.headers()
         headers["Accept"] = "application/octet-stream"
         request = Request(API + f"/releases/assets/{int(receipt['assetId'])}", headers=headers)
-        output.parent.mkdir(parents=True, exist_ok=True)
+        self.budget.progress.phase("连接 GitHub 暂存下载", output.name)
         try:
             try:
-                response = self.opener.open(request, timeout=30)
+                response = self.opener.open(request, timeout=self.budget.timeout())
             except HTTPError as redirect:
                 with redirect:
                     if redirect.code not in (301, 302, 303, 307, 308):
@@ -274,20 +283,33 @@ class GitHub:
                     if not safe_url(location):
                         raise GalleryError("暂存下载地址无效。")
                 # Never forward the token to the signed object-storage URL.
-                response = build_opener(HttpsRedirect()).open(Request(location), timeout=30)
-            with response, output.open("xb") as stream:
-                digest, size = hashlib.sha256(), 0
-                while chunk := response.read(CHUNK):
-                    self.budget.consume(len(chunk))
-                    size += len(chunk)
-                    if size > receipt["size"]:
-                        raise GalleryError("远端下载超过预期长度。")
-                    digest.update(chunk)
-                    stream.write(chunk)
+                response = build_opener(HttpsRedirect()).open(Request(location), timeout=self.budget.timeout())
+            with response:
+                self.budget.progress.phase("下载并核验暂存源包", output.name)
+                with tempfile.NamedTemporaryFile(dir=output.parent, prefix=".stage-",
+                                                 suffix=".partial", delete=False) as stream:
+                    partial = Path(stream.name)
+                    digest, size = hashlib.sha256(), 0
+                    for chunk in read_chunks(response, self.budget):
+                        self.budget.consume(len(chunk), directory=output.parent)
+                        size += len(chunk)
+                        if size > receipt["size"]:
+                            raise GalleryError("远端下载超过预期长度。")
+                        digest.update(chunk)
+                        stream.write(chunk)
+                        self.budget.progress.update(size, receipt["size"], name=output.name, unit="B", transfer=True)
             if (size, digest.hexdigest()) != (receipt["size"], receipt["sha256"]):
                 raise GalleryError("实际下载 SHA-256 不一致。")
+            self.budget.check_time()
+            if os.name == "nt":
+                partial.rename(output)  # Windows rename fails if the destination already exists.
+            else:
+                os.link(partial, output)
+                partial.unlink()
+        except TimeoutError:
+            raise GalleryError("暂存下载超时；如已写入，部分下载保留为 .partial，可按原命令重试。") from None
         except (OSError, URLError):
-            raise GalleryError("暂存下载中断；保留下载文件，检查后使用新的处理目录恢复。") from None
+            raise GalleryError("暂存下载中断；检查目标及网络后重试，已写入的部分下载保留为 .partial。") from None
 
     def dispatch(self, workflow):
         self.request(f"actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})

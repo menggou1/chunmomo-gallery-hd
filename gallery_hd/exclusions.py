@@ -94,10 +94,13 @@ class Exclusions:
         entries = list(entries)
         expected = expected_count(entries) if adjacent else None
         records, candidates, snapshots = [], [], []
-        for entry in entries:
+        if budget:
+            budget.progress.phase("扫描图片过滤规则")
+        for number, entry in enumerate(entries):
             parts, path, _ = entry
             if budget:
                 budget.check()
+                budget.progress.update(number, len(entries), name="/".join(parts))
             feature = fingerprint(path, budget, snapshots if adjacent else None, "/".join(parts))
             result = {"path": str(path), "relativePath": "/".join(parts), "sha256": feature["sha256"],
                       **{key: feature[key] for key in ("format", "width", "height", "frames")}, **self.match(feature)}
@@ -112,6 +115,8 @@ class Exclusions:
             snapshots[0].close()
         if adjacent:
             resolve(records, expected, candidates)
+        if budget:
+            budget.progress.update(len(entries), len(entries))
         kept = [entry for entry, record in zip(entries, records, strict=True) if record["action"] == "keep"]
         report = {"schemaVersion": 1, "rulesSHA256": self.rules_digest, "scanned": len(records),
                   "excluded": sum(r["action"] == "exclude" for r in records),

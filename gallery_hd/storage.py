@@ -1,13 +1,15 @@
+import errno
 import hashlib
 import json
 import os
 import shutil
-import socket
 import stat
 import tempfile
 import time
 from contextlib import contextmanager
 from pathlib import Path
+
+from .progress import SILENT
 
 GIB = 1024 ** 3
 CHUNK = 1024 ** 2
@@ -19,26 +21,35 @@ class GalleryError(Exception):
 
 
 class Budget:
-    def __init__(self, directory, byte_limit, seconds, reserve=512 * CHUNK):
+    def __init__(self, directory, byte_limit, seconds, reserve=512 * CHUNK, *, progress=SILENT, deadline=None):
         self.directory = directory
         self.remaining = byte_limit
         self.reserve = reserve
-        self.deadline = time.monotonic() + seconds
+        self.deadline = deadline if deadline is not None else time.monotonic() + seconds
+        self.progress = progress
+        progress.budget = self
         self.check()
 
-    def check(self, size=0):
+    def check(self, size=0, *, directory=None):
         self.check_time()
         if size > self.remaining:
             raise GalleryError("所需容量超过本批写入预算。")
-        if shutil.disk_usage(self.directory).free < size + self.reserve:
+        free = shutil.disk_usage(directory if directory is not None else self.directory).free
+        self.progress.free = free
+        if free < size + self.reserve:
             raise GalleryError("磁盘空间不足，无法保留所需余量。")
 
     def check_time(self):
-        if time.monotonic() >= self.deadline:
-            raise GalleryError("处理时间预算已用尽。")
+        self.timeout()
 
-    def consume(self, size):
-        self.check(size)
+    def timeout(self, maximum=30):
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise GalleryError("处理时间预算已用尽。")
+        return min(maximum, remaining)
+
+    def consume(self, size, *, directory=None):
+        self.check(size, directory=directory)
         self.remaining -= size
 
 
@@ -70,15 +81,18 @@ def walk_files(root):
                 raise GalleryError("输入包含非常规文件。")
 
 
-def file_digest(path, budget=None):
+def file_digest(path, budget=None, *, report=False):
     digest = hashlib.sha256()
     size = 0
     with path.open("rb") as stream:
+        total = os.fstat(stream.fileno()).st_size if report else None
         while chunk := stream.read(CHUNK):
             if budget:
                 budget.check()
             size += len(chunk)
             digest.update(chunk)
+            if report:
+                budget.progress.update(size, total, name=path.name, unit="B")
     return size, digest.hexdigest()
 
 
@@ -103,34 +117,62 @@ def read_json(path):
 
 
 @contextmanager
-def process_lock(path):
+def process_lock(path, budget=None, *, wait=None):
     """OS-owned lock: a crashed process cannot leave a permanent stale lock."""
+    progress = budget.progress if budget else SILENT
+    wait = (20 if budget else 0) if wait is None else wait
+    start = time.monotonic()
+    last = start
+    progress.phase("获取进程锁", path.name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as stream:
-        if os.fstat(stream.fileno()).st_size == 0:
-            stream.write(b"0")
-            stream.flush()
-        stream.seek(0)
+    # Windows permits locking a byte beyond EOF. Keep byte zero as the same
+    # lock region used by older clients, and put advisory owner data after it.
+    with os.fdopen(os.open(path, os.O_CREAT | os.O_RDWR, 0o600), "r+b", buffering=0) as stream:
+        while True:
+            if budget:
+                budget.check_time()
+            stream.seek(0)
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as error:
+                busy = {errno.EACCES, errno.EAGAIN} if os.name == "nt" else {errno.EAGAIN, errno.EWOULDBLOCK}
+                if error.errno not in busy:
+                    raise GalleryError("无法获取进程锁，请检查工作目录权限及磁盘。") from None
+                now = time.monotonic()
+                if now - start >= wait:
+                    raise GalleryError(f"进程锁 {path.name} 仍被占用，已等待 {now - start:.1f} 秒。"
+                                       "请等待现有操作结束或在其终端按 Ctrl+C，再重试。") from None
+                if last == start or now - last >= 4:
+                    stream.seek(1)
+                    try:
+                        owner = stream.read(24).strip()
+                    except OSError:
+                        owner = b""
+                    record = f"；最近登记 PID {int(owner)}（参考）" if owner.isdigit() else ""
+                    progress.phase("进程锁被占用", f"{path.name}，已等待 {now - start:.1f} 秒{record}")
+                    last = now
+                remaining = min(.2, wait - (now - start))
+                time.sleep(budget.timeout(remaining) if budget else remaining)
         try:
-            if os.name == "nt":
-                import msvcrt
-                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            raise GalleryError("另一个队列进程正在运行，请稍后恢复。") from None
-        try:
+            stream.seek(1)
+            stale = stream.read(24).strip().isdigit()
+            stream.seek(1)
+            stream.write(str(os.getpid()).encode("ascii"))
+            stream.truncate()
+            progress.phase("已获得进程锁并接管遗留记录" if stale else "已获得进程锁", path.name)
             yield
         finally:
-            stream.seek(0)
-            if os.name == "nt":
-                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                fcntl.flock(stream, fcntl.LOCK_UN)
+            # Closing the descriptor releases the OS lock, including on error.
+            stream.truncate(1)
 
 
 @contextmanager
-def exclusive(path):
-    with process_lock(path):
+def exclusive(path, budget=None):
+    with process_lock(path, budget):
         yield

@@ -7,10 +7,11 @@ import time
 from .archives import MAGIC, prefix
 from .github import GitHub
 from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
-                    local_process, refresh_deployments, retry, upload_pending)
+                    local_candidates, local_process, refresh_deployments, retry, upload_pending)
 from pathlib import Path
 
 from .metadata import registration
+from .progress import notice
 from .storage import GalleryError, process_lock
 
 
@@ -32,17 +33,22 @@ def deployment_check(github):
                 if latest["conclusion"] != "success":
                     raise GalleryError("该提交 CI 未通过，禁止部署。")
                 return {"ciVerified": expected, "run": latest["id"]}
-        time.sleep(15)
+        time.sleep(github.budget.timeout(15))
 
 
 def run_queue(args, work, budget):
-    queue = LocalQueue(args.database) if args.database else LocalQueue()
     op = args.operation
+    if args.local_jobs and op != "local":
+        raise GalleryError("--local-jobs 仅适用于 queue local。")
+    budget.progress.phase("读取本地队列")
+    queue = LocalQueue(args.database, budget=budget) if args.database else LocalQueue(budget=budget)
     if op == "add":
         if not args.files:
             raise GalleryError("请选择一个或多个原始压缩包。")
         result = []
-        for path in args.files:
+        for number, path in enumerate(args.files, 1):
+            budget.progress.task = f"任务 {number}/{len(args.files)}"
+            budget.progress.phase("登记并校验源包", path.name)
             try:
                 result.append(queue.enqueue(path, budget, args.album, args.confirm_identity))
             except (GalleryError, OSError) as error:
@@ -55,10 +61,14 @@ def run_queue(args, work, budget):
     if op == "disk":
         usage = shutil.disk_usage(work)
         return {"freeBytes": usage.free, "totalBytes": usage.total,
+                "localCandidates": local_candidates(queue),
                 "oversize": [j for j in queue.list() if j.get("lane") in ("oversize", "multipart") or j["status"] in ("oversize", "multipart")],
                 "cleanup": "先核验远端及独立恢复来源，仅明确确认后删除单个下载副本；保留远端原包。"}
     if op == "local":
-        return local_process(queue, budget, work, args.password_file)
+        if args.files or args.upload_jobs or (args.local_jobs and args.job):
+            raise GalleryError("请使用 --job 或 --local-jobs 指定任务 ID。")
+        return local_process(queue, budget, work, args.password_file,
+                             selected=args.local_jobs or ([args.job] if args.job else None))
     if op == "upload":
         return upload_pending(queue, budget, selected=args.upload_jobs or ([args.job] if args.job else None))
     github = GitHub(budget)
@@ -111,7 +121,7 @@ def run_queue(args, work, budget):
         remote = refresh_deployments(github)
         # Pull remote completion into the local outbox without losing paths/receipts.
         try:
-            with process_lock(queue.path.with_suffix(".worker")):
+            with process_lock(queue.path.with_suffix(".worker"), budget, wait=0):
                 for job in queue.list():
                     if job["id"] in remote["jobs"]:
                         cloud = remote["jobs"][job["id"]]
@@ -143,12 +153,12 @@ def run_queue(args, work, budget):
         jobs = result["jobs"]
         if args.summary:
             changed = [j for key, j in jobs.items() if before["jobs"].get(key) != j]
-            print(f"本次任务变化：{len(changed)} 项", flush=True)
+            notice(f"本次任务变化：{len(changed)} 项")
             for job in changed:
-                print(f"相册 {job.get('album')}：{job.get('status')} {job.get('failure') or ''}", flush=True)
+                notice(f"相册 {job.get('album')}：{job.get('status')} {job.get('failure') or ''}")
             for job in jobs.values():
                 if job.get("status") == "failed" and job not in changed and (not args.job or job["id"] == args.job):
-                    print(f"失败相册 {job.get('album')}：{job.get('failure')}", flush=True)
+                    notice(f"失败相册 {job.get('album')}：{job.get('failure')}")
         if args.job and jobs[args.job]["status"] not in ("completed_private", "done"):
             raise GalleryError("真实验收任务未完成；失败及租约状态已保存在云端队列。")
         if any(j["status"] == "failed" for j in jobs.values() if not args.job or j["id"] == args.job):
@@ -180,11 +190,10 @@ def run_queue(args, work, budget):
             return clean_download(queue, github, args.job, args.recovery, args.confirm)
         return cleanup_check(queue, github, args.job, args.recovery)
     if op == "restore":
-        from pathlib import Path
         job = next((j for j in queue.list() if j["id"] == args.job), None)
         if not job or not job.get("staging"):
             raise GalleryError("缺少可恢复的远端原包回执。")
-        with process_lock(queue.path.with_suffix(".worker")):
+        with process_lock(queue.path.with_suffix(".worker"), budget):
             github.download_stage(job["staging"], Path(job["source"]))
             job["restoredAt"] = time.time()
             queue.put(job)

@@ -39,12 +39,14 @@ function Invoke-Gallery([string[]] $Arguments) {
     $before = $null
     if ($Arguments -contains 'upload' -or $Arguments -contains 'retry') {
         $before = @{}
-        $snapshot = (& $VenvPython -m gallery_hd queue status | ConvertFrom-Json)
+        $snapshot = Invoke-GalleryJson @('queue', 'status')
         foreach ($task in $snapshot.tasks) { $before[$task.id] = ($task | ConvertTo-Json -Depth 30 -Compress) }
     }
-    & $VenvPython -m gallery_hd @Arguments | ForEach-Object {
-        $line = $_
-        try { $result = $line | ConvertFrom-Json -ErrorAction Stop } catch { Write-Host $line; return }
+    # Capture only stdout. Native stderr stays attached to the terminal.
+    $raw = & $VenvPython -u -m gallery_hd @Arguments
+    if ($LASTEXITCODE -ne 0) { throw '操作未完成，请查看上方原因和队列状态后恢复。' }
+    $result = ($raw -join "`n") | ConvertFrom-Json
+    if ($result) {
         if ($result.outcomes) {
             $result.outcomes | Group-Object action | ForEach-Object { Write-Host ("{0}：{1} 项" -f $_.Name, $_.Count) }
             $result.outcomes | Select-Object album,action,status,reason,retryAfter,transferAttempted | Format-Table -Wrap | Out-Host
@@ -57,6 +59,10 @@ function Invoke-Gallery([string[]] $Arguments) {
             Write-Host ("本次涉及 {0} 个本地任务。" -f $changed.Count)
             Show-TaskTable $changed
         } elseif ($result.PSObject.Properties.Name -contains 'tasks') { Write-Host '本次无任务变化。' }
+        elseif ($result.PSObject.Properties.Name -contains 'results') {
+            Write-Host ("本地处理并核验 {0} 个任务。" -f @($result.results).Count)
+            $result.results | Format-Table id,verified,assets | Out-Host
+        }
         elseif ($result.PSObject.Properties.Name -contains 'failure') { Write-Host ("失败：{0}" -f $result.failure) }
         else {
             foreach ($prop in $result.PSObject.Properties) {
@@ -64,13 +70,12 @@ function Invoke-Gallery([string[]] $Arguments) {
             }
         }
     }
-    if ($LASTEXITCODE -ne 0) { throw '操作未完成，任务及原始文件均保留，请按提示恢复。' }
 }
 function Invoke-GalleryJson([string[]] $Arguments, [string] $InputText) {
     if ($PSBoundParameters.ContainsKey('InputText')) {
-        $raw = $InputText | & $VenvPython -m gallery_hd @Arguments
+        $raw = $InputText | & $VenvPython -u -m gallery_hd @Arguments
     } else {
-        $raw = & $VenvPython -m gallery_hd @Arguments
+        $raw = & $VenvPython -u -m gallery_hd @Arguments
     }
     if ($LASTEXITCODE -ne 0) { throw '操作未完成；已保留当前输入及原始文件，请按提示恢复。' }
     return (($raw -join "`n") | ConvertFrom-Json)
@@ -153,24 +158,58 @@ function Upload-Archives([bool] $Multiple) {
     }
 }
 $TaskStates = @{
-    registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='等待云端'
-    processing='正在处理'; prepared='本地核验通过'; failed='失败'; blocked='已阻断'
-    completed_private='非公开处理完成'; pending_index='等待索引'; done='索引已提交'
+    registered='待上传'; uploading='上传中'; staged='远端核验通过'; queued='云端已排队'
+    processing='云端处理中'; local_processing='本地预处理中'; prepared='本地预处理已核验'; failed='失败'; blocked='已阻断'
+    completed_private='非公开处理完成'; pending_index='等待提交索引'; done='索引已提交'
     oversize='超大包'; multipart='原始分卷'; paused='已暂停'
 }
+function Get-TaskState($Task) {
+    if ($Task.status -eq 'processing' -and -not $Task.cloud -and -not $Task.staging -and -not $Task.remoteVerifiedAt) {
+        return '旧版本地预处理（可能已中断）'
+    }
+    if ($TaskStates.ContainsKey($Task.status)) { return $TaskStates[$Task.status] }
+    return $Task.status
+}
+function Invoke-LocalSelection([string[]] $QueueOptions = @()) {
+    $disk = Invoke-GalleryJson (@('queue','disk') + $QueueOptions)
+    $jobs = @($disk.localCandidates)
+    if (-not $jobs.Count) { Write-Host '没有可本地处理的超大包或原始分卷。'; return }
+    Write-Host ('可用空间 {0:N2} GiB。仅在本机处理，不上传、不拆包。' -f ($disk.freeBytes / 1GB))
+    for ($i = 0; $i -lt $jobs.Count; $i++) {
+        $job = $jobs[$i]
+        Write-Host ('{0}. 编号 {1}  {2:N2} MiB  {3}  {4}' -f ($i+1), $job.album, ($job.size / 1MB), (Get-TaskState $job), $job.source)
+    }
+    $choice = (Read-Host '选择序号（多个用逗号或空格分隔，0 或回车返回）').Trim()
+    if (-not $choice -or $choice -eq '0') { return }
+    $ids = @()
+    foreach ($part in ($choice -split '[,，\s]+')) {
+        $n = 0
+        if ($part -notmatch '^[0-9]+$' -or -not [int]::TryParse($part, [ref]$n) -or $n -lt 1 -or $n -gt $jobs.Count) {
+            Write-Host '序号无效，已取消全部选择。'; return
+        }
+        $job = $jobs[$n-1]
+        if ($ids -notcontains $job.id) {
+            $ids += $job.id
+            Write-Host ("已选 {0}  {1}" -f $job.album, $job.source)
+        }
+    }
+    if ((Read-Host '输入 1 确认本地预处理，其他输入取消').Trim() -ne '1') { return }
+    $passwordFile = (Read-Host '密码文件完整路径，回车取消').Trim().Trim('"')
+    if (-not $passwordFile) { return }
+    Invoke-Gallery (@('--max-write-gib','16','--max-seconds','3600','queue','local') + $QueueOptions + @('--password-file',$passwordFile,'--local-jobs') + $ids)
+}
 function Show-TaskTable($Tasks) {
-    @($Tasks) | Select-Object @{n='编号';e={$_.album}}, @{n='状态';e={if($TaskStates.ContainsKey($_.status)){$TaskStates[$_.status]}else{$_.status}}},
+    @($Tasks) | Select-Object @{n='编号';e={$_.album}}, @{n='状态';e={Get-TaskState $_}},
         @{n='照片';e={$_.photos}}, @{n='失败原因';e={$_.failure}} | Format-Table -Wrap | Out-Host
 }
 function Show-Queue([bool] $Browse = $true) {
-    & $VenvPython -m gallery_hd queue cloud-status *> $null
+    & $VenvPython -u -m gallery_hd queue cloud-status > $null
     if ($LASTEXITCODE -ne 0) { Write-Host '云端暂不可用，以下显示本地保留进度。' }
     $queue = Invoke-GalleryJson @('queue', 'status')
     $tasks = @($queue.tasks)
     Write-Host ("任务总数：{0}" -f $tasks.Count)
-    foreach ($group in ($tasks | Group-Object status | Sort-Object Name)) {
-        $name = if ($TaskStates.ContainsKey($group.Name)) { $TaskStates[$group.Name] } else { $group.Name }
-        Write-Host ("{0} ({1})：{2}" -f $name, $group.Name, $group.Count)
+    foreach ($group in ($tasks | Group-Object { "$(Get-TaskState $_) ($($_.status))" } | Sort-Object Name)) {
+        Write-Host ("{0}：{1}" -f $group.Name, $group.Count)
     }
     Write-Host '最近 10 个任务（按登记顺序）：'
     Show-TaskTable @($tasks | Select-Object -Last 10)
@@ -212,7 +251,7 @@ function Show-Cloud([bool] $Manage = $true) {
     $choice = (Read-Host '云端任务：P 暂停 / R 恢复 / 回车返回').Trim().ToUpperInvariant()
     if ($choice -in @('P','R')) {
         $jobs = @($state.jobs.PSObject.Properties | ForEach-Object { $_.Value })
-        for ($i = 0; $i -lt $jobs.Count; $i++) { Write-Host ('{0}: {1} {2} {3}' -f ($i+1), $jobs[$i].album, $jobs[$i].status, $jobs[$i].id) }
+        for ($i = 0; $i -lt $jobs.Count; $i++) { Write-Host ('{0}: {1} {2} {3}' -f ($i+1), $jobs[$i].album, $TaskStates[$jobs[$i].status], $jobs[$i].id) }
         $selection = (Read-Host '输入相册编号，或 #列表序号').Trim()
         $job = $null
         if ($selection -match '^#([0-9]+)$' -and [long]$Matches[1] -ge 1 -and [long]$Matches[1] -le $jobs.Count) { $job = $jobs[[int]$Matches[1]-1].id }
@@ -288,10 +327,7 @@ Chunmomo Gallery HD
                     Invoke-Gallery @('queue', 'retry', '--summary', '--transfer-seconds', '21600')
                 }
                 { $_ -in '06','6' } {
-                    Invoke-Gallery @('queue', 'disk')
-                    Write-Host '超大原包不拆分、不改包。可在本机按原包处理，或等待配置合规存储。'
-                    $password = (Read-Host '本地处理请输入密码文件完整路径，回车返回').Trim('"')
-                    if ($password) { Invoke-Gallery @('--max-write-gib','16','--max-seconds','3600','queue','local','--password-file',$password) }
+                    Invoke-LocalSelection
                 }
                 { $_ -in '07','7' } { Show-Cloud $false }
                 { $_ -in '08','8' } { Show-Cleanup }

@@ -9,6 +9,7 @@ import sqlite3
 import tempfile
 import time
 import uuid
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from .archives import MAGIC, archive_parts, prefix, VOLUME
@@ -25,33 +26,39 @@ LOCAL = ROOT / ".gallery/queue.sqlite3"
 TERMINAL = {"done", "completed_private"}
 
 
-def source_digest(path, budget):
+def source_digest(path, budget, *, report=False):
     if not VOLUME.fullmatch(path.name):
-        return file_digest(path, budget)
+        return file_digest(path, budget, report=report)
     digest, size = hashlib.sha256(), 0
-    for part in archive_parts(path):
+    parts = archive_parts(path)
+    total = sum(part.stat().st_size for part in parts) if report else None
+    for part in parts:
         with part.open("rb") as stream:
             while chunk := stream.read(CHUNK):
                 budget.check()
                 size += len(chunk)
                 digest.update(chunk)
+                if report:
+                    budget.progress.update(size, total, name=part.name, unit="B")
     return size, digest.hexdigest()
 
 
 class LocalQueue:
-    def __init__(self, path=LOCAL):
+    def __init__(self, path=LOCAL, *, budget=None):
         self.path = Path(path)
+        self.budget = budget
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
             db.execute("CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS rejections (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY, body TEXT NOT NULL)")
 
+    @contextmanager
     def connect(self):
-        db = sqlite3.connect(self.path, timeout=30)
-        db.execute("PRAGMA busy_timeout=30000")
-        db.execute("PRAGMA synchronous=FULL")
-        return db
+        timeout = self.budget.timeout(5) if self.budget else 5
+        with closing(sqlite3.connect(self.path, timeout=timeout)) as db, db:
+            db.execute("PRAGMA synchronous=FULL")
+            yield db
 
     def list(self):
         with self.connect() as db:
@@ -109,7 +116,7 @@ class LocalQueue:
             raise GalleryError("当前导入器仅支持签名为 7z 的原始图包，扩展名不决定格式。")
         if source.stat().st_size < ASSET_LIMIT:
             budget.check(source.stat().st_size)
-        size, digest = source_digest(source, budget)
+        size, digest = source_digest(source, budget, report=True)
         job_id = album_id + "-" + digest
         status = "oversize" if size >= ASSET_LIMIT else "registered"
         if VOLUME.fullmatch(source.name):
@@ -123,7 +130,7 @@ class LocalQueue:
             current = json.loads(db.execute("SELECT body FROM jobs WHERE id=?", (job_id,)).fetchone()[0])
         # A duplicate must never reset another process's live progress or failure.
         if not inserted and current["source"] != str(source) and not Path(current["source"]).exists():
-            with process_lock(self.path.with_suffix(".worker")):
+            with process_lock(self.path.with_suffix(".worker"), budget):
                 current = next(j for j in self.list() if j["id"] == job_id)
                 current["source"] = str(source)
                 self.put(current)
@@ -272,24 +279,69 @@ def remember_remote_cooldown(queue, error):
         queue.set_meta("remoteCooldownUntil", time.time() + error.delay)
 
 
+def has_cloud_receipt(job):
+    return any(job.get(key) is not None for key in ("cloud", "staging", "remoteVerifiedAt"))
+
+
+def source_lane(job):
+    volume = VOLUME.fullmatch(Path(job["source"]).name)
+    if volume:
+        return "multipart" if int(volume[2]) == 1 else "invalid"
+    return "oversize" if job["size"] >= ASSET_LIMIT else "cloud"
+
+
+def local_candidates(queue):
+    candidates = []
+    for job in queue.list():
+        lane = source_lane(job)
+        if lane not in ("multipart", "oversize") or job.get("lane", lane) != lane or has_cloud_receipt(job):
+            continue
+        if job["status"] in (lane, "failed", "processing", "local_processing"):
+            candidates.append(job)
+    return candidates
+
+
+def recoverable_upload(job):
+    # Legacy local processing shared its status with Actions. Only recover
+    # unregistered ordinary sources after the authoritative remote lookup.
+    return (job["status"] in ("processing", "prepared") and not has_cloud_receipt(job)
+            and source_lane(job) == "cloud" and job.get("lane", "cloud") == "cloud")
+
+
+def restore_local_upload(queue, job, budget):
+    """Called under the worker lock only after confirming remote absence."""
+    if not recoverable_upload(job):
+        return
+    if source_digest(Path(job["source"]), budget, report=True) != (job["size"], job["sha256"]):
+        raise GalleryError("源文件已变化，保留原任务。")
+    job.update(status="registered", failure=None)
+    queue.put(job)
+
+
 def upload_pending(queue, budget, progress=None, *, selected=None, failed_only=False, dispatch_after=True):
-    if progress is None:
-        progress = lambda message: print(message, flush=True)
     github = GitHub(budget)
     cloud = CloudQueue(github)
     outcomes = []
     dispatch = False
-    with process_lock(queue.path.with_suffix(".worker")):
+    with process_lock(queue.path.with_suffix(".worker"), budget):
         check_remote_cooldown(queue)
+        candidates = []
         for job in queue.list():
             if selected is not None and job["id"] not in selected:
                 continue
-            if job.get("lane") in ("oversize", "multipart") or job["size"] >= ASSET_LIMIT:
+            if job.get("lane") in ("oversize", "multipart") or source_lane(job) != "cloud":
                 continue
             if failed_only and job["status"] not in ("failed", "uploading", "staged"):
                 continue
-            if selected is None and not failed_only and job["status"] not in ("registered", "uploading", "staged"):
+            if (selected is None and not failed_only and not recoverable_upload(job)
+                    and job["status"] not in ("registered", "uploading", "staged")):
                 continue
+            candidates.append(job)
+        if not candidates:
+            budget.progress.phase("没有可上传的任务")
+        for number, job in enumerate(candidates, 1):
+            budget.progress.task = f"任务 {number}/{len(candidates)} · 相册 {job['album']}"
+            budget.progress.phase("核对云端源包回执", Path(job["source"]).name)
             try:
                 budget.check()
                 remote = cloud.read()[0]["jobs"].get(job["id"])
@@ -308,6 +360,11 @@ def upload_pending(queue, budget, progress=None, *, selected=None, failed_only=F
                     break
                 outcomes.append({"album": job["album"], "action": "registered", "status": remote["status"]})
                 dispatch |= remote["status"] == "queued"
+                continue
+            try:
+                restore_local_upload(queue, job, budget)
+            except (GalleryError, OSError) as error:
+                outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
                 continue
             if job["status"] not in ("registered", "uploading", "staged", "failed"):
                 continue
@@ -332,11 +389,15 @@ def upload_pending(queue, budget, progress=None, *, selected=None, failed_only=F
             try:
                 job.update(status="uploading", attempts=job["attempts"] + 1, failure=None)
                 queue.put(job)
+                budget.progress.phase("暂存源包到 GitHub", Path(job["source"]).name)
                 def on_progress(value):
                     job["progress"] = value
                     queue.put(job)
-                    progress(f"相册 {job['album']} 上传 {100 * value['bytes'] / value['total']:.1f}% "
-                             f"{value['bytesPerSecond'] / 1024**2:.2f} MiB/s")
+                    budget.progress.update(value["bytes"], value["total"], name=Path(job["source"]).name,
+                                           unit="B", transfer=True)
+                    if progress is not None:
+                        progress(f"相册 {job['album']} 上传 {100 * value['bytes'] / value['total']:.1f}% "
+                                 f"{value['bytesPerSecond'] / 1024**2:.2f} MiB/s")
                 job["staging"] = github.stage(Path(job["source"]), job["album"], job["size"],
                                               job["sha256"], on_progress, receipt=job.get("staging"),
                                               on_action=actions.append)
@@ -371,29 +432,68 @@ def upload_pending(queue, budget, progress=None, *, selected=None, failed_only=F
     return {"tasks": queue.list(), "outcomes": outcomes}
 
 
-def local_process(queue, budget, work, password_file=None):
+def local_process(queue, budget, work, password_file=None, *, selected=None):
+    progress = budget.progress
+    progress.phase("查找可本地处理的任务")
+    ids = list(dict.fromkeys(selected or []))
+
+    def pending():
+        eligible = {job["id"]: job for job in local_candidates(queue)}
+        if not ids and not eligible:
+            return []
+        if not ids:
+            raise GalleryError("请用 --job 或 --local-jobs 明确指定本地任务。")
+        if any(key not in eligible for key in ids):
+            raise GalleryError("所选任务不存在或已不可本地处理，请重新查看 queue disk。")
+        return [eligible[key] for key in ids]
+
     results = []
-    with process_lock(queue.path.with_suffix(".worker")):
-        for job in queue.list():
-            if job["status"] in TERMINAL or job["status"] in ("queued", "paused"):
-                continue
+    if not pending():
+        progress.phase("没有可本地处理的任务")
+        return {"results": results}
+    progress.phase("检查密码文件")
+    password = password_value(password_file)
+    with process_lock(queue.path.with_suffix(".worker"), budget):
+        jobs = pending()
+        for number, job in enumerate(jobs, 1):
+            progress.task = f"任务 {number}/{len(jobs)} · 相册 {job['album']}"
+            source = Path(job["source"])
+            started = False
             try:
-                if source_digest(Path(job["source"]), budget) != (job["size"], job["sha256"]):
+                progress.phase("校验本地源包 SHA-256", source.name)
+                if source_lane(job) == "multipart" and len(archive_parts(source)) < 2:
+                    raise GalleryError("仅找到首卷，请核对原始分卷。")
+                if source_digest(source, budget, report=True) != (job["size"], job["sha256"]):
                     raise GalleryError("源文件已变化，停止本地处理。")
                 batch = work / job["id"] / job["album"]
-                job.update(status="processing", attempts=job["attempts"] + 1)
+                job.update(status="local_processing", attempts=job["attempts"] + 1)
                 queue.put(job)
+                started = True
                 if not (batch / "prepared/index.json").exists():
-                    prepare(Path(job["source"]), batch, job["album"], None, job["label"],
-                            password_value(password_file), budget, 3)
+                    prepare(source, batch, job["album"], None, job["label"], password, budget, 3)
                 index, assets = verify_prepared(batch, budget)
+                budget.check_time()
                 job.update(status="prepared", prepared=str(batch), photos=len(index["albums"][0]["photos"]),
                            assets=len(assets), failure=None)
                 queue.put(job)
                 results.append({"id": job["id"], "verified": "local", "assets": len(assets)})
+                progress.phase("本地任务已准备并核验", f"{len(assets)} 个附件")
+            except KeyboardInterrupt:
+                if started:
+                    # An expired budget may prevent writing a failure receipt;
+                    # the already committed local_processing state is retryable.
+                    try:
+                        queue.patch_fields(job["id"], {"status": "failed", "failure": "本地处理已中断，可重试。"})
+                    except (GalleryError, OSError, sqlite3.Error):
+                        pass
+                raise
             except (GalleryError, OSError, ValueError, KeyError) as error:
                 job.update(status="failed", failure=safe_failure(error))
-                queue.put(job)
+                try:
+                    queue.put(job)
+                except GalleryError:
+                    # The time budget expired; retain the last committed state.
+                    pass
                 raise
     return {"results": results}
 
@@ -403,15 +503,15 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
     snapshots = cloud.read()[0]["jobs"]
     if selected and selected not in snapshots:
         raise GalleryError("指定真实验收任务尚未登记。")
-    for job_id, snapshot in snapshots.items():
-        if selected and selected != job_id:
-            continue
-        if snapshot["status"] in TERMINAL | {"pending_index", "blocked", "paused", "failed"} or snapshot.get("retryAfter", 0) > time.time():
-            continue
-        if snapshot.get("leaseUntil", 0) > time.time():
+    candidates = [(job_id, snapshot) for job_id, snapshot in snapshots.items() if not selected or selected == job_id]
+    for number, (job_id, snapshot) in enumerate(candidates, 1):
+        if (snapshot["status"] in TERMINAL | {"pending_index", "blocked", "paused", "failed"}
+                or snapshot.get("retryAfter", 0) > time.time() or snapshot.get("leaseUntil", 0) > time.time()):
             continue
         if time.monotonic() >= budget.deadline:
             break
+        budget.progress.task = f"任务 {number}/{len(candidates)} · 相册 {snapshot['album']}"
+        budget.progress.phase("领取云端任务")
         job = cloud.claim(job_id, owner)
         try:
             source = work / job_id / "source.7z"
@@ -451,6 +551,8 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
         except (GalleryError, OSError, ValueError, KeyError) as error:
             cloud.patch(job_id, status="failed", failure=safe_failure(error), leaseUntil=0,
                         retryAfter=time.time() + max(getattr(error, "delay", 0), min(3600, 60 * 2 ** min(job["attempts"], 6))))
+    budget.progress.task = ""
+    budget.progress.phase("读取云端任务结果")
     return {"jobs": cloud.read()[0]["jobs"]}
 
 
@@ -569,7 +671,7 @@ def retry(queue, github=None, *, summary=False, dispatch_after=True):
         local_ids = []
         verified = {}
         deferred_ids = set()
-        with process_lock(queue.path.with_suffix(".worker")):
+        with process_lock(queue.path.with_suffix(".worker"), github.budget):
             for job in queue.list():
                 if job["status"] not in ("failed", "uploading", "staged"):
                     continue
@@ -618,7 +720,7 @@ def retry(queue, github=None, *, summary=False, dispatch_after=True):
         updated = cloud.change(update)["jobs"]
         if retried:
             retried_ids = {item["id"] for item in retried}
-            with process_lock(queue.path.with_suffix(".worker")):
+            with process_lock(queue.path.with_suffix(".worker"), github.budget):
                 for job in queue.list():
                     if job["id"] in retried_ids:
                         sync_remote_job(queue, github, job, updated[job["id"]])
@@ -629,7 +731,7 @@ def retry(queue, github=None, *, summary=False, dispatch_after=True):
         if dispatch_after:
             dispatch_queue(queue, github)
     else:
-        with process_lock(queue.path.with_suffix(".worker")):
+        with process_lock(queue.path.with_suffix(".worker"), queue.budget):
             for job in queue.list():
                 if job["status"] == "failed" and job.get("retryAfter", 0) <= time.time():
                     job.update(status="registered", failure=None)
@@ -678,7 +780,7 @@ def cleanup_check(queue, github, job_id, recovery=None):
 def clean_download(queue, github, job_id, recovery, confirmation):
     if confirmation != job_id:
         raise GalleryError("清理确认与原任务不一致；未删除。")
-    with process_lock(queue.path.with_suffix(".worker")):
+    with process_lock(queue.path.with_suffix(".worker"), github.budget):
         evidence = cleanup_check(queue, github, job_id, recovery)
         source = Path(evidence["source"])
         # Delete exactly the explicitly confirmed file, never a directory or historical asset.

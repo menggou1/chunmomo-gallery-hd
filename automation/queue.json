@@ -4048,14 +4048,16 @@
         "sha256": "55f6b9085231f1dfc405af3fd05ee52546ff134fde329eb2f422cb663671b1d1",
         "draft": true
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798597877.9517236,
+      "leaseUntil": 0,
       "owner": "52646290166",
       "targetTag": "album-138-hd-v1",
-      "updated": 1798582633.023028
+      "updated": 1798591044.486702,
+      "candidate": "automation/candidates/138-55f6b9085231f1dfc405af3fd05ee52546ff134fde329eb2f422cb663671b1d1.json",
+      "publicAcceptance": "pending_index"
     }
   },
   "deployments": {

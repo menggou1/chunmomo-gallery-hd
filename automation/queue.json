@@ -4151,10 +4151,10 @@
         "sha256": "d093f0e95493d128c0f25b13beedd6804dca59e40ce13c1556f8fcf6195e6d5e",
         "draft": true
       },
-      "status": "failed",
+      "status": "queued",
       "attempts": 1,
       "retryAfter": 1798638947.1986601,
-      "failure": "远端附件 103-original.jpg 为非零字节或大小未知的 starter，保留并停止；请核查原始回执。",
+      "failure": null,
       "leaseUntil": 0,
       "owner": "52757673219",
       "targetTag": "album-158-hd-v1",

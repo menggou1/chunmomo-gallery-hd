@@ -4322,14 +4322,16 @@
         "sha256": "ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2",
         "draft": true
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798652921.7555432,
+      "leaseUntil": 0,
       "owner": "52780471935",
       "targetTag": "album-165-hd-v1",
-      "updated": 1798645936.7502608
+      "updated": 1798646362.5785732,
+      "candidate": "automation/candidates/165-ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2.json",
+      "publicAcceptance": "pending_index"
     },
     "166-42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a": {
       "id": "166-42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a",

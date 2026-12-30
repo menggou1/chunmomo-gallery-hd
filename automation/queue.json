@@ -4500,10 +4500,10 @@
         "draft": true
       },
       "status": "processing",
-      "attempts": 1,
+      "attempts": 2,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798669955.5199966,
+      "leaseUntil": 1798677928.1140072,
       "owner": "52813388098",
       "targetTag": "album-172-hd-v1",
       "updated": 1798663286.9479983

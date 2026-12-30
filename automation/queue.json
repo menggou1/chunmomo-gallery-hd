@@ -4222,10 +4222,12 @@
         "sha256": "e7bd86bf74f3fad9a9c3acf0234becf98a73dce9f9e988ad77b6dd1ce8abdfe4",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798648120.2249403,
+      "owner": "52757673219"
     },
     "162-17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2": {
       "id": "162-17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2",

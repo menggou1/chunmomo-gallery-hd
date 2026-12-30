@@ -54,6 +54,8 @@ def parser():
     for name, help_text in batch_commands.items():
         task = commands.add_parser(name, help=help_text)
         task.add_argument("--batch", required=True, type=batch_id)
+        if name == "publish":
+            task.add_argument("--recover-starters", action="store_true", help="核验并备份后替换同名异常 starter")
         if name in ("publish", "index-release"):
             task.add_argument("--release", required=True)
             task.add_argument("--index", type=Path, default=INDEX)
@@ -75,7 +77,7 @@ def parser():
     task.add_argument("--album", type=batch_id, required=True)
     task.add_argument("--source-label", choices=LABELS, required=True)
     task = commands.add_parser("queue", help="持久化队列及自动化入口")
-    task.add_argument("operation", choices=("add", "upload", "local", "status", "cloud-status", "retry", "cloud",
+    task.add_argument("operation", choices=("add", "upload", "local", "publish-local", "status", "cloud-status", "retry", "cloud",
                                             "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check", "draft-diagnose", "draft-import"))
     task.add_argument("files", nargs="*", type=Path)
     task.add_argument("--database", type=Path)
@@ -87,7 +89,7 @@ def parser():
     task.add_argument("--upload-jobs", nargs="+")
     task.add_argument("--tag")
     task.add_argument("--size", type=bounded(1, 2**31 - 1))
-    task.add_argument("--transfer-seconds", type=bounded(1, 86400), help="本地上传/重试时间预算")
+    task.add_argument("--transfer-seconds", type=bounded(1, 86400), help="本地上传、重试或发布的时间预算")
     task.add_argument("--recovery", type=Path)
     task.add_argument("--confirm")
     task.add_argument("--album")
@@ -133,8 +135,8 @@ def run(args, progress=SILENT, deadline=None):
     seconds = args.max_seconds
     if args.command == "queue":
         if args.transfer_seconds is not None:
-            if args.operation not in ("upload", "retry"):
-                raise GalleryError("传输预算仅用于本地上传和重试。")
+            if args.operation not in ("upload", "retry", "publish-local"):
+                raise GalleryError("传输预算仅用于本地上传、重试和发布。")
             seconds = args.transfer_seconds
     budget = Budget(budget_root, args.max_write_gib * GIB, seconds, progress=progress, deadline=deadline)
     if args.command == "queue":
@@ -182,7 +184,8 @@ def run(args, progress=SILENT, deadline=None):
             index, assets = verify_prepared(batch, budget)
         return {"verified": "local", "batch": args.batch, "photos": len(index["albums"][0]["photos"]), "assets": len(assets)}
     if args.command in ("publish", "index-release"):
-        release = GitHubRelease(args.release, budget)
+        release = GitHubRelease(args.release, budget, recovery=work / "recovery"
+                                if getattr(args, "recover_starters", False) else None)
         if args.index.resolve().is_relative_to(batch):
             raise GalleryError("公开索引必须位于批次工作目录之外。")
         index = publish(batch, args.index.resolve(), release, budget, upload_missing=args.command == "publish")
@@ -233,7 +236,7 @@ def main():
     args = parser().parse_args()
     operation = getattr(args, "operation", "")
     seconds = args.max_seconds
-    if operation in ("upload", "retry") and args.transfer_seconds is not None:
+    if operation in ("upload", "retry", "publish-local") and args.transfer_seconds is not None:
         seconds = args.transfer_seconds
     command_name = " ".join(filter(None, (args.command, operation)))
     notice(f"启动 {command_name} | 时间预算 {seconds} 秒")

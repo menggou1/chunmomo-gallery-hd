@@ -164,11 +164,35 @@ $TaskStates = @{
     oversize='超大包'; multipart='原始分卷'; paused='已暂停'
 }
 function Get-TaskState($Task) {
+    if ($Task.status -eq 'prepared' -and $Task.publication.phase) {
+        $phases = @{uploading='发布中或待续传'; verified='附件已核验，待提交'; indexed='已提交，待验证'; deploying='待部署'; deployed='已上线'}
+        if ($phases.ContainsKey($Task.publication.phase)) { return $phases[$Task.publication.phase] }
+    }
     if ($Task.status -eq 'processing' -and -not $Task.cloud -and -not $Task.staging -and -not $Task.remoteVerifiedAt) {
         return '旧版本地预处理（可能已中断）'
     }
     if ($TaskStates.ContainsKey($Task.status)) { return $TaskStates[$Task.status] }
     return $Task.status
+}
+function Publish-LocalSelection([string[]] $QueueOptions = @()) {
+    $disk = Invoke-GalleryJson (@('queue','disk') + $QueueOptions)
+    $jobs = @($disk.publishCandidates)
+    if (-not $jobs.Count) { Write-Host '没有待发布的本地核验任务。'; return }
+    for ($i = 0; $i -lt $jobs.Count; $i++) {
+        $job = $jobs[$i]
+        Write-Host ('{0}. 编号 {1}  {2} 个附件  {3}  {4}' -f ($i+1), $job.album, $job.assets, (Get-TaskState $job), $job.prepared)
+    }
+    $n = 0
+    if (-not [int]::TryParse((Read-Host '输入一个序号，回车取消'), [ref]$n) -or $n -lt 1 -or $n -gt $jobs.Count) { return }
+    $job = $jobs[$n-1]
+    Write-Host '将公开附件、提交 main 索引并部署 Pages。保留原包，备份后自动替换异常 starter。'
+    if ((Read-Host ("输入相册编号 {0} 确认，回车取消" -f $job.album)).Trim() -ne $job.album) { return }
+    try {
+        Invoke-Gallery (@('--max-write-gib','16','queue','publish-local','--transfer-seconds','21600','--job',$job.id) + $QueueOptions)
+    } catch {
+        Write-Host '未确认上线。请根据上方错误排查，恢复后从 06 → 2 选择同一任务续跑。'
+        throw
+    }
 }
 function Invoke-LocalSelection([string[]] $QueueOptions = @()) {
     $disk = Invoke-GalleryJson (@('queue','disk') + $QueueOptions)
@@ -327,7 +351,9 @@ Chunmomo Gallery HD
                     Invoke-Gallery @('queue', 'retry', '--summary', '--transfer-seconds', '21600')
                 }
                 { $_ -in '06','6' } {
-                    Invoke-LocalSelection
+                    $localAction = (Read-Host '1 本地预处理 / 2 发布已核验任务或续传 / 回车返回').Trim()
+                    if ($localAction -eq '1') { Invoke-LocalSelection }
+                    elseif ($localAction -eq '2') { Publish-LocalSelection }
                 }
                 { $_ -in '07','7' } { Show-Cloud $false }
                 { $_ -in '08','8' } { Show-Cleanup }

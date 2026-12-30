@@ -2,6 +2,12 @@
 
 资源分发许可由上传者或维护者负责。普通云端任务公开处理后的原图、预览及缩略图，源压缩包保存在非公开草稿中。历史计划的已完成功能与证据见 [专项验收](docs/acceptance/issue1.md)、[自动化验收](docs/acceptance/automation.md)、[命名迁移验收](docs/acceptance/release-naming.md) 及 [前端复刻与过滤验收](docs/acceptance/ui-parity-resource-filter.md)。
 
+## 菜单 06 发布已核验任务
+
+- 入口为 06 → 2，选择一个任务并输入编号确认。复用原 Release，先形成独立候选，再按最新 main 非强制提交，逐一核对 Verify 和 Pages 的提交 SHA。操作和恢复见 [人工操作手册](docs/OPERATIONS.md#菜单-06-发布与恢复)。
+- 137 的 194 张图片、582 个附件通过本地核验。真实网络中断期间复现非零 starter，已实测同名备份、二次核对、定向替换和等待后补传。下文历史零字节规则仍适用于未开启异常恢复的命令。
+- 137 使用原 Release 续传，582 份附件已核验。索引提交 `d6f38cf` 仅新增 137，其余 157 册内容不变。[Verify](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/52724243782) 及 [Pages](https://github.com/menggou1/chunmomo-gallery-hd/actions/runs/52724527781) 均成功。Edge 实测页面、索引、相册接口 HTTP 200，渲染 194 张并抽查缩略图加载。菜单 06 不再列出已上线的 137。
+
 ## 菜单 06 本地处理范围
 
 - 菜单和 CLI 共用候选列表，按任务 ID 选择并在锁内复查。普通包的旧版本地状态在正常上传时核对远端，再按原包摘要恢复。操作见 [人工操作手册](docs/OPERATIONS.md)。

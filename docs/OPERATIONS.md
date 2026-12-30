@@ -80,7 +80,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\manage.ps1
 | 03 队列概览与查询 | 本地持久化状态；重开工具不丢任务 |
 | 04 云端队列管理 | 同步云端状态，选P/R及列表序号暂停/恢复未领取任务 |
 | 05 重试失败任务 | 仅重试等待期已到的任务；不绕过限流 |
-| 06 超大压缩包处理 | 列出可处理的超大包和原始分卷，按序号单选或多选（逗号或空格分隔），输入 1 确认后再提供密码文件。回车取消，无候选直接返回 |
+| 06 超大压缩包处理 | 1 本地预处理，2 发布已核验任务或续传。预处理列出超大包和原始分卷，按序号单选或多选（逗号或空格分隔），输入 1 确认后再提供密码文件。回车取消，无候选直接返回 |
 | 07 索引与部署状态 | 显示索引提交及部署派发状态；dispatched 不等于部署成功 |
 | 08 磁盘空间及安全清理 | 自动核验远端独立恢复来源，再逐文件确认 |
 | 09 操作手册 | 打开本文件 |
@@ -383,7 +383,42 @@ Copy-Item -Path 'site/*' -Destination dist/layout-review-new -Force
 
 相册 Release Tag 为 `album-<相册ID>-hd-v<修订号>`。内容改变使用下一修订号，保留历史附件及索引；同名同摘要附件可复用，同名不同内容停止并保留记录。日常自动发布、索引、部署由队列处理。旧摘要命名索引保持读取兼容，新发布遵循编号规则。
 
-相册附件续传先核验本地准备回执及远端已有附件。仅当同名附件的 GitHub 状态为 `starter` 且大小精确为 0 字节，才按附件 ID 再次查询确认并清理该占位项。单附件每次发布最多上传 3 次；遇到网络中断或 HTTP 502/503/504，记录当次失败，重新查询远端状态后决定复用、清理占位项或补传。遇到限流、查询或清理失败、非零字节 starter、已上传但校验不符的附件时停止并保留失败信息。所有附件验证成功后才写入候选索引。使用[原队列重试入口](#源包传输与草稿诊断)恢复；远端清理及重传实测待有符合条件的真实样本后验收。
+默认发布只自动清理确认的零字节 starter。菜单 06 的公开发布另支持下述本地恢复策略，普通云端任务不受影响。
+
+### 菜单 06 发布与恢复
+
+1. 在仓库根目录启动管理工具。确认 GitHub CLI 已登录有 Release、main 写入和 Actions 调度权限的维护账号，ExifTool 及视频工具已就绪。
+2. 初次处理选择 06 → 1，指定原包任务并输入密码文件路径。已有本地核验结果时直接进入 06 → 2，不需要再次解压或输入密码。
+3. 在 **发布已核验任务或续传** 选择一个序号，核对路径和附件数。输入完整相册编号确认公开，回车取消。保留原包，公开的是生成的附件。首次使用规范标签 album-编号-hd-v1，续传沿用批次标签。
+4. 等待附件核验、独立候选生成、索引提交、Verify 和 Pages。成功输出 release、commit、verify、pages。菜单 03 可查看发布阶段，已上线项不再列入待发布列表。工具通过 GitHub API 提交到最新 main，不覆盖本地工作区。需要同步时在干净的 main 执行 git pull --ff-only。
+5. 中断或达到 6 小时预算后，从 06 → 2 重新选择同一任务。已上传且摘要匹配的附件会复用。限流按提示等待，云端写任务活动时等它结束，工作流失败时先检查运行链接。不同内容的同编号索引、已上传但摘要不符、缺失本地附件或回执不一致都会停止，请保留现场核对，不要另建 Release。菜单 05 不负责这类任务。
+
+```powershell
+.\manage.ps1
+# 也可用 CLI 直接完成同一流程
+$py = '.\.gallery\venv\Scripts\python.exe'
+$items = (& $py -m gallery_hd queue disk | ConvertFrom-Json).publishCandidates
+$items | Format-List album,assets,prepared,id,publication
+$id = (Read-Host '输入确认公开的单个完整任务 ID，回车取消').Trim()
+if ($id -and $id -cin $items.id) {
+    & $py -m gallery_hd --max-write-gib 16 queue publish-local --job $id --transfer-seconds 21600
+}
+```
+
+异常恢复仅处理本次清单中同名的 starter。非零项须无远端摘要，本地附件与独立恢复副本均通过大小和 SHA-256 核验，回执保存在批次上级 recovery/标签/附件ID。按 ID 重查状态、时间、大小、摘要、名称未变后才删除并补传。每轮单附件最多尝试 3 次，连接中断或 HTTP 408、500、502、503、504 后重新查询。启用恢复时，连续中断会等待 60 秒，再补传一轮。菜单发布对暂时性网络故障最多启动 3 次完整流程，共用时间预算，失败详情输出到终端。若清理后断线，下一次按远端实际状态续跑。
+
+CLI 前须将仓库 .gallery/tools 下 ExifTool 和 FFmpeg 的可执行文件目录加入 PATH，菜单会自动查找。仅需上传并生成独立候选的高级操作如下。预期输出 phase 为 indexed，此处只代表候选已写入。失败后使用相同目录和标签重试，继续上线仍可使用 06 → 2。
+
+```powershell
+# $item 为上面已核实的本地候选任务
+$item = $items | Where-Object id -eq $id
+if ($item) {
+    $work = Split-Path $item.prepared -Parent
+    $tag = "album-$($item.album)-hd-v1"  # 已有标签时沿用 state.json 的 release
+    & $py -m gallery_hd --work $work --max-seconds 3600 publish --batch $item.album --release $tag --index "$work/candidate$($item.album).json" --recover-starters
+}
+```
+
 
 需要恢复历史索引时，先从 Git 读取当时的完整索引至独立文件，再确认实际附件及格式，复核当前过滤规则，按 [高级操作与部署](#高级操作与部署) 处理。002 的具体迁移、下载验证及失败记录见 [命名迁移验收](acceptance/release-naming.md)。
 

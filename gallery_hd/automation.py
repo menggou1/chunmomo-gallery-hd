@@ -58,10 +58,16 @@ def run_queue(args, work, budget):
         return {"enqueued": result}
     if op == "status":
         return {"tasks": queue.list(), "rejected": queue.rejections(), "metadata": queue.metadata()}
+    if op == "publish-local":
+        from .local_publish import publish_local
+        if args.files or args.upload_jobs or not args.job:
+            raise GalleryError("请使用 --job 指定一个已核验的任务。")
+        return publish_local(queue, work, budget, args.job)
     if op == "disk":
+        from .local_publish import candidates
         usage = shutil.disk_usage(work)
         return {"freeBytes": usage.free, "totalBytes": usage.total,
-                "localCandidates": local_candidates(queue),
+                "localCandidates": local_candidates(queue), "publishCandidates": candidates(queue),
                 "oversize": [j for j in queue.list() if j.get("lane") in ("oversize", "multipart") or j["status"] in ("oversize", "multipart")],
                 "cleanup": "先核验远端及独立恢复来源，仅明确确认后删除单个下载副本；保留远端原包。"}
     if op == "local":

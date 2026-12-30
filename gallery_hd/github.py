@@ -17,6 +17,10 @@ from .release import API, NoRedirect, UploadStream, gh_token, retry_delay
 from .storage import ASSET_LIMIT, CHUNK, GalleryError, file_digest
 
 
+class NetworkInterrupted(GalleryError):
+    pass
+
+
 class RemoteError(GalleryError):
     def __init__(self, code, delay=0):
         self.code, self.delay = code, delay
@@ -94,8 +98,8 @@ class GitHub:
                     raise RemoteError(error.code, delay) from None
             except (OSError, URLError, ValueError) as error:
                 if isinstance(getattr(error, "reason", error), TimeoutError):
-                    raise GalleryError("GitHub 网络请求超时；请检查连接后重试。") from None
-                raise GalleryError("GitHub 网络请求中断；状态已保留，请恢复后重试。") from None
+                    raise NetworkInterrupted("GitHub 网络请求超时；请检查连接后重试。") from None
+                raise NetworkInterrupted("GitHub 网络请求中断；状态已保留，请恢复后重试。") from None
             finally:
                 if source:
                     source.close()

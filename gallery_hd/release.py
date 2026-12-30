@@ -15,7 +15,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .catalog import INDEX, REPOSITORY, TAG, album_revision_sha, asset_name, empty_index, merge_album, valid_release_url, validate_index
 from .download import read_chunks
 from .processor import record_state, verify_prepared
-from .storage import GalleryError, exclusive, read_json, write_json
+from .storage import GalleryError, exclusive, file_digest, read_json, write_json
 
 API = f"https://api.github.com/repos/{REPOSITORY}"
 MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4"}
@@ -28,12 +28,23 @@ class ReleaseRateLimit(GalleryError):
         super().__init__(f"GitHub 限流，请至少等待 {delay} 秒后重试。")
 
 
-class UploadInterrupted(GalleryError):
+class ReleaseInterrupted(GalleryError):
+    pass
+
+
+class UploadInterrupted(ReleaseInterrupted):
     pass
 
 
 def empty_starter(asset):
     return asset.get("state") == "starter" and type(asset.get("size")) is int and asset["size"] == 0
+
+
+def repairable(asset, recover_nonzero):
+    return empty_starter(asset) or (
+        recover_nonzero and asset.get("state") == "starter"
+        and type(asset.get("size")) is int and asset["size"] > 0
+        and asset.get("digest") is None)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -94,7 +105,8 @@ def retry_delay(error):
 
 
 class GitHubRelease:
-    def __init__(self, tag, budget):
+    def __init__(self, tag, budget, *, recovery=None):
+        self.recovery = recovery
         if not TAG.fullmatch(tag):
             raise GalleryError("Release tag 仅支持字母、数字、点、下划线和连字符。")
         self.tag = tag
@@ -134,11 +146,20 @@ class GitHubRelease:
                             self.budget.progress.phase("重试 GitHub Release 查询")
                             continue
                         raise ReleaseRateLimit(delay) from None
-                    if path is not None and error.code in (502, 503, 504):
-                        raise UploadInterrupted(f"GitHub 上传返回 HTTP {error.code}。") from None
+                    if error.code in (408, 500, 502, 503, 504):
+                        if path is not None:
+                            raise UploadInterrupted(f"GitHub 上传返回 HTTP {error.code}。") from None
+                        if attempt + 1 < attempts:
+                            logging.warning("Release 查询 HTTP %s，5 秒后重试一次。", error.code)
+                            time.sleep(self.budget.timeout(5))
+                            continue
                     raise GalleryError(f"GitHub 返回 HTTP {error.code}，请检查权限、Release 和同名附件。") from None
             except (OSError, URLError, ValueError, HTTPException):
-                error_type = UploadInterrupted if path is not None else GalleryError
+                if attempt + 1 < attempts:
+                    logging.warning("Release 查询中断，5 秒后重试一次。")
+                    time.sleep(self.budget.timeout(5))
+                    continue
+                error_type = UploadInterrupted if path is not None else ReleaseInterrupted
                 raise error_type("GitHub 请求中断或返回无效数据；请检查网络后重试核对。") from None
 
     def open_json(self, url, source=None, length=None, mime=None, *, method="GET"):
@@ -151,7 +172,7 @@ class GitHubRelease:
         if source is not None:
             headers.update({"Content-Length": str(length), "Content-Type": mime})
         request = Request(url, data=source, headers=headers, method=method)
-        with self.opener.open(request, timeout=self.budget.timeout()) as response:
+        with self.opener.open(request, timeout=self.budget.timeout(120 if source is not None else 30)) as response:
             raw = b"".join(read_chunks(response, self.budget, 8 * 1024 ** 2 + 1))
             if len(raw) > 8 * 1024 ** 2:
                 raise GalleryError("GitHub Release 响应超过容量上限。")
@@ -192,6 +213,31 @@ class GitHubRelease:
         logging.warning("清理远端零字节 starter 附件 %s（ID %s）", name, asset["id"])
         self.request(endpoint, method="DELETE")
 
+    def replace_starter(self, path, expected, asset):
+        if empty_starter(asset):
+            return self.delete_empty_starter(path.name, asset)
+        if not repairable(asset, self.recovery is not None) or asset["name"] != path.name:
+            raise GalleryError("附件不符合占位恢复条件。")
+        directory = self.recovery / self.tag / str(int(asset["id"]))
+        directory.mkdir(parents=True, exist_ok=True)
+        backup = directory / path.name
+        identity = (expected["bytes"], expected["sha256"])
+        if file_digest(path, self.budget) != identity:
+            raise GalleryError("本地附件已变化，停止恢复。")
+        if not backup.exists():
+            self.budget.consume(identity[0], directory=directory)
+            with path.open("rb") as source, backup.open("xb") as target:
+                shutil.copyfileobj(source, target)
+        if backup.samefile(path) or file_digest(backup, self.budget) != identity:
+            raise GalleryError("恢复副本核验失败，保留远端附件。")
+        write_json(directory / "receipt.json", {"asset": asset, "expected": expected})
+        endpoint = f"{API}/releases/assets/{int(asset['id'])}"
+        current = self.request(endpoint)
+        if any(current.get(k) != asset.get(k) for k in ("id", "name", "state", "size", "digest", "updated_at")):
+            raise GalleryError("远端占位已变化，停止并重新核对。")
+        logging.warning("已核验恢复副本，清理 starter %s，ID %s", path.name, asset["id"])
+        self.request(endpoint, method="DELETE")
+
 
 def verified_url(tag, name, actual, expected, *, allow_missing_digest=False):
     if actual and actual.get("state") == "starter" and not empty_starter(actual):
@@ -219,18 +265,19 @@ def verify_remote(release, assets, *, allow_missing_digest=False):
 def upload_with_recovery(release, path, expected, existing):
     for attempt in range(1, UPLOAD_ATTEMPTS + 1):
         if existing is not None:
-            if not empty_starter(existing):
+            if not repairable(existing, release.recovery is not None):
                 verified_url(release.tag, path.name, existing, expected)
                 return
-            release.delete_empty_starter(path.name, existing)
+            release.replace_starter(path, expected, existing)
         try:
             release.upload(path)
             return
         except UploadInterrupted as error:
             logging.warning("附件 %s 第 %s/%s 次上传失败：%s", path.name, attempt, UPLOAD_ATTEMPTS, error)
+            time.sleep(release.budget.timeout(5 * attempt))
             # A lost response may still have committed the asset. Query before retrying.
             existing = release.list_assets().get(path.name)
-            if existing is not None and not empty_starter(existing):
+            if existing is not None and not repairable(existing, release.recovery is not None):
                 verified_url(release.tag, path.name, existing, expected)
                 return
             if attempt == UPLOAD_ATTEMPTS:
@@ -262,15 +309,23 @@ def publish(batch, index_path, release, budget, *, upload_missing=True):
                 record_state(batch, release=release.tag)
                 existing = release.list_assets()
                 for name in assets.keys() & existing.keys():
-                    if not empty_starter(existing[name]):
+                    if not repairable(existing[name], release.recovery is not None):
                         verified_url(release.tag, name, existing[name], assets[name])
                 budget.progress.phase("发布处理后的附件", release.tag)
                 for number, name in enumerate(sorted(assets)):
                     budget.progress.update(number, len(assets), name=name)
-                    if name in existing and not empty_starter(existing[name]):
+                    if name in existing and not repairable(existing[name], release.recovery is not None):
                         continue
                     budget.check()
-                    upload_with_recovery(release, batch / "prepared/assets" / name, assets[name], existing.get(name))
+                    path = batch / "prepared/assets" / name
+                    try:
+                        upload_with_recovery(release, path, assets[name], existing.get(name))
+                    except UploadInterrupted:
+                        if release.recovery is None:
+                            raise
+                        logging.warning("附件 %s 连续中断，等待 60 秒后重新核对并进行最后一轮补传。", name)
+                        time.sleep(budget.timeout(60))
+                        upload_with_recovery(release, path, assets[name], release.list_assets().get(name))
                 record_state(batch, "uploaded")
                 budget.progress.update(len(assets), len(assets))
             budget.progress.phase("核验已发布附件", release.tag)

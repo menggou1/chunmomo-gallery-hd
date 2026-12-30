@@ -3,13 +3,14 @@ import re
 import shutil
 import tempfile
 import time
-
-from .archives import MAGIC, prefix
-from .github import GitHub
-from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
-                    local_candidates, local_process, refresh_deployments, retry, upload_pending)
+from collections import Counter
 from pathlib import Path
 
+from .archives import MAGIC, prefix
+from .catalog import validate_index
+from .github import GitHub, StageMismatch
+from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
+                    local_candidates, local_process, refresh_deployments, retry, upload_pending)
 from .metadata import registration
 from .progress import notice
 from .storage import GalleryError, process_lock
@@ -34,6 +35,99 @@ def deployment_check(github):
                     raise GalleryError("该提交 CI 未通过，禁止部署。")
                 return {"ciVerified": expected, "run": latest["id"]}
         time.sleep(github.budget.timeout(15))
+
+
+SOURCE_TAG = re.compile(r"source-([0-9]{3,})-([0-9a-f]{64})(?:-retry-([1-9][0-9]*))?")
+
+
+def import_source(cloud, work, album, digest, receipt, *, batch=False):
+    github = cloud.github
+    with tempfile.TemporaryDirectory(dir=work) as temporary:
+        source = Path(temporary) / "source.7z"
+        github.download_stage(receipt, source)
+        if prefix(source, len(MAGIC)) != MAGIC:
+            raise StageMismatch("草稿附件不是支持的 7z 源包。")
+    github.verify_stage(receipt)
+    return cloud.register({"id": f"{album}-{digest}", "album": album,
+                           "label": registration(album), "size": receipt["size"],
+                           "sha256": digest, "staging": receipt}, unique_album=batch)
+
+
+def scan_sources(releases, state, published, assets_for):
+    jobs = state["jobs"]
+    occupied = {job["album"] for job in jobs.values()}
+    active = {key.split("-")[0] for key, claim in state.get("sourceClaims", {}).items()
+              if claim["expires"] > time.time()}
+    rows, groups = [], {}
+    for release in releases:
+        tag = release["tag_name"]
+        if not release["draft"] or not isinstance(tag, str) or not tag.startswith("source-"):
+            continue
+        row = {"releaseId": release["id"], "status": "invalid_tag"}
+        rows.append(row)
+        match = SOURCE_TAG.fullmatch(tag)
+        if not match:
+            continue
+        album, digest, retry = match.groups()
+        if album == "000" or (len(album) > 3 and album.startswith("0")):
+            continue
+        row.update(album=album, tag=tag)
+        if f"{album}-{digest}" in jobs:
+            row["status"] = "registered"
+        elif album in published:
+            row["status"] = "published"
+        elif album in occupied or album in active:
+            row["status"] = "busy"
+        else:
+            # Release listings can omit recent assets and incomplete starters.
+            asset = assets_for(release).get("source.7z")
+            if not asset:
+                row["status"] = "missing_asset"
+                continue
+            size = asset.get("size")
+            if asset.get("state") == "starter":
+                row.update(status="starter", size=size, assetId=asset["id"])
+                continue
+            if (type(size) is not int or not 0 < size < 2**31 or asset["state"] != "uploaded"
+                    or asset.get("digest") != "sha256:" + digest):
+                row["status"] = "invalid_asset"
+                continue
+            row.update(size=size, assetId=asset["id"], sha256=digest, draft=True, status="duplicate")
+            groups.setdefault(album, []).append((int(retry or 0), row))
+    for group in groups.values():
+        if len({(r["sha256"], r["size"]) for _, r in group}) != 1:
+            for _, row in group:
+                row["status"] = "conflict"
+        else:
+            max(group, key=lambda pair: (pair[0], pair[1]["releaseId"]))[1]["status"] = "eligible"
+    return rows
+
+
+def batch_sources(github, work, apply):
+    cloud = CloudQueue(github)
+    state = cloud.read()[0]
+    index, _ = github.get_file("catalog/index.json")
+    validate_index(index)
+    github.budget.progress.phase("分页扫描源包草稿")
+    rows = scan_sources(github.releases(), state, {a["id"] for a in index["albums"]}, github.assets)
+    pending = sorted((r for r in rows if r["status"] == "eligible"), key=lambda r: int(r["album"]))
+    if apply:
+        # Each successful registration is durable; a rerun will skip it.
+        for number, row in enumerate(pending, 1):
+            github.budget.progress.task = f"草稿 {number}/{len(pending)} · 相册 {row['album']}"
+            receipt = {key: row[key] for key in ("releaseId", "assetId", "tag", "size", "sha256", "draft")}
+            if row["size"] > github.budget.remaining:
+                row["status"] = "deferred"
+                notice(f"相册 {row['album']} · 本轮剩余写入预算不足，请重跑。")
+                continue
+            try:
+                job = import_source(cloud, work, row["album"], row["sha256"], receipt, batch=True)
+                row["status"] = job["status"]
+            except StageMismatch as error:
+                row.update(status="rejected", reason=str(error))
+            notice(f"相册 {row['album']} · {row['status']}")
+    return {"scanned": len(rows), "counts": dict(Counter(r["status"] for r in rows)),
+            "drafts": [r for r in rows if r["status"] not in ("registered", "published")]}
 
 
 def run_queue(args, work, budget):
@@ -78,14 +172,18 @@ def run_queue(args, work, budget):
     if op == "upload":
         return upload_pending(queue, budget, selected=args.upload_jobs or ([args.job] if args.job else None))
     github = GitHub(budget)
+    if op in ("draft-scan", "draft-import-all"):
+        if args.files or args.tag or args.size or args.job or args.album or args.upload_jobs:
+            raise GalleryError("全量扫描不接受单项筛选条件。")
+        return batch_sources(github, work, op == "draft-import-all")
     if op in ("draft-diagnose", "draft-import"):
         cloud = CloudQueue(github)
         jobs = cloud.read()[0]["jobs"]
         if op == "draft-import":
-            match = re.fullmatch(r"source-([0-9]{3,})-([0-9a-f]{64})(?:-retry-[1-9][0-9]*)?", args.tag or "")
+            match = SOURCE_TAG.fullmatch(args.tag or "")
             if not match or not args.size or args.size >= 2**31:
                 raise GalleryError("导入须提供规范草稿 Tag 和真实源包字节数。")
-            album, digest = match.groups()
+            album, digest, _ = match.groups()
             job_id = f"{album}-{digest}"
             if job_id in jobs:
                 if jobs[job_id]["size"] != args.size:
@@ -101,19 +199,12 @@ def run_queue(args, work, budget):
             github.check_asset(asset, args.size, digest)
             receipt = {"releaseId": release["id"], "assetId": asset["id"], "tag": args.tag,
                        "size": args.size, "sha256": digest, "draft": True}
-            github.verify_stage(receipt)
-            with tempfile.TemporaryDirectory(dir=work) as temporary:
-                source = Path(temporary) / "source.7z"
-                github.download_stage(receipt, source)
-                if prefix(source, len(MAGIC)) != MAGIC:
-                    raise GalleryError("草稿附件不是支持的 7z 源包。")
-            return {"existing": False, "job": cloud.register({"id": job_id, "album": album,
-                    "label": registration(album), "size": args.size, "sha256": digest, "staging": receipt})}
+            return {"existing": False, "job": import_source(cloud, work, album, digest, receipt)}
         references = {j["staging"]["assetId"]: j["id"] for j in jobs.values()}
         release_references = {j["staging"]["releaseId"]: j["id"] for j in jobs.values()}
         rows = []
         for release in github.releases():
-            match = re.fullmatch(r"source-([0-9]{3,})-([0-9a-f]{64})(?:-retry-[1-9][0-9]*)?", release["tag_name"])
+            match = SOURCE_TAG.fullmatch(release["tag_name"])
             if not match or (args.album and args.album != match[1]):
                 continue
             asset = github.assets(release).get("source.7z") or {}

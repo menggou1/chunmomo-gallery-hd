@@ -208,9 +208,14 @@ class CloudQueue:
                 del claims[job_id]
         self.change(update)
 
-    def register(self, job, *, owner=None):
+    def register(self, job, *, owner=None, unique_album=False):
         def update(value):
             claims = value.get("sourceClaims", {})
+            if unique_album and (any(j["album"] == job["album"] and j["id"] != job["id"]
+                                     for j in value["jobs"].values())
+                                 or any(k.startswith(job["album"] + "-") and c["expires"] > time.time()
+                                        for k, c in claims.items())):
+                raise StageMismatch("同编号存在其他任务或有效上传租约，跳过登记。")
             claim = claims.get(job["id"])
             if claim and claim["owner"] != owner and claim["expires"] > time.time():
                 raise GalleryError("同一源包仍有活动传输租约，暂缓登记。")

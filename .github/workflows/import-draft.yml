@@ -3,13 +3,18 @@ name: Import verified source draft
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "single 单个导入 / scan 只读预览 / all 全部合格草稿入队（后续可能公开）"
+        type: choice
+        default: single
+        options: [single, scan, all]
       tag:
-        description: Existing private source-ALBUM-SHA256 draft tag
-        required: true
+        description: "仅 single 填写私有草稿标签 source-ALBUM-SHA256"
+        required: false
         type: string
       size:
-        description: Exact source archive bytes
-        required: true
+        description: "仅 single 填写原包字节数"
+        required: false
         type: string
 
 permissions:
@@ -36,9 +41,31 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - name: Verify existing private draft and register source
+      - name: Scan or import verified private drafts
         env:
           GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
           SOURCE_TAG: ${{ inputs.tag }}
           SOURCE_SIZE: ${{ inputs.size }}
-        run: python -m gallery_hd --max-seconds 3300 queue draft-import --tag "$SOURCE_TAG" --size "$SOURCE_SIZE"
+        shell: bash
+        run: |
+          case "$MODE" in
+            single)
+              python -m gallery_hd --max-seconds 3300 queue draft-import --tag "$SOURCE_TAG" --size "$SOURCE_SIZE"
+              ;;
+            scan|all)
+              if [[ -n "$SOURCE_TAG" || -n "$SOURCE_SIZE" ]]; then
+                echo "::error::批量模式请留空 tag 和 size"
+                exit 1
+              fi
+              operation=draft-scan
+              if [[ "$MODE" == all ]]; then operation=draft-import-all; fi
+              python -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue "$operation" > "$RUNNER_TEMP/draft-report.json"
+              jq '{scanned, counts}' "$RUNNER_TEMP/draft-report.json"
+              {
+                echo '### 草稿扫描结果'
+                jq -r '"扫描数：\(.scanned)", (.counts | to_entries[] | "- \(.key)：\(.value)"), (.drafts[] | "- \(.album // .releaseId) · \(.status)")' "$RUNNER_TEMP/draft-report.json"
+              } >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *) exit 1 ;;
+          esac

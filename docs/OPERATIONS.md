@@ -29,6 +29,41 @@ gh workflow run import-draft.yml --ref main -f "tag=$tag" -f "size=$size"
 
 导入验证私有草稿、附件状态、归属、大小及摘要，首次登记实际下载核验原包；已登记直接核验现有回执并返回状态。成功后普通调度可能处理并公开图片，源包保留为草稿。失败时查看错误或 Actions 日志，保持远端附件，纠正实际输入后重试。诊断输出 releaseId、assetId、state、digestMatchesTag、referencedBy 和 releaseReferencedBy，历史草稿的删除仍需维护者独立确认并核验恢复来源。
 
+### 扫描全部源包草稿并批量入队
+
+打开 [Import verified source draft](https://github.com/menggou1/chunmomo-gallery-hd/actions/workflows/import-draft.yml)，选择 Run workflow，分支选 main。
+
+- `single` 保持原有单项操作，需要 tag 和 size。
+- `scan` 只读预览，tag 和 size 都留空。在运行摘要查看可登记编号和跳过原因。
+- `all` 重新扫描执行时的全部源包草稿，tag 和 size 都留空。确认范围内所有资源均可公开处理后再执行。扫描与执行之间新增的草稿也会参与。只需限定某一项时用 single。
+
+```powershell
+# 只读扫描
+gh workflow run import-draft.yml --ref main -f mode=scan
+gh run list --workflow import-draft.yml --limit 3
+# 确认全量导入后单独执行
+gh workflow run import-draft.yml --ref main -f mode=all
+```
+
+等价的本地命令如下，使用当前 GitHub 登录账号。云端和本地二选一，不要并发执行。
+
+```powershell
+& $py -m gallery_hd --max-seconds 600 queue draft-scan
+# 以下会实际下载核验并写入云端队列
+& $py -m gallery_hd --max-write-gib 32 --max-seconds 3300 queue draft-import-all
+```
+
+输出 scanned、counts、drafts。eligible 仅表示远端元数据符合条件。批量导入按编号依次下载私有 source.7z，核对附件归属、大小、摘要和 7z 文件头，登记成功为 queued，后续由 Drain 调度处理。无需手填大小，不新建 Release，不删除草稿。已登记（registered，含暂停和失败）及已上线（published）不重复登记。同编号同摘要优先最高 retry 版本，其余标记 duplicate。不同有效摘要冲突（conflict）、同编号已占用（busy）、starter、标签或附件异常均保留原件，核查后再处理。
+
+每次登记单独保存。网络或限流中断时查看最后成功编号，等待连接恢复或限流到期后重跑 all。达到时限或写入预算不足（deferred）也可重跑。rejected 表示回执、格式或并发检查未通过，先核对草稿再重试。工作流成功仍需查看摘要中的跳过项。队列登记不代表已上线。
+
+只读回归可用以下命令，逐一复核候选真实附件，预期显示扫描统计及 OK。若扫描期间草稿发生变化或连接中断，保留现场并稍后复查。
+
+```powershell
+$env:GALLERY_DRAFT_SCAN_LIVE = '1'
+try { & $py -m unittest tests.test_draft_import -v } finally { Remove-Item Env:GALLERY_DRAFT_SCAN_LIVE }
+```
+
 只读真实队列回归可运行 `& $py -m tests.issue1_acceptance --database .gallery/queue.sqlite3 --work work/issue1-retry-check`。预期 passed=True，输出报告包含 005 历史附件和 007/008 暂停状态；失败记录在同一工作目录，检查实际远端元数据后使用新工作目录重跑。仅复制实际本地队列用于状态故障注入，不写远端队列或上传。
 
 图片过滤与生成共用静态主帧策略。MPO 使用首帧计算指纹并制作预览和缩略图，原件字节完整保留。其他多帧动画报错。默认 105000000 像素，可在本地使用 `$env:GALLERY_MAX_IMAGE_PIXELS = '90000000'` 降低阈值，允许的最大配置为 110000000。内存按每像素 16 字节估计，默认 2048 MiB，可通过 `$env:GALLERY_IMAGE_MEMORY_MIB = '1536'` 配置 256 至 2048 MiB 的估计预算；两个限制取较小值。超限或无法解码时输出相对路径及可读取的实际格式、尺寸和帧数。真实 007/008 验收见 [专项记录](acceptance/issue1.md)。

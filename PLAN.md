@@ -2,6 +2,11 @@
 
 资源分发许可由上传者或维护者负责。普通云端任务公开处理后的原图、预览及缩略图，源压缩包保存在非公开草稿中。历史计划的已完成功能与证据见 [专项验收](docs/acceptance/issue1.md)、[自动化验收](docs/acceptance/automation.md)、[命名迁移验收](docs/acceptance/release-naming.md) 及 [前端复刻与过滤验收](docs/acceptance/ui-parity-resource-filter.md)。
 
+## 源包草稿批量导入
+
+- import-draft.yml 支持 single、scan 和 all。按页扫描后对待选草稿独立查询附件，避免列表未包含完整附件而漏判。复用单项下载核验和队列并发保护。见 [批量导入](docs/OPERATIONS.md#扫描全部源包草稿并批量入队)。
+- 真实只读扫描曾返回 187 项，其中 167 项已登记，16 项可核验，4 项 starter。数量随维护操作变化。实际批量写入及后续 Drain 待维护者选择 all 验收。
+
 ## 菜单 06 发布已核验任务
 
 - 入口为 06 → 2，选择一个任务并输入编号确认。复用原 Release，先形成独立候选，再按最新 main 非强制提交，逐一核对 Verify 和 Pages 的提交 SHA。操作和恢复见 [人工操作手册](docs/OPERATIONS.md#菜单-06-发布与恢复)。

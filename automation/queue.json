@@ -4545,10 +4545,12 @@
         "sha256": "7dc885526f100ad5e14dfc9f2c569110ee4f2545651422d4d6d192dbe3a40e62",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798673009.6658752,
+      "owner": "52813388098"
     },
     "175-098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba": {
       "id": "175-098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba",

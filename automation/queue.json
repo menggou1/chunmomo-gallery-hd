@@ -4736,6 +4736,25 @@
       "attempts": 0,
       "retryAfter": 0,
       "failure": null
+    },
+    "185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20": {
+      "id": "185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
+      "album": "185",
+      "label": "public",
+      "size": 498796066,
+      "sha256": "b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
+      "staging": {
+        "releaseId": 504050029,
+        "assetId": 972161697,
+        "tag": "source-185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
+        "size": 498796066,
+        "sha256": "b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
+        "draft": true
+      },
+      "status": "queued",
+      "attempts": 0,
+      "retryAfter": 0,
+      "failure": null
     }
   },
   "deployments": {

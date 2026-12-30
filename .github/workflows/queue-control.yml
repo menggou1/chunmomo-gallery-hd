@@ -1,0 +1,63 @@
+name: Manage gallery queue
+run-name: "Gallery queue · ${{ inputs.mode }} · ${{ inputs.apply && 'apply' || 'preview' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list 查看 / pause 暂停 / resume 恢复 / retry 重试失败"
+        type: choice
+        required: true
+        default: list
+        options: [list, pause, resume, retry]
+      target:
+        description: "相册编号或完整任务 ID。list 留空，retry 可填 all（含失败部署）"
+        type: string
+        required: false
+      apply:
+        description: "提交变更。恢复或重试将调度整个 Drain，可能公开发布"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  control:
+    if: github.repository == 'menggou1/chunmomo-gallery-hd' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: gallery-publish
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Inspect or update gallery-queue with optimistic concurrency
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ inputs.target }}
+          APPLY: ${{ inputs.apply }}
+        shell: bash
+        run: |
+          args=(--mode="$MODE" --job="$TARGET")
+          if [[ "$APPLY" == true ]]; then args+=(--apply); fi
+          python -m gallery_hd queue cloud-control "${args[@]}" > "$RUNNER_TEMP/control.json"
+          {
+            echo '### Gallery queue'
+            echo '```json'
+            jq . "$RUNNER_TEMP/control.json"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          if jq -e 'any(.outcomes[]?; .action == "deferred")' "$RUNNER_TEMP/control.json" >/dev/null; then
+            echo "::error::部分任务回执核验失败，请检查摘要及已提交结果"
+            exit 1
+          fi

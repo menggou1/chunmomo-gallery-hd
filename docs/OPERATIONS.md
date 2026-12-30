@@ -1,5 +1,41 @@
 # 人工操作手册
 
+## 在 GitHub Actions 管理云端队列
+
+日常操作直接打开 [Manage gallery queue](https://github.com/menggou1/chunmomo-gallery-hd/actions/workflows/queue-control.yml)，点 Run workflow，选择 main。先用默认 list 查看 Summary 的未完成任务和部署。再选操作，填 target，保留 apply 未勾选预览。核对后重新运行并勾选 apply 提交。每次都重新读取 gallery-queue，预览不锁定任务。
+
+| mode | target | 提交效果 |
+| --- | --- | --- |
+| list | 留空 | 只读，不能勾选 apply |
+| pause | 唯一编号（保留前导零）或完整任务 ID | 仅 queued → paused，已领取任务不能中断 |
+| resume | 同上 | 仅 paused → queued，保留 retryAfter |
+| retry | 同上 | 仅核验并重新排队指定的 failed 任务 |
+| retry | all | 核验所有失败任务，同时将到期的失败部署改为 pending |
+
+恢复或重试产生变更时会调度整个 Drain，其他符合条件的任务也可能公开发布。重试按源包草稿回执核对附件归属、大小和摘要，不处理发布端异常附件。非零字节 starter 仍需单独核查。未上传、本地中断、超大原包和原始分卷仍走各自流程。队列只认 gallery-queue，索引只认 main。开发前执行 `git pull --ff-only`，仅提交代码与文档，不将本地 JSON 覆盖到云端。
+
+Windows PowerShell 可选操作（已登录 gh，在仓库根目录运行）：
+
+```powershell
+gh workflow run queue-control.yml --ref main -f mode=list
+$target = Read-Host '输入列表中的编号或完整任务 ID，批量重试含部署填 all'
+$mode = Read-Host '输入 pause、resume 或 retry'
+gh workflow run queue-control.yml --ref main -f "mode=$mode" -f "target=$target"
+gh run list --workflow queue-control.yml --limit 5
+# 查看对应运行的 Summary，确认变更和发布范围后单独执行
+gh workflow run queue-control.yml --ref main -f "mode=$mode" -f "target=$target" -F apply=true
+```
+
+底层 CLI 使用相同参数语义，已安装依赖时可直接调用。以下默认预览，确认后才给变更命令追加 `--apply`，无需本地队列数据库。
+
+```powershell
+$py = '.gallery/venv/Scripts/python.exe'
+& $py -m gallery_hd queue cloud-control --mode list
+& $py -m gallery_hd queue cloud-control --mode $mode --job $target
+```
+
+gh 返回运行链接或调度成功提示，实际结果看 Summary。preview=true 未写入。暂停与恢复返回 previous/status，重试返回 retried、deployments 和 outcomes。cooldown 等待 retryAfter（Unix 秒），leased 等租约结束，changed 重新查看列表，deferred 核查原草稿和附件后再试。回执异常可能只提交其他合格项。编号冲突改填完整 ID。状态冲突、超时、403/429 或调度失败先查 list 和运行记录，遵守等待期。已入队但 dispatched=false 时等待定时 Drain 或手动运行 Drain，无需重新上传。误暂停用 resume，已恢复且尚未领取可再 pause。已领取或已发布不能用该入口撤销。
+
 ## 源包传输与草稿诊断
 
 菜单 01/02 仅处理本次选中的任务，05 专用于恢复失败或中断任务。上传入口先读取云端队列并核验已有回执，若云端查询异常则停止领取。已有完整草稿时补登记，不重复传输。同一源包未登记时通过云端 CAS 租约互斥，普通失败释放租约，硬中断后同一本地队列凭持久所有者恢复，其他进程等待租约到期或登记完成。菜单默认给本地传输 21600 秒，云端 Actions 仍为 3300 秒处理预算及 60 分钟硬超时。可在本地 CLI 单独调整传输预算（1 至 86400 秒）。

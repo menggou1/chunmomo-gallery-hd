@@ -238,16 +238,19 @@ class CloudQueue:
 
     def claim(self, job_id, owner):
         def update(value):
+            nonlocal claimed
             job = value["jobs"][job_id]
-            if job["status"] not in ("queued", "failed", "processing"):
-                raise GalleryError("任务已暂停、完成或等待合并。")
-            if job.get("retryAfter", 0) > time.time():
-                raise GalleryError("任务仍在限流等待期。")
-            if job.get("leaseUntil", 0) > time.time():
-                raise GalleryError("任务已被其他处理器领取。")
+            claimed = False
+            # A controller may have paused this job since Drain took its snapshot.
+            if (job["status"] not in ("queued", "processing") or job.get("retryAfter", 0) > time.time()
+                    or job.get("leaseUntil", 0) > time.time()):
+                return
+            claimed = True
             job.update(status="processing", leaseUntil=time.time() + 7200, owner=owner,
                        attempts=job["attempts"] + 1)
-        return self.change(update)["jobs"][job_id]
+        claimed = False
+        updated = self.change(update)
+        return updated["jobs"][job_id] if claimed else None
 
 
 def safe_failure(error):
@@ -518,6 +521,8 @@ def cloud_process(github, work, budget, owner, *, private_only=False, selected=N
         budget.progress.task = f"任务 {number}/{len(candidates)} · 相册 {snapshot['album']}"
         budget.progress.phase("领取云端任务")
         job = cloud.claim(job_id, owner)
+        if job is None:
+            continue
         try:
             source = work / job_id / "source.7z"
             github.download_stage(job["staging"], source)
@@ -662,6 +667,56 @@ def finalize_recorded(github, budget):
     return result
 
 
+def retry_remote(cloud, remote, outcomes, verified, deferred_ids, *, preview=None, deployments=True):
+    github = cloud.github
+    for job_id, job in remote.items():
+        if job["status"] != "failed" or job_id in deferred_ids:
+            continue
+        if job.get("leaseUntil", 0) > time.time():
+            outcomes.append({"album": job["album"], "action": "leased"})
+            continue
+        if job.get("retryAfter", 0) > time.time():
+            outcomes.append({"album": job["album"], "action": "cooldown", "retryAfter": job["retryAfter"]})
+            continue
+        if job_id not in verified:
+            try:
+                github.verify_stage(job["staging"])
+            except GalleryError as error:
+                outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
+                if not isinstance(error, StageMismatch) and getattr(error, "code", None) != 404:
+                    raise
+                continue
+            verified[job_id] = job["staging"]
+
+    retried, pending = [], []
+
+    def update(value):
+        pending.clear()
+        retried.clear()
+        for job in value["jobs"].values():
+            if (job["status"] == "failed" and job.get("retryAfter", 0) <= time.time()
+                    and job.get("leaseUntil", 0) <= time.time()
+                    and job == remote.get(job["id"]) and verified.get(job["id"]) == job["staging"]):
+                job.update(status="queued", failure=None, leaseUntil=0)
+                retried.append({"id": job["id"], "album": job["album"], "status": job["status"]})
+        if not deployments:
+            return
+        for commit, deployment in value["deployments"].items():
+            if deployment["status"] == "failed" and deployment.get("retryAfter", 0) <= time.time():
+                pending.append(commit)
+                deployment["status"] = "pending"
+    if preview is None:
+        updated = cloud.change(update)
+    else:
+        updated = copy.deepcopy(preview)
+        update(updated)
+    changed = {item["id"] for item in retried}
+    for key in verified.keys() - changed:
+        if remote[key]["status"] == "failed":
+            outcomes.append({"album": remote[key]["album"], "action": "changed"})
+    return updated["jobs"], retried, pending
+
+
 def retry(queue, github=None, *, summary=False, dispatch_after=True):
     retried = []
     outcomes = []
@@ -695,34 +750,11 @@ def retry(queue, github=None, *, summary=False, dispatch_after=True):
                     continue
                 verified[job["id"]] = registered["staging"]
                 outcomes.append({"album": job["album"], "action": "registered", "status": registered["status"]})
-        for job_id, job in remote.items():
-            if job["status"] != "failed" or job_id in deferred_ids:
-                continue
-            if job.get("retryAfter", 0) > time.time():
-                outcomes.append({"album": job["album"], "action": "cooldown", "retryAfter": job["retryAfter"]})
-                continue
-            if job_id not in verified:
-                try:
-                    github.verify_stage(job["staging"])
-                except GalleryError as error:
-                    outcomes.append({"album": job["album"], "action": "deferred", "reason": safe_failure(error)})
-                    if not isinstance(error, StageMismatch) and getattr(error, "code", None) != 404:
-                        remember_remote_cooldown(queue, error)
-                        raise
-                    continue
-                verified[job_id] = job["staging"]
-        def update(value):
-            retried.clear()
-            for job in value["jobs"].values():
-                if (job["status"] == "failed" and job.get("retryAfter", 0) <= time.time()
-                        and job.get("leaseUntil", 0) <= time.time()
-                        and verified.get(job["id"]) == job["staging"]):
-                    job.update(status="queued", failure=None, leaseUntil=0)
-                    retried.append({"id": job["id"], "album": job["album"], "status": job["status"]})
-            for deployment in value["deployments"].values():
-                if deployment["status"] == "failed" and deployment.get("retryAfter", 0) <= time.time():
-                    deployment["status"] = "pending"
-        updated = cloud.change(update)["jobs"]
+        try:
+            updated, retried, _ = retry_remote(cloud, remote, outcomes, verified, deferred_ids)
+        except GalleryError as error:
+            remember_remote_cooldown(queue, error)
+            raise
         if retried:
             retried_ids = {item["id"] for item in retried}
             with process_lock(queue.path.with_suffix(".worker"), github.budget):

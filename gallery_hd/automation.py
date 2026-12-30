@@ -1,3 +1,4 @@
+import copy
 import os
 import re
 import shutil
@@ -10,7 +11,7 @@ from .archives import MAGIC, prefix
 from .catalog import validate_index
 from .github import GitHub, StageMismatch
 from .queue import (CloudQueue, LocalQueue, clean_download, cleanup_check, cloud_process, dispatch_queue, finalize_recorded,
-                    local_candidates, local_process, refresh_deployments, retry, upload_pending)
+                    local_candidates, local_process, refresh_deployments, retry, retry_remote, upload_pending)
 from .metadata import registration
 from .progress import notice
 from .storage import GalleryError, process_lock
@@ -134,6 +135,12 @@ def run_queue(args, work, budget):
     op = args.operation
     if args.local_jobs and op != "local":
         raise GalleryError("--local-jobs 仅适用于 queue local。")
+    if op == "cloud-control":
+        if args.files or args.album or args.upload_jobs or args.database or args.tag:
+            raise GalleryError("云端控制仅接受 --mode、--job 和 --apply。")
+        return cloud_control(GitHub(budget), args.mode or "list", args.job, args.apply)
+    if args.mode or args.apply:
+        raise GalleryError("--mode 和 --apply 仅适用于 cloud-control。")
     budget.progress.phase("读取本地队列")
     queue = LocalQueue(args.database, budget=budget) if args.database else LocalQueue(budget=budget)
     if op == "add":
@@ -298,3 +305,59 @@ def run_queue(args, work, budget):
     if op == "deploy-check":
         return deployment_check(github)
     raise GalleryError("未知队列操作。")
+
+
+def cloud_control(github, mode, target, apply):
+    cloud = CloudQueue(github)
+    state, sha = cloud.read()
+    if not sha:
+        raise GalleryError("未找到云端队列。")
+    jobs = state["jobs"]
+    if mode == "list":
+        if apply or target:
+            raise GalleryError("list 只读，请留空任务并取消 apply。")
+        return {"jobs": [{k: job.get(k) for k in ("id", "status", "attempts", "retryAfter", "leaseUntil")}
+                         for job in jobs.values() if job["status"] not in ("done", "completed_private")],
+                "deployments": {k: d["status"] for k, d in state["deployments"].items()
+                                if d["status"] != "deployed"}}
+
+    result = {"mode": mode, "preview": not apply, "dispatched": False}
+    batch = mode == "retry" and target == "all"
+    if not batch:
+        matches = [key for key, job in jobs.items() if target in (key, job["album"])]
+        if len(matches) != 1:
+            raise GalleryError("请指定唯一相册编号或完整任务 ID。仅 retry 可显式指定 all。")
+        key, = matches
+        job = jobs[key]
+        jobs = {key: job}
+
+    if mode == "retry":
+        if not batch and job["status"] != "failed":
+            raise GalleryError("只能重试失败任务。")
+        outcomes = []
+        _, retried, pending = retry_remote(cloud, jobs, outcomes, {}, set(),
+                                           preview=None if apply else state, deployments=batch)
+        result.update(retried=retried, deployments=pending, outcomes=outcomes)
+        dispatch = bool(retried or pending)
+    else:
+        before, after = {"pause": ("queued", "paused"), "resume": ("paused", "queued")}[mode]
+
+        def control(value):
+            current = value["jobs"].get(key)
+            if current != job or current["status"] != before or current.get("leaseUntil", 0) > time.time():
+                raise GalleryError("任务已变化、被领取或状态不允许，请刷新列表。")
+            current["status"] = after
+
+        if apply:
+            cloud.change(control)
+        else:
+            control(copy.deepcopy(state))
+        result.update(job=key, previous=before, status=after, retryAfter=job.get("retryAfter", 0))
+        dispatch = mode == "resume"
+    if apply and dispatch:
+        try:
+            github.dispatch("queue.yml")
+        except GalleryError as error:
+            raise GalleryError("队列已更新，Drain 触发失败，请检查调度或等待定时运行。") from error
+        result["dispatched"] = True
+    return result

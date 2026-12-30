@@ -77,7 +77,7 @@ def parser():
     task.add_argument("--album", type=batch_id, required=True)
     task.add_argument("--source-label", choices=LABELS, required=True)
     task = commands.add_parser("queue", help="持久化队列及自动化入口")
-    task.add_argument("operation", choices=("add", "upload", "local", "publish-local", "status", "cloud-status", "retry", "cloud",
+    task.add_argument("operation", choices=("add", "upload", "local", "publish-local", "status", "cloud-status", "cloud-control", "retry", "cloud",
                                             "finalize", "disk", "cleanup-check", "cleanup", "restore", "pause", "resume", "deploy-check", "draft-diagnose", "draft-import", "draft-scan", "draft-import-all"))
     task.add_argument("files", nargs="*", type=Path)
     task.add_argument("--database", type=Path)
@@ -85,6 +85,8 @@ def parser():
     task.add_argument("--private-only", action="store_true")
     task.add_argument("--summary", action="store_true", help="仅输出本次云端处理摘要")
     task.add_argument("--job")
+    task.add_argument("--mode", choices=("list", "pause", "resume", "retry"))
+    task.add_argument("--apply", action="store_true", help="提交 cloud-control 变更，默认只预览")
     task.add_argument("--local-jobs", nargs="+", help="仅本地处理指定的超大包或原始分卷任务 ID")
     task.add_argument("--upload-jobs", nargs="+")
     task.add_argument("--tag")

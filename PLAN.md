@@ -2,6 +2,11 @@
 
 资源分发许可由上传者或维护者负责。普通云端任务公开处理后的原图、预览及缩略图，源压缩包保存在非公开草稿中。历史计划的已完成功能与证据见 [专项验收](docs/acceptance/issue1.md)、[自动化验收](docs/acceptance/automation.md)、[命名迁移验收](docs/acceptance/release-naming.md) 及 [前端复刻与过滤验收](docs/acceptance/ui-parity-resource-filter.md)。
 
+## 云端队列控制
+
+- [Manage gallery queue](docs/OPERATIONS.md#在-github-actions-管理云端队列) 提供只读列表、暂停、恢复、单项及批量失败重试。与 Drain 共用队列文件版本检查，独立于本地 SQLite。
+- 真实 API 已验证列表、202 暂停预览、001 已完成拒绝恢复和 158 重试预览。实际写入、并发领取、恢复后调度及失败部署重试待验收。超大包和本地传输恢复不在此范围。
+
 ## 源包草稿批量导入
 
 - import-draft.yml 支持 single、scan 和 all。按页扫描后对待选草稿独立查询附件，避免列表未包含完整附件而漏判。复用单项下载核验和队列并发保护。见 [批量导入](docs/OPERATIONS.md#扫描全部源包草稿并批量入队)。

@@ -5157,7 +5157,7 @@
         "sha256": "06f955cd14de6a28a943dd552ca771642480502d4611aa3bbc8cfd578ab37ccb",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -5166,7 +5166,8 @@
       "targetTag": "album-194-hd-v1",
       "updated": 1798696206.820447,
       "candidate": "automation/candidates/194-06f955cd14de6a28a943dd552ca771642480502d4611aa3bbc8cfd578ab37ccb.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "b68f21585e149b78eb48fae3286a41c6cd82aff1"
     },
     "195-42bcf448e1ca32a1ae58b05c02aa4a61c32b5c68500ef98c3fc28b29be7374bb": {
       "id": "195-42bcf448e1ca32a1ae58b05c02aa4a61c32b5c68500ef98c3fc28b29be7374bb",
@@ -5864,6 +5865,9 @@
       "targetSHA": "668743221ca3ef7c73874623eae98c929ca02613",
       "at": 1798693193.5561113,
       "runNotBefore": 1798693190.3566482
+    },
+    "b68f21585e149b78eb48fae3286a41c6cd82aff1": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {

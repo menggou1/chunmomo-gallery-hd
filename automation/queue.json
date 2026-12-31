@@ -5166,10 +5166,12 @@
         "sha256": "4e06ab30d6632284553d93d045e54e6746ce46b67ee50f1a80f02253d4506d41",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 0,
+      "status": "processing",
+      "attempts": 1,
       "retryAfter": 0,
-      "failure": null
+      "failure": null,
+      "leaseUntil": 1798696435.4911373,
+      "owner": "52867115167"
     }
   },
   "deployments": {

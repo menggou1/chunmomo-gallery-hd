@@ -4773,11 +4773,11 @@
         "draft": true
       },
       "status": "processing",
-      "attempts": 1,
+      "attempts": 2,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798684364.809245,
-      "owner": "52813388098",
+      "leaseUntil": 1798691998.3362224,
+      "owner": "52867115167",
       "targetTag": "album-202-hd-v1",
       "updated": 1798677596.0188591
     },

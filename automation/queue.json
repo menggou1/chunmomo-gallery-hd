@@ -4282,12 +4282,12 @@
         "sha256": "eb65bbbec93cf3311fdb9470369c4d1ec02b830e98a25458bd9d23977bc11792",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 2,
+      "status": "processing",
+      "attempts": 3,
       "retryAfter": 1798652486.8909674,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52780471935",
+      "leaseUntil": 1798706180.6516368,
+      "owner": "52916944870",
       "targetTag": "album-163-hd-v1",
       "updated": 1798652247.2386854
     },

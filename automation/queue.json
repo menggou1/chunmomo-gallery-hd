@@ -4798,12 +4798,12 @@
         "sha256": "2b75a5a74c0f1b6a8de7326ea75724ea8677d3118a52ae32026ac6083bf02015",
         "draft": true
       },
-      "status": "queued",
-      "attempts": 2,
+      "status": "processing",
+      "attempts": 3,
       "retryAfter": 1798685633.8343093,
       "failure": null,
-      "leaseUntil": 0,
-      "owner": "52867115167",
+      "leaseUntil": 1798709590.3178937,
+      "owner": "52916944870",
       "targetTag": "album-202-hd-v1",
       "updated": 1798685394.2164426
     },

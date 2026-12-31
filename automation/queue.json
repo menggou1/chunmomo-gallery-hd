@@ -4968,14 +4968,16 @@
         "sha256": "b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243",
         "draft": true
       },
-      "status": "processing",
+      "status": "pending_index",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
-      "leaseUntil": 1798690760.556224,
+      "leaseUntil": 0,
       "owner": "52867115167",
       "targetTag": "album-188-hd-v1",
-      "updated": 1798683761.6660295
+      "updated": 1798684235.894197,
+      "candidate": "automation/candidates/188-b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243.json",
+      "publicAcceptance": "pending_index"
     },
     "189-5acc14eaef54c5468c05fa72e0705c5690e46b3007c90cd59121f47278440628": {
       "id": "189-5acc14eaef54c5468c05fa72e0705c5690e46b3007c90cd59121f47278440628",

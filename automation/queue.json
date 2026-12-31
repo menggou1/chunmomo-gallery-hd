@@ -4126,7 +4126,7 @@
         "sha256": "c9698436506deaf7677caa390a5ecc49a43330ca6bd5dbfa03d36357fd5e41da",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4135,7 +4135,8 @@
       "targetTag": "album-156-hd-v1",
       "updated": 1798636857.9110725,
       "candidate": "automation/candidates/156-c9698436506deaf7677caa390a5ecc49a43330ca6bd5dbfa03d36357fd5e41da.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "158-d093f0e95493d128c0f25b13beedd6804dca59e40ce13c1556f8fcf6195e6d5e": {
       "id": "158-d093f0e95493d128c0f25b13beedd6804dca59e40ce13c1556f8fcf6195e6d5e",
@@ -4151,7 +4152,7 @@
         "sha256": "d093f0e95493d128c0f25b13beedd6804dca59e40ce13c1556f8fcf6195e6d5e",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 1798638947.1986601,
       "failure": null,
@@ -4160,7 +4161,8 @@
       "targetTag": "album-158-hd-v1",
       "updated": 1798645533.5480402,
       "candidate": "automation/candidates/158-d093f0e95493d128c0f25b13beedd6804dca59e40ce13c1556f8fcf6195e6d5e.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "159-76548fcaef8528bcc10c024d4d41d246bc7cfaf1fa4f9f0b6ee7ba8e4763feef": {
       "id": "159-76548fcaef8528bcc10c024d4d41d246bc7cfaf1fa4f9f0b6ee7ba8e4763feef",
@@ -4176,7 +4178,7 @@
         "sha256": "76548fcaef8528bcc10c024d4d41d246bc7cfaf1fa4f9f0b6ee7ba8e4763feef",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4185,7 +4187,8 @@
       "targetTag": "album-159-hd-v1",
       "updated": 1798651413.2624092,
       "candidate": "automation/candidates/159-76548fcaef8528bcc10c024d4d41d246bc7cfaf1fa4f9f0b6ee7ba8e4763feef.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "160-01ca7f67655d19953fb7e8d53d359c9fabd68c3905deb29dd56718f6c8425bde": {
       "id": "160-01ca7f67655d19953fb7e8d53d359c9fabd68c3905deb29dd56718f6c8425bde",
@@ -4201,7 +4204,7 @@
         "sha256": "01ca7f67655d19953fb7e8d53d359c9fabd68c3905deb29dd56718f6c8425bde",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4210,7 +4213,8 @@
       "targetTag": "album-160-hd-v1",
       "updated": 1798640918.089785,
       "candidate": "automation/candidates/160-01ca7f67655d19953fb7e8d53d359c9fabd68c3905deb29dd56718f6c8425bde.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "161-e7bd86bf74f3fad9a9c3acf0234becf98a73dce9f9e988ad77b6dd1ce8abdfe4": {
       "id": "161-e7bd86bf74f3fad9a9c3acf0234becf98a73dce9f9e988ad77b6dd1ce8abdfe4",
@@ -4226,7 +4230,7 @@
         "sha256": "e7bd86bf74f3fad9a9c3acf0234becf98a73dce9f9e988ad77b6dd1ce8abdfe4",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4235,7 +4239,8 @@
       "targetTag": "album-161-hd-v1",
       "updated": 1798641703.677595,
       "candidate": "automation/candidates/161-e7bd86bf74f3fad9a9c3acf0234becf98a73dce9f9e988ad77b6dd1ce8abdfe4.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "162-17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2": {
       "id": "162-17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2",
@@ -4251,7 +4256,7 @@
         "sha256": "17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4260,7 +4265,8 @@
       "targetTag": "album-162-hd-v1",
       "updated": 1798642573.21292,
       "candidate": "automation/candidates/162-17b8663d117d65b60e69594c3f9a76bd6d371881c483003dee2a394efa3561a2.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "163-eb65bbbec93cf3311fdb9470369c4d1ec02b830e98a25458bd9d23977bc11792": {
       "id": "163-eb65bbbec93cf3311fdb9470369c4d1ec02b830e98a25458bd9d23977bc11792",
@@ -4299,7 +4305,7 @@
         "sha256": "a7c934a930cd263153a3b5291dca1a69cd7d76ef95a8441fa887c245a673f874",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4308,7 +4314,8 @@
       "targetTag": "album-164-hd-v1",
       "updated": 1798645719.3752527,
       "candidate": "automation/candidates/164-a7c934a930cd263153a3b5291dca1a69cd7d76ef95a8441fa887c245a673f874.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "165-ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2": {
       "id": "165-ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2",
@@ -4324,7 +4331,7 @@
         "sha256": "ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4333,7 +4340,8 @@
       "targetTag": "album-165-hd-v1",
       "updated": 1798646362.5785732,
       "candidate": "automation/candidates/165-ad38e4cf0fb6db8d824896b04c440cd199110ef9ec503d17b64882b372215af2.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "166-42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a": {
       "id": "166-42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a",
@@ -4349,7 +4357,7 @@
         "sha256": "42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4358,7 +4366,8 @@
       "targetTag": "album-166-hd-v1",
       "updated": 1798646979.9351938,
       "candidate": "automation/candidates/166-42510e0ef6e730187208e169b84b40a50b6c2d4acd8ac97406e9e44fe5ce2b8a.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "167-d7884d1dae6db410be1ec57450658dcb2b253bdacf3af2c6d0e6859b569e210f": {
       "id": "167-d7884d1dae6db410be1ec57450658dcb2b253bdacf3af2c6d0e6859b569e210f",
@@ -4374,7 +4383,7 @@
         "sha256": "d7884d1dae6db410be1ec57450658dcb2b253bdacf3af2c6d0e6859b569e210f",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4383,7 +4392,8 @@
       "targetTag": "album-167-hd-v1",
       "updated": 1798659289.7343347,
       "candidate": "automation/candidates/167-d7884d1dae6db410be1ec57450658dcb2b253bdacf3af2c6d0e6859b569e210f.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "168-f88041dc68bbaaceeacb64c6431d799d69c219a17133b616df6d944b73a6c32d": {
       "id": "168-f88041dc68bbaaceeacb64c6431d799d69c219a17133b616df6d944b73a6c32d",
@@ -4399,7 +4409,7 @@
         "sha256": "f88041dc68bbaaceeacb64c6431d799d69c219a17133b616df6d944b73a6c32d",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4408,7 +4418,8 @@
       "targetTag": "album-168-hd-v1",
       "updated": 1798662069.6432474,
       "candidate": "automation/candidates/168-f88041dc68bbaaceeacb64c6431d799d69c219a17133b616df6d944b73a6c32d.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "169-3982bec339387a8a7877e663b217ab9d128730fbb85e79ad806400c96bd57178": {
       "id": "169-3982bec339387a8a7877e663b217ab9d128730fbb85e79ad806400c96bd57178",
@@ -4424,7 +4435,7 @@
         "sha256": "3982bec339387a8a7877e663b217ab9d128730fbb85e79ad806400c96bd57178",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4433,7 +4444,8 @@
       "targetTag": "album-169-hd-v1",
       "updated": 1798659745.5117412,
       "candidate": "automation/candidates/169-3982bec339387a8a7877e663b217ab9d128730fbb85e79ad806400c96bd57178.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "170-2026d81df6016dc4f8d7c5e0a2dc4e184512040e56a99e1f0135f952d1c78886": {
       "id": "170-2026d81df6016dc4f8d7c5e0a2dc4e184512040e56a99e1f0135f952d1c78886",
@@ -4449,7 +4461,7 @@
         "sha256": "2026d81df6016dc4f8d7c5e0a2dc4e184512040e56a99e1f0135f952d1c78886",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4458,7 +4470,8 @@
       "targetTag": "album-170-hd-v1",
       "updated": 1798667795.7754643,
       "candidate": "automation/candidates/170-2026d81df6016dc4f8d7c5e0a2dc4e184512040e56a99e1f0135f952d1c78886.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "171-5207cdcc47c725e594b6bad1fb6af65331778b61ce4c39aa04540d101c5602bf": {
       "id": "171-5207cdcc47c725e594b6bad1fb6af65331778b61ce4c39aa04540d101c5602bf",
@@ -4474,7 +4487,7 @@
         "sha256": "5207cdcc47c725e594b6bad1fb6af65331778b61ce4c39aa04540d101c5602bf",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4483,7 +4496,8 @@
       "targetTag": "album-171-hd-v1",
       "updated": 1798662753.4574745,
       "candidate": "automation/candidates/171-5207cdcc47c725e594b6bad1fb6af65331778b61ce4c39aa04540d101c5602bf.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "172-9232b1321fec7976b3fcf93691bdeff8662aa7df8785b53d870fac97348b8fae": {
       "id": "172-9232b1321fec7976b3fcf93691bdeff8662aa7df8785b53d870fac97348b8fae",
@@ -4499,7 +4513,7 @@
         "sha256": "9232b1321fec7976b3fcf93691bdeff8662aa7df8785b53d870fac97348b8fae",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4508,7 +4522,8 @@
       "targetTag": "album-172-hd-v1",
       "updated": 1798672767.7904036,
       "candidate": "automation/candidates/172-9232b1321fec7976b3fcf93691bdeff8662aa7df8785b53d870fac97348b8fae.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "173-1110caf88d4de5ba7ce8b3ca0619a5d3fc591a2fb8b4dfacef2a4e1926d3b683": {
       "id": "173-1110caf88d4de5ba7ce8b3ca0619a5d3fc591a2fb8b4dfacef2a4e1926d3b683",
@@ -4524,7 +4539,7 @@
         "sha256": "1110caf88d4de5ba7ce8b3ca0619a5d3fc591a2fb8b4dfacef2a4e1926d3b683",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4533,7 +4548,8 @@
       "targetTag": "album-173-hd-v1",
       "updated": 1798665807.8313568,
       "candidate": "automation/candidates/173-1110caf88d4de5ba7ce8b3ca0619a5d3fc591a2fb8b4dfacef2a4e1926d3b683.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "174-7dc885526f100ad5e14dfc9f2c569110ee4f2545651422d4d6d192dbe3a40e62": {
       "id": "174-7dc885526f100ad5e14dfc9f2c569110ee4f2545651422d4d6d192dbe3a40e62",
@@ -4549,7 +4565,7 @@
         "sha256": "7dc885526f100ad5e14dfc9f2c569110ee4f2545651422d4d6d192dbe3a40e62",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4558,7 +4574,8 @@
       "targetTag": "album-174-hd-v1",
       "updated": 1798666578.2096653,
       "candidate": "automation/candidates/174-7dc885526f100ad5e14dfc9f2c569110ee4f2545651422d4d6d192dbe3a40e62.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "175-098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba": {
       "id": "175-098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba",
@@ -4574,7 +4591,7 @@
         "sha256": "098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4583,7 +4600,8 @@
       "targetTag": "album-175-hd-v1",
       "updated": 1798676779.4382894,
       "candidate": "automation/candidates/175-098ebcf4b63a6b92ec786f90f92ebd5c13b518a518ced109833ad63b7a4f17ba.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "176-b2187c4e3592cd886718bf30ff46840ef879a00335bf1311549fc37f28d3cdb9": {
       "id": "176-b2187c4e3592cd886718bf30ff46840ef879a00335bf1311549fc37f28d3cdb9",
@@ -4599,7 +4617,7 @@
         "sha256": "b2187c4e3592cd886718bf30ff46840ef879a00335bf1311549fc37f28d3cdb9",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4608,7 +4626,8 @@
       "targetTag": "album-176-hd-v1",
       "updated": 1798668481.4984763,
       "candidate": "automation/candidates/176-b2187c4e3592cd886718bf30ff46840ef879a00335bf1311549fc37f28d3cdb9.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "177-d5e070b527b9124b1aa1feb838ade29380ff145e28c48b81d460e33def9618f5": {
       "id": "177-d5e070b527b9124b1aa1feb838ade29380ff145e28c48b81d460e33def9618f5",
@@ -4624,7 +4643,7 @@
         "sha256": "d5e070b527b9124b1aa1feb838ade29380ff145e28c48b81d460e33def9618f5",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4633,7 +4652,8 @@
       "targetTag": "album-177-hd-v1",
       "updated": 1798669150.5220733,
       "candidate": "automation/candidates/177-d5e070b527b9124b1aa1feb838ade29380ff145e28c48b81d460e33def9618f5.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "178-306c845fe2a3394c8944d343469723afeda5e18e79ba0b039d441fdda92c52ac": {
       "id": "178-306c845fe2a3394c8944d343469723afeda5e18e79ba0b039d441fdda92c52ac",
@@ -4649,7 +4669,7 @@
         "sha256": "306c845fe2a3394c8944d343469723afeda5e18e79ba0b039d441fdda92c52ac",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4658,7 +4678,8 @@
       "targetTag": "album-178-hd-v1",
       "updated": 1798669630.069668,
       "candidate": "automation/candidates/178-306c845fe2a3394c8944d343469723afeda5e18e79ba0b039d441fdda92c52ac.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "179-253a1bfdaef25cb02dd9fa07bb822928085df1b26eeb6fcc4b51ce6e998e63d9": {
       "id": "179-253a1bfdaef25cb02dd9fa07bb822928085df1b26eeb6fcc4b51ce6e998e63d9",
@@ -4674,7 +4695,7 @@
         "sha256": "253a1bfdaef25cb02dd9fa07bb822928085df1b26eeb6fcc4b51ce6e998e63d9",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4683,7 +4704,8 @@
       "targetTag": "album-179-hd-v1",
       "updated": 1798670160.8597646,
       "candidate": "automation/candidates/179-253a1bfdaef25cb02dd9fa07bb822928085df1b26eeb6fcc4b51ce6e998e63d9.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "180-f35a0a52e9c07a5a06504edf3130434e4359f8ffb52970420f89027afb8fd0d8": {
       "id": "180-f35a0a52e9c07a5a06504edf3130434e4359f8ffb52970420f89027afb8fd0d8",
@@ -4699,7 +4721,7 @@
         "sha256": "f35a0a52e9c07a5a06504edf3130434e4359f8ffb52970420f89027afb8fd0d8",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4708,7 +4730,8 @@
       "targetTag": "album-180-hd-v1",
       "updated": 1798678351.957008,
       "candidate": "automation/candidates/180-f35a0a52e9c07a5a06504edf3130434e4359f8ffb52970420f89027afb8fd0d8.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "197-6cf8b989933859bc375e378e1aaa4b1edad3d644b9171699cb2563d6908618fb": {
       "id": "197-6cf8b989933859bc375e378e1aaa4b1edad3d644b9171699cb2563d6908618fb",
@@ -4747,7 +4770,7 @@
         "sha256": "c9df8eda8ae8288350a5cbd1128b0efa3c20657312849fdffaf55062f7622bfc",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4756,7 +4779,8 @@
       "targetTag": "album-201-hd-v1",
       "updated": 1798677162.9479747,
       "candidate": "automation/candidates/201-c9df8eda8ae8288350a5cbd1128b0efa3c20657312849fdffaf55062f7622bfc.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "202-2b75a5a74c0f1b6a8de7326ea75724ea8677d3118a52ae32026ac6083bf02015": {
       "id": "202-2b75a5a74c0f1b6a8de7326ea75724ea8677d3118a52ae32026ac6083bf02015",
@@ -4795,7 +4819,7 @@
         "sha256": "45516119eeece26debca76704a480b29fa2167ecf51db420f5046663f6448a88",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4804,7 +4828,8 @@
       "targetTag": "album-181-hd-v1",
       "updated": 1798678831.3619149,
       "candidate": "automation/candidates/181-45516119eeece26debca76704a480b29fa2167ecf51db420f5046663f6448a88.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "182-53709e1af6ad1c6d00d22410295882ea7ddac576be77c0d4a3d93e364b1de2af": {
       "id": "182-53709e1af6ad1c6d00d22410295882ea7ddac576be77c0d4a3d93e364b1de2af",
@@ -4820,7 +4845,7 @@
         "sha256": "53709e1af6ad1c6d00d22410295882ea7ddac576be77c0d4a3d93e364b1de2af",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4829,7 +4854,8 @@
       "targetTag": "album-182-hd-v1",
       "updated": 1798679437.2606118,
       "candidate": "automation/candidates/182-53709e1af6ad1c6d00d22410295882ea7ddac576be77c0d4a3d93e364b1de2af.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "183-642459014fa66ec09afbd0d0dc34a19b7f97d13337ce0a5496907bd1ecb987e7": {
       "id": "183-642459014fa66ec09afbd0d0dc34a19b7f97d13337ce0a5496907bd1ecb987e7",
@@ -4845,7 +4871,7 @@
         "sha256": "642459014fa66ec09afbd0d0dc34a19b7f97d13337ce0a5496907bd1ecb987e7",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4854,7 +4880,8 @@
       "targetTag": "album-183-hd-v1",
       "updated": 1798680075.429818,
       "candidate": "automation/candidates/183-642459014fa66ec09afbd0d0dc34a19b7f97d13337ce0a5496907bd1ecb987e7.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "184-82c86c05a378c6d02b2360493ff6c79455bc74233b978d29299b4678da0c099c": {
       "id": "184-82c86c05a378c6d02b2360493ff6c79455bc74233b978d29299b4678da0c099c",
@@ -4870,7 +4897,7 @@
         "sha256": "82c86c05a378c6d02b2360493ff6c79455bc74233b978d29299b4678da0c099c",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4879,7 +4906,8 @@
       "targetTag": "album-184-hd-v1",
       "updated": 1798680637.8911932,
       "candidate": "automation/candidates/184-82c86c05a378c6d02b2360493ff6c79455bc74233b978d29299b4678da0c099c.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20": {
       "id": "185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
@@ -4895,7 +4923,7 @@
         "sha256": "b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 2,
       "retryAfter": 0,
       "failure": null,
@@ -4904,7 +4932,8 @@
       "targetTag": "album-185-hd-v1",
       "updated": 1798688660.9206576,
       "candidate": "automation/candidates/185-b22d6f1d28dcdd186e6f809c5281b94960f1d3cfe5d86c5e51682b0f120bba20.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "186-1a24999a5503f9e5abaf369b85981a5399e8206245f5cd6ab6e512cb287ce3f2": {
       "id": "186-1a24999a5503f9e5abaf369b85981a5399e8206245f5cd6ab6e512cb287ce3f2",
@@ -4920,7 +4949,7 @@
         "sha256": "1a24999a5503f9e5abaf369b85981a5399e8206245f5cd6ab6e512cb287ce3f2",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4929,7 +4958,8 @@
       "targetTag": "album-186-hd-v1",
       "updated": 1798682903.1527367,
       "candidate": "automation/candidates/186-1a24999a5503f9e5abaf369b85981a5399e8206245f5cd6ab6e512cb287ce3f2.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "187-8e39665d7e1c621d59f321db9ac69d38cab950ab61de1ff4e1f3d6811e27f523": {
       "id": "187-8e39665d7e1c621d59f321db9ac69d38cab950ab61de1ff4e1f3d6811e27f523",
@@ -4945,7 +4975,7 @@
         "sha256": "8e39665d7e1c621d59f321db9ac69d38cab950ab61de1ff4e1f3d6811e27f523",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4954,7 +4984,8 @@
       "targetTag": "album-187-hd-v1",
       "updated": 1798683558.112492,
       "candidate": "automation/candidates/187-8e39665d7e1c621d59f321db9ac69d38cab950ab61de1ff4e1f3d6811e27f523.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "188-b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243": {
       "id": "188-b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243",
@@ -4970,7 +5001,7 @@
         "sha256": "b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -4979,7 +5010,8 @@
       "targetTag": "album-188-hd-v1",
       "updated": 1798684235.894197,
       "candidate": "automation/candidates/188-b2e74a3ff374ac1a42e906bff0679db6c5f9b648ea5493ac699635cd20553243.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "189-5acc14eaef54c5468c05fa72e0705c5690e46b3007c90cd59121f47278440628": {
       "id": "189-5acc14eaef54c5468c05fa72e0705c5690e46b3007c90cd59121f47278440628",
@@ -5018,7 +5050,7 @@
         "sha256": "da7e534b3442a407ca400f35fb5df12bd0b5dacaa1293bf174ee4ffdd13ff204",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5027,7 +5059,8 @@
       "targetTag": "album-190-hd-v1",
       "updated": 1798686093.4884667,
       "candidate": "automation/candidates/190-da7e534b3442a407ca400f35fb5df12bd0b5dacaa1293bf174ee4ffdd13ff204.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "191-d05278c9739d941fa0dd96c31efeb57515c3e6c27400294d829c898bc2c87250": {
       "id": "191-d05278c9739d941fa0dd96c31efeb57515c3e6c27400294d829c898bc2c87250",
@@ -5043,7 +5076,7 @@
         "sha256": "d05278c9739d941fa0dd96c31efeb57515c3e6c27400294d829c898bc2c87250",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5052,7 +5085,8 @@
       "targetTag": "album-191-hd-v1",
       "updated": 1798686824.9305248,
       "candidate": "automation/candidates/191-d05278c9739d941fa0dd96c31efeb57515c3e6c27400294d829c898bc2c87250.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "192-97c7e29ea521565eb443a711e01abdae50d1ee488c603372522969e4c56b33d0": {
       "id": "192-97c7e29ea521565eb443a711e01abdae50d1ee488c603372522969e4c56b33d0",
@@ -5068,7 +5102,7 @@
         "sha256": "97c7e29ea521565eb443a711e01abdae50d1ee488c603372522969e4c56b33d0",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5077,7 +5111,8 @@
       "targetTag": "album-192-hd-v1",
       "updated": 1798687378.0796335,
       "candidate": "automation/candidates/192-97c7e29ea521565eb443a711e01abdae50d1ee488c603372522969e4c56b33d0.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "193-dd459d1a1164ca66633d060e27cef92a7c1d2fee41839aa145a589382663b9d3": {
       "id": "193-dd459d1a1164ca66633d060e27cef92a7c1d2fee41839aa145a589382663b9d3",
@@ -5093,7 +5128,7 @@
         "sha256": "dd459d1a1164ca66633d060e27cef92a7c1d2fee41839aa145a589382663b9d3",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5102,7 +5137,8 @@
       "targetTag": "album-193-hd-v1",
       "updated": 1798687921.9146376,
       "candidate": "automation/candidates/193-dd459d1a1164ca66633d060e27cef92a7c1d2fee41839aa145a589382663b9d3.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "194-06f955cd14de6a28a943dd552ca771642480502d4611aa3bbc8cfd578ab37ccb": {
       "id": "194-06f955cd14de6a28a943dd552ca771642480502d4611aa3bbc8cfd578ab37ccb",
@@ -5141,7 +5177,7 @@
         "sha256": "42bcf448e1ca32a1ae58b05c02aa4a61c32b5c68500ef98c3fc28b29be7374bb",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5150,7 +5186,8 @@
       "targetTag": "album-195-hd-v1",
       "updated": 1798689233.6132877,
       "candidate": "automation/candidates/195-42bcf448e1ca32a1ae58b05c02aa4a61c32b5c68500ef98c3fc28b29be7374bb.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     },
     "196-4e06ab30d6632284553d93d045e54e6746ce46b67ee50f1a80f02253d4506d41": {
       "id": "196-4e06ab30d6632284553d93d045e54e6746ce46b67ee50f1a80f02253d4506d41",
@@ -5166,7 +5203,7 @@
         "sha256": "4e06ab30d6632284553d93d045e54e6746ce46b67ee50f1a80f02253d4506d41",
         "draft": true
       },
-      "status": "pending_index",
+      "status": "done",
       "attempts": 1,
       "retryAfter": 0,
       "failure": null,
@@ -5175,7 +5212,8 @@
       "targetTag": "album-196-hd-v1",
       "updated": 1798689906.1600978,
       "candidate": "automation/candidates/196-4e06ab30d6632284553d93d045e54e6746ce46b67ee50f1a80f02253d4506d41.json",
-      "publicAcceptance": "pending_index"
+      "publicAcceptance": "accepted",
+      "indexCommit": "a8af88e139d68610f1c5c20bbb500d3176265761"
     }
   },
   "deployments": {
@@ -5801,6 +5839,9 @@
       "targetSHA": "70d134584030107665db6619c8edefbd8791ece4",
       "at": 1798631183.8518093,
       "runNotBefore": 1798631181.0547984
+    },
+    "a8af88e139d68610f1c5c20bbb500d3176265761": {
+      "status": "pending"
     }
   },
   "queueCASProbe": {
